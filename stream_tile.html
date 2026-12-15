@@ -45,7 +45,7 @@
 
   タイルの操作
     クリック          配信ページを別タブで開く
-    ドラッグ          並べ替える
+    ドラッグ          並べ替える（タッチ操作では約0.4秒の長押しから）
     右下の x          その1件を外す
     カーソルを乗せる  判定理由と配信タイトルが出る
 
@@ -138,7 +138,7 @@
   .tile.pend::after { content: "…"; position: absolute; left: 0; right: 0; top: 40%;
           text-align: center; color: #6a6a72; font-size: 20px; }
   body.hideoff .tile.off { display: none; }
-  .tile { cursor: grab; }
+  .tile { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .tile.drag { opacity: .35; outline: 2px solid #6b6be0; }
   #notice { padding: 10px 12px 24px; color: #8e8e96; font-size: 11px; line-height: 1.7;
             border-top: 1px solid var(--line); margin-top: 12px; }
@@ -371,7 +371,45 @@
     save();
   }
 
+  // 挿入位置の判定。1列のときは上下、複数列のときは左右で前後を決める
+  function placeBefore(target, x, y) {
+    if (!dragSrc || !target || target === dragSrc) return;
+    var r = target.getBoundingClientRect();
+    var oneCol = r.width > el.wall.clientWidth * 0.8;
+    var after = oneCol ? (y - r.top) > r.height / 2 : (x - r.left) > r.width / 2;
+    el.wall.insertBefore(dragSrc, after ? target.nextSibling : target);
+  }
+
+  function tileAt(x, y) {
+    var e = document.elementFromPoint(x, y);
+    return e && e.closest ? e.closest(".tile") : null;
+  }
+
+  function endDrag() {
+    if (!dragSrc) return;
+    dragSrc.classList.remove("drag");
+    dragSrc = null;
+    stopAuto();
+    syncOrder();
+    setTimeout(function () { dragged = false; }, 400);  // タッチのclickは遅れて来る
+  }
+
+  // 端に近いとき自動でスクロールする
+  var autoTimer = null, lastY = 0;
+  function startAuto() {
+    if (autoTimer) return;
+    autoTimer = setInterval(function () {
+      var h = window.innerHeight;
+      if (lastY < 90) window.scrollBy(0, -14);
+      else if (lastY > h - 90) window.scrollBy(0, 14);
+    }, 16);
+  }
+  function stopAuto() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  }
+
   function initDrag() {
+    // ---- マウス ----
     el.wall.addEventListener("dragstart", function (e) {
       var t = e.target.closest ? e.target.closest(".tile") : null;
       if (!t) return;
@@ -384,17 +422,51 @@
       if (!dragSrc) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
-      var t = e.target.closest ? e.target.closest(".tile") : null;
-      if (!t || t === dragSrc) return;
-      var r = t.getBoundingClientRect();
-      el.wall.insertBefore(dragSrc, (e.clientX - r.left) > r.width / 2 ? t.nextSibling : t);
+      placeBefore(e.target.closest ? e.target.closest(".tile") : null, e.clientX, e.clientY);
     });
     el.wall.addEventListener("drop", function (e) { e.preventDefault(); });
-    el.wall.addEventListener("dragend", function () {
-      if (dragSrc) dragSrc.classList.remove("drag");
-      dragSrc = null;
-      syncOrder();
-      setTimeout(function () { dragged = false; }, 60);
+    el.wall.addEventListener("dragend", endDrag);
+
+    // ---- タッチ。長押しで開始 ----
+    var press = null, sx = 0, sy = 0;
+    var cancelPress = function () {
+      if (press) { clearTimeout(press); press = null; }
+    };
+
+    el.wall.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) { cancelPress(); return; }
+      var t = e.target.closest ? e.target.closest(".tile") : null;
+      if (!t) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; lastY = sy;
+      cancelPress();
+      press = setTimeout(function () {
+        press = null;
+        dragSrc = t; dragged = true;
+        t.classList.add("drag");
+        startAuto();
+        if (navigator.vibrate) { try { navigator.vibrate(25); } catch (err) {} }
+      }, 400);
+    }, { passive: true });
+
+    el.wall.addEventListener("touchmove", function (e) {
+      var p = e.touches[0];
+      if (!dragSrc) {
+        // 長押し成立前に動いたらスクロールとみなす
+        if (press && (Math.abs(p.clientX - sx) > 10 || Math.abs(p.clientY - sy) > 10)) cancelPress();
+        return;
+      }
+      e.preventDefault();          // ドラッグ中は画面を動かさない
+      lastY = p.clientY;
+      placeBefore(tileAt(p.clientX, p.clientY), p.clientX, p.clientY);
+    }, { passive: false });
+
+    var finish = function () { cancelPress(); endDrag(); };
+    el.wall.addEventListener("touchend", finish);
+    el.wall.addEventListener("touchcancel", finish);
+
+    // 長押し中の右クリックメニュー・リンクメニューを抑える
+    el.wall.addEventListener("contextmenu", function (e) {
+      if (press || dragSrc) e.preventDefault();
     });
   }
 
