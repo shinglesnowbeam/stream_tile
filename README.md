@@ -10,7 +10,7 @@ localStorage に保存される。
 
 テキスト欄にチャンネルを貼って「表示」を押す。区切りは空白・改行・カンマ。
 
-- Twitch: `kenki521` / `twitch.tv/kenki521` / `multitwitch.tv/aaa/bbb/ccc`
+- Twitch: `twitch` / `twitch.tv/twitch` / `multitwitch.tv/aaa/bbb/ccc`
 - YouTube: `@ハンドル` / `UC…`（24 文字のチャンネル ID）/ 動画 URL
 
 Twitch はキー不要。YouTube のチャンネル指定には YouTube Data API v3 のキーがいる
