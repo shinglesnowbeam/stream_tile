@@ -42,6 +42,10 @@
                      例: VCR STORY -切り抜き
                      空白区切りでいずれかを含めば通過。先頭に - を付けた語は除外
   API更新間隔   YouTubeの配信状況を問い合わせる間隔。消費はここで決まる
+  設定を書き出す     一覧と設定をJSONファイルに保存する。別の端末やブラウザへ移せる
+                     APIキーは既定で含めない。含める場合はチェックを入れると
+                     パスフレーズを尋ねられ、AES-GCMで暗号化して同梱する
+  設定を読み込む     書き出したJSONを選ぶ。現在の一覧と設定は置き換わる
 
   タイルの操作
     クリック          配信ページを別タブで開く
@@ -204,6 +208,10 @@
       </select>
     </label>
     <label><input type="checkbox" id="usesearch"> 未解決は検索で補う（1件100ユニット）</label>
+    <button id="export">設定を書き出す</button>
+    <button id="import">設定を読み込む</button>
+    <label><input type="checkbox" id="withkey"> 書き出しにAPIキーを含める（パスフレーズで暗号化）</label>
+    <input type="file" id="file" accept="application/json,.json" style="display:none">
     <button id="clearfail">失敗の記録を消す</button>
     <button id="clearcache">ID解決も全部消す</button>
     <span id="err"></span>
@@ -237,7 +245,7 @@
   var noCors = {};
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "err", "titlefilter", "usesearch", "apiiv", "cost"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "err", "titlefilter", "usesearch", "apiiv", "cost", "withkey", "file"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -846,6 +854,128 @@
     if (o.quotaUntil) quotaUntil = o.quotaUntil;
   }
 
+  // ---- APIキーの暗号化。AES-GCM、鍵はPBKDF2で導出 ----
+  var KDF_ITER = 200000;
+  function hasCrypto() { return !!(window.crypto && window.crypto.subtle); }
+  function b64(buf) {
+    var a = new Uint8Array(buf), s = "";
+    for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]);
+    return btoa(s);
+  }
+  function unb64(str) {
+    var b = atob(str), a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+  async function deriveKey(pass, salt, iter) {
+    var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass),
+      "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: salt, iterations: iter, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function encKey(plain, pass) {
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var k = await deriveKey(pass, salt, KDF_ITER);
+    var ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, k,
+      new TextEncoder().encode(plain));
+    return { alg: "AES-GCM-256", kdf: "PBKDF2-SHA256", iter: KDF_ITER,
+             salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+  }
+  async function decKey(o, pass) {
+    var k = await deriveKey(pass, unb64(o.salt), o.iter || KDF_ITER);
+    var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(o.iv) }, k, unb64(o.ct));
+    return new TextDecoder().decode(pt);
+  }
+
+  // ---- 設定の書き出しと読み込み ----
+  async function exportSettings() {
+    var o = {
+      app: "stream_tile", v: 1, exported: new Date().toISOString(),
+      items: items, cols: el.cols.value, iv: el.iv.value,
+      hideoff: el.hideoff.checked, detect: el.detect.checked,
+      titlefilter: el.titlefilter.value, apiiv: el.apiiv.value,
+      usesearch: el.usesearch.checked, chCache: chCache
+    };
+    if (el.withkey.checked && el.apikey.value.trim()) {
+      if (!hasCrypto()) {
+        el.err.textContent = "この環境では暗号化できない（crypto.subtleが使えない）ためキーを含めずに書き出す";
+      } else {
+        var pass = prompt("書き出し用のパスフレーズ。読み込み時に同じものが要る");
+        if (pass === null) { el.err.textContent = "書き出しを中止した"; return; }
+        if (!pass) { el.err.textContent = "パスフレーズが空のため中止した"; return; }
+        try { o.apikeyEnc = await encKey(el.apikey.value, pass); }
+        catch (e) { el.err.textContent = "暗号化に失敗: " + e.message; return; }
+      }
+    }
+    var blob = new Blob([JSON.stringify(o, null, 1)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    var d = new Date(), z = function (x) { return ("0" + x).slice(-2); };
+    a.download = "stream_tile_" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) +
+      z(d.getHours()) + z(d.getMinutes()) + ".json";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    el.err.textContent = "設定を書き出した" + (o.apikeyEnc ? "（APIキーは暗号化して同梱）" : "（APIキーは含めない）");
+  }
+
+  function importSettings(text) {
+    var o;
+    try { o = JSON.parse(text); } catch (e) { el.err.textContent = "読み込み失敗: JSONとして解釈できない"; return; }
+    if (!o || o.app !== "stream_tile" || !Array.isArray(o.items)) {
+      el.err.textContent = "読み込み失敗: このツールの設定ファイルではない";
+      return;
+    }
+    var ok = [];
+    o.items.forEach(function (x) {
+      if (x && typeof x.k === "string" && (x.p === "tw" || x.p === "yt" || x.p === "ytc")) {
+        ok.push({ p: x.p, k: x.k });
+      }
+    });
+    items = ok;
+    el.src.value = toText(items);
+    if (o.cols) el.cols.value = o.cols;
+    if (o.iv !== undefined) el.iv.value = o.iv;
+    if (o.apiiv !== undefined) el.apiiv.value = o.apiiv;
+    if (o.titlefilter !== undefined) el.titlefilter.value = o.titlefilter;
+    el.hideoff.checked = !!o.hideoff;
+    el.detect.checked = !!o.detect;
+    el.usesearch.checked = !!o.usesearch;
+    var keyNote = "";
+    if (typeof o.apikey === "string" && o.apikey) {        // 旧形式の平文
+      el.apikey.value = o.apikey;
+      keyNote = " / APIキーあり（平文）";
+    } else if (o.apikeyEnc) {
+      keyNote = " / APIキーは暗号化されている";
+      if (!hasCrypto()) {
+        keyNote = " / 暗号化キーは復号できない（crypto.subtleが使えない）";
+      } else {
+        var pass = prompt("APIキーのパスフレーズ。空欄ならキーを読み込まない");
+        if (pass) {
+          decKey(o.apikeyEnc, pass).then(function (plain) {
+            el.apikey.value = plain;
+            save();
+            el.err.textContent = "APIキーを復号した";
+          }, function () {
+            el.err.textContent = "パスフレーズが違う。キー以外は読み込み済み";
+          });
+        }
+      }
+    }
+    if (o.chCache && typeof o.chCache === "object") {
+      Object.keys(o.chCache).forEach(function (k) {
+        var v = o.chCache[k];
+        if (v && v.uploads) chCache[k] = { cid: v.cid, uploads: v.uploads };
+      });
+    }
+    applyCols();
+    document.body.classList.toggle("hideoff", el.hideoff.checked);
+    setTimer();
+    save(); estimate(); build();
+    el.err.textContent = "設定を読み込んだ（" + items.length + "件" + keyNote + "）";
+  }
+
   function applyCols() {
     document.documentElement.style.setProperty("--cols", el.cols.value || 4);
   }
@@ -856,6 +986,18 @@
     save(); estimate(); build();
   };
   document.getElementById("reload").onclick = function () { refresh(true); };
+  document.getElementById("export").onclick = exportSettings;
+  document.getElementById("import").onclick = function () { el.file.click(); };
+  el.file.onchange = function () {
+    var f = el.file.files && el.file.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { importSettings(String(r.result)); };
+    r.onerror = function () { el.err.textContent = "読み込み失敗: ファイルを開けない"; };
+    r.readAsText(f);
+    el.file.value = "";
+  };
+  el.withkey.onchange = function () { save(); };
   document.getElementById("clearfail").onclick = function () {
     failCache = {}; save();
     el.err.textContent = "失敗の記録を消した（次の更新で再試行）" +
