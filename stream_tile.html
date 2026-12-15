@@ -22,8 +22,8 @@
     @YouTube                                      ハンドル
     youtube.com/@YouTube                          ハンドルのURL
     UCBR8-60-B28hp2BmDPdntcQ                      チャンネルID（UCで始まる24文字）
-    youtu.be/jNQXAC9IVRw                          動画URL。APIキーなしでも扉絵が出る
-    youtube.com/watch?v=jNQXAC9IVRw               同上（動画IDは11文字）
+    youtu.be/xxxxxxxxxxx                          動画URL。APIキーなしでも扉絵が出る
+    youtube.com/watch?v=xxxxxxxxxxx               同上（動画IDは11文字）
 
   強制指定（まず不要）
     tw:名前     Twitchとして扱う
@@ -34,7 +34,7 @@
   ==================================================================
   表示          テキスト欄を読み直してタイルを組み直す。追加や削除はこれで反映
   更新          今あるタイルの画像を取り直す（テキスト欄は読まない）
-  列            横に並べる数
+  列            横に並べる数。画面が狭い端末では自動で2列または1列に制限される
   自動更新      画像を取り直す間隔。APIは使わないので費用はかからない
   オフラインを隠す   配信していないタイルを消す
   画像比較で判定     Twitchの「配信していません」画像を見分けてオフライン扱いにする
@@ -144,6 +144,25 @@
             border-top: 1px solid var(--line); margin-top: 12px; }
   #notice a { color: #9a9ad8; }
   #notice h2 { font-size: 12px; color: #c0c0c8; margin: 0 0 4px; font-weight: normal; }
+
+  /* 狭い画面向け。列数の設定より優先する */
+  @media (max-width: 760px) {
+    header { position: static; }
+    #wall { grid-template-columns: repeat(2, 1fr) !important; }
+    #status { margin-left: 0; width: 100%; }
+    textarea { height: 72px; }
+    .row { gap: 6px; }
+    #apikey { width: 180px !important; }
+    #titlefilter { width: 150px !important; }
+  }
+  @media (max-width: 430px) {
+    #wall { grid-template-columns: 1fr !important; }
+  }
+  /* ホバーのない端末では、外すボタンを常に出す */
+  @media (hover: none) {
+    .tile { cursor: default; }
+    .tile .del { opacity: .85; width: 26px; height: 26px; line-height: 24px; }
+  }
 </style>
 </head>
 <body>
