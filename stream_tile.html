@@ -32,6 +32,8 @@
   ==================================================================
   2. ボタンと設定
   ==================================================================
+  引手          ヘッダー下端の横棒。押すと操作部をしまい、引手だけが残る。もう一度押すと戻る。
+                しまっている間も件数と更新時刻は引手に出る。開閉の状態は次回も引き継ぐ
   表示          テキスト欄を読み直してタイルを組み直す。追加や削除はこれで反映
   更新          今あるタイルの画像を取り直す（テキスト欄は読まない）
   列            横に並べる数。画面が狭い端末では自動で2列または1列に制限される
@@ -165,6 +167,15 @@
   body.hideoff .tile.off { display: none; }
   .tile { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .tile.drag { opacity: .35; outline: 2px solid #6b6be0; }
+  #panel.fold { display: none; }
+  #handle { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 6px;
+            padding: 1px 8px; background: #26262c; color: var(--sub); font-size: 11px;
+            line-height: 20px; text-align: left; }
+  #handle:hover { background: #32323a; }
+  #handle .mark { color: #c0c0c8; font-size: 10px; }
+  #mini { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  header.folded { padding: 4px 10px; }
+  header.folded #handle { margin-top: 0; }
   #notice { padding: 10px 12px 24px; color: #8e8e96; font-size: 11px; line-height: 1.7;
             border-top: 1px solid var(--line); margin-top: 12px; }
   #notice a { color: #9a9ad8; }
@@ -173,6 +184,7 @@
   /* 狭い画面向け。列数の設定より優先する */
   @media (max-width: 760px) {
     header { position: static; }
+    header.folded { position: sticky; top: 0; }
     #wall { grid-template-columns: repeat(2, 1fr) !important; }
     #status { margin-left: 0; width: 100%; }
     textarea { height: 72px; }
@@ -192,6 +204,7 @@
 </head>
 <body>
 <header>
+  <div id="panel">
   <textarea id="src" spellcheck="false"
     placeholder="Twitch: チャンネル名 / twitch.tv/名前 / multitwitch.tv のURL　　YouTube: @ハンドル, UC…（24文字のチャンネルID）, 動画URL　　強制指定: tw:名前 / ytc:UC…"></textarea>
   <div class="row">
@@ -238,6 +251,8 @@
     <span id="err"></span>
   </div>
   <div class="row"><span id="cost" style="color:#8e8e96;font-size:12px"></span></div>
+  </div>
+  <button id="handle" type="button" aria-expanded="true" title="操作部をしまう / 出す"><span class="mark">▲</span><span id="mini"></span></button>
 </header>
 <div id="wall"></div>
 
@@ -348,9 +363,10 @@
   var FAIL_TTL = 6 * 3600 * 1000;
   var SEARCH_PER_RUN = 2;
   var noCors = {};
+  var folded = false;         // 操作部をしまっているか
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "err", "titlefilter", "usesearch", "apiiv", "cost", "withkey", "file"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "err", "titlefilter", "usesearch", "apiiv", "cost", "withkey", "file", "panel", "handle", "mini"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -918,11 +934,22 @@
     var offn = el.wall.querySelectorAll(".tile.off").length;
     var ng = [];
     if (noCors.tw) ng.push("twitch");
-    el.status.textContent = items.length + "件 / オフライン" + offn +
+    var t = items.length + "件 / オフライン" + offn +
       (filtered ? " / 条件外" + filtered : "") +
       (units ? " / APIユニット" + units : "") +
       (ng.length ? " / 画像比較不可 " + ng.join(",") : "") +
       (lastT ? " / 更新 " + lastT : "");
+    el.status.textContent = t;
+    el.mini.textContent = t;
+  }
+
+  // 操作部の開閉。引手だけを残して上にしまう
+  function setFold(v) {
+    folded = !!v;
+    el.panel.classList.toggle("fold", folded);
+    el.handle.querySelector(".mark").textContent = folded ? "\u25bc" : "\u25b2";
+    el.handle.setAttribute("aria-expanded", folded ? "false" : "true");
+    document.querySelector("header").classList.toggle("folded", folded);
   }
 
   function setTimer() {
@@ -937,7 +964,7 @@
         items: items, cols: el.cols.value, iv: el.iv.value,
         hideoff: el.hideoff.checked, detect: el.detect.checked,
         apikey: el.apikey.value, chCache: chCache, titlefilter: el.titlefilter.value, usesearch: el.usesearch.checked, apiiv: el.apiiv.value, failCache: failCache,
-        quotaUntil: quotaUntil
+        quotaUntil: quotaUntil, folded: folded
       }));
     } catch (e) {}
   }
@@ -962,6 +989,7 @@
     el.usesearch.checked = o.usesearch === true;
     failCache = cleanFail(o.failCache);
     if (typeof o.quotaUntil === "number" && isFinite(o.quotaUntil)) quotaUntil = o.quotaUntil;
+    folded = o.folded === true;
   }
 
   // ---- APIキーの暗号化。AES-GCM、鍵はPBKDF2で導出 ----
@@ -1117,6 +1145,7 @@
     el.file.value = "";
   };
   el.withkey.onchange = function () { save(); };
+  el.handle.onclick = function () { setFold(!folded); save(); };
   document.getElementById("clearfail").onclick = function () {
     failCache = Object.create(null); save();
     el.err.textContent = "失敗の記録を消した（次の更新で再試行）" +
@@ -1139,6 +1168,7 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
 
   load();
+  setFold(folded);
   applyCols();
   initDrag();
   estimate();
