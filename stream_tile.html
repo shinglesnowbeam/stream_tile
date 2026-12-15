@@ -95,12 +95,33 @@
   全部消してやり直したい
     「ID解決も全部消す」を押す。チャンネルIDの解決結果まで消えるため、
     次回の巡回でハンドル解決の費用が再度かかる
+
+  ==================================================================
+  5. 他人から受け取ったJSONを読み込む場合
+  ==================================================================
+  読み込みは JSON.parse だけで行い、ファイル内の文字列をコードとして実行する
+  経路は持たない。そのうえで、読み込んだ内容は次の条件で選別する。
+
+    チャンネル        Twitchは英数字と下線で25文字以内、YouTubeはUCで始まる24文字の
+                      チャンネルID、@ハンドル、旧user名のいずれか。合わないものは破棄
+    件数              500件まで。超過分は破棄
+    列数              1〜8に丸める
+    自動更新・API間隔  選択肢にある値のみ採用
+    ID解決の記録      uploads再生リストがチャンネルIDと対応しない組は破棄し、
+                      APIで引き直す。別チャンネルへの差し替えを防ぐため
+    APIキー（平文）    確認を求め、同意した場合だけ置き換える
+    __proto__ 等      キー名として現れた場合は破棄
+
+  破棄した件数は読み込み後にヘッダー右へ出る。ページ自体も、画像の取得先を
+  jtvnw.net と ytimg.com、通信先を googleapis.com に限る指定を入れてある。
 ==============================================================================
 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://static-cdn.jtvnw.net https://*.ytimg.com; connect-src https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>stream tile</title>
 <style>
   :root { --cols: 4; --bg: #121214; --panel: #1d1d21; --line: #33333a; --fg: #e6e6e8; --sub: #8e8e96; }
@@ -234,12 +255,96 @@
   // チャンネルIDは UC + 22文字。末尾は A/Q/g/w のいずれかに限られる
   var CID = /^UC[A-Za-z0-9_-]{21}[AQgw]$/;
   var PER_CH = 3;            // 1チャンネルあたり確認する最新動画数
+  // uploads再生リストは UU + チャンネルIDの3文字目以降、という対応で生成される
+  var UPL = /^UU[A-Za-z0-9_-]{21}[AQgw]$/;
+  var TWN = /^[a-z0-9_]{1,25}$/;                 // Twitchのチャンネル名
+  var USR = /^u\/[A-Za-z0-9_.\-]{1,60}$/;        // 旧 /user/ 形式
+  var APIKEY = /^[A-Za-z0-9_-]{20,80}$/;
+  // ハンドルは日本語も通るため、URLの区切りや制御文字を除外する形で判定する
+  var BADCH = /[\u0000-\u001f\u007f\s\/\\?#%&<>"'`:;,]/;
+  var MAX_ITEMS = 500;       // 1ファイルから取り込む上限
+  var MAX_CACHE = 1000;
+  var MAX_FILTER = 200;
+
+  function reserved(k) { return k === "__proto__" || k === "constructor" || k === "prototype"; }
+  function okHandle(k) { return k.charAt(0) === "@" && k.length >= 2 && k.length <= 64 && !BADCH.test(k.slice(1)); }
+  function okUser(k) { return USR.test(k); }
+  function validKey(p, k) {
+    if (typeof k !== "string" || !k) return false;
+    if (p === "tw") return TWN.test(k);
+    if (p === "yt") return VID.test(k);
+    if (p === "ytc") return CID.test(k) || okHandle(k) || okUser(k);
+    return false;
+  }
+
+  // 外部から来た一覧を検証する。条件に合わないものは数えて捨てる
+  function cleanItems(arr) {
+    var out = [], seen = Object.create(null), dropped = 0;
+    if (!Array.isArray(arr)) return { list: out, dropped: 0 };
+    for (var i = 0; i < arr.length; i++) {
+      if (out.length >= MAX_ITEMS) { dropped += arr.length - i; break; }
+      var x = arr[i];
+      if (!x || typeof x !== "object") { dropped++; continue; }
+      var p = x.p, k = typeof x.k === "string" ? x.k.trim() : "";
+      if (p === "tw") k = k.toLowerCase();
+      if (!validKey(p, k)) { dropped++; continue; }
+      var kk = p + ":" + k;
+      if (seen[kk]) continue;
+      seen[kk] = 1;
+      out.push({ p: p, k: k });
+    }
+    return { list: out, dropped: dropped };
+  }
+
+  // ID解決の記録を検証する。cidとuploadsの対応が崩れているものは捨てて再解決させる
+  function cleanCache(o) {
+    var out = Object.create(null), n = 0, dropped = 0;
+    if (!o || typeof o !== "object") return { map: out, dropped: 0 };
+    Object.keys(o).forEach(function (k) {
+      if (n >= MAX_CACHE) { dropped++; return; }
+      if (reserved(k) || !(CID.test(k) || okHandle(k) || okUser(k))) { dropped++; return; }
+      var v = o[k];
+      if (!v || typeof v !== "object") { dropped++; return; }
+      if (!CID.test(v.cid) || !UPL.test(v.uploads) || v.uploads !== "UU" + v.cid.slice(2)) { dropped++; return; }
+      out[k] = { cid: v.cid, uploads: v.uploads };
+      n++;
+    });
+    return { map: out, dropped: dropped };
+  }
+
+  function cleanFail(o) {
+    var out = Object.create(null);
+    if (!o || typeof o !== "object") return out;
+    Object.keys(o).forEach(function (k) {
+      if (reserved(k)) return;
+      var v = o[k];
+      if (!v || typeof v !== "object" || typeof v.ts !== "number") return;
+      out[k] = { msg: String(v.msg == null ? "" : v.msg).slice(0, 200), ts: v.ts };
+    });
+    return out;
+  }
+
+  // selectは実在する選択肢のみ、列数は1〜8に収める
+  function setSelect(sel, v) {
+    if (v === undefined || v === null) return false;
+    var t = String(v);
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === t) { sel.value = t; return true; }
+    }
+    return false;
+  }
+  function setCols(v) {
+    var n = parseInt(v, 10);
+    if (!isFinite(n)) return false;
+    el.cols.value = String(Math.min(8, Math.max(1, n)));
+    return true;
+  }
 
   var items = [];            // {p:"tw"|"yt"|"ytc", k:string}
-  var chCache = {};          // ytcのキー -> {cid, uploads}
+  var chCache = Object.create(null);   // ytcのキー -> {cid, uploads}
   var timer = null, lastT = "", refHash = null, units = 0, filtered = 0;
   var lastApi = 0, quotaUntil = 0, searchLeft = 0;
-  var failCache = {};        // 解決に失敗したキー -> {msg, ts}
+  var failCache = Object.create(null); // 解決に失敗したキー -> {msg, ts}
   var FAIL_TTL = 6 * 3600 * 1000;
   var SEARCH_PER_RUN = 2;
   var noCors = {};
@@ -281,11 +386,14 @@
   function dec(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
 
   function parse(text) {
-    var out = [], seen = {};
+    var out = [], seen = Object.create(null);
     var push = function (p, k) {
-      if (!k) return;
-      var it = { p: p, k: k };
-      if (!seen[key(it)]) { seen[key(it)] = 1; out.push(it); }
+      if (typeof k !== "string" || !k) return;
+      if (out.length >= MAX_ITEMS) return;
+      if (p === "tw") k = k.toLowerCase();
+      if (!validKey(p, k)) return;
+      var kk = p + ":" + k;
+      if (!seen[kk]) { seen[kk] = 1; out.push({ p: p, k: k }); }
     };
     text.split(/[\s,、]+/).forEach(function (tok) {
       if (!tok) return;
@@ -341,11 +449,11 @@
   function label(it) { return it.k; }
 
   function linkOf(it) {
-    if (it.p === "tw") return "https://www.twitch.tv/" + it.k;
-    if (it.p === "yt") return "https://www.youtube.com/watch?v=" + it.k;
+    if (it.p === "tw") return "https://www.twitch.tv/" + encodeURIComponent(it.k);
+    if (it.p === "yt") return "https://www.youtube.com/watch?v=" + encodeURIComponent(it.k);
     if (it.k.charAt(0) === "@") return "https://www.youtube.com/" + encodeURI(it.k) + "/live";
-    if (it.k.indexOf("u/") === 0) return "https://www.youtube.com/" + it.k;
-    return "https://www.youtube.com/channel/" + it.k + "/live";
+    if (it.k.indexOf("u/") === 0) return "https://www.youtube.com/user/" + encodeURIComponent(it.k.slice(2)) + "/live";
+    return "https://www.youtube.com/channel/" + encodeURIComponent(it.k) + "/live";
   }
 
   function hashImg(img, host) {
@@ -834,24 +942,26 @@
     } catch (e) {}
   }
 
+  // localStorageの内容も、過去に取り込んだものが残っている可能性があるため同じ検証を通す
   function load() {
     var o = null;
     try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-    if (!o) return;
-    if (o.items) items = o.items;
-    else if (o.names) items = o.names.map(function (n) { return { p: "tw", k: n }; });
+    if (!o || typeof o !== "object") return;
+    var raw = Array.isArray(o.items) ? o.items
+      : (Array.isArray(o.names) ? o.names.map(function (n) { return { p: "tw", k: n }; }) : []);
+    items = cleanItems(raw).list;
     el.src.value = toText(items);
-    if (o.cols) el.cols.value = o.cols;
-    if (o.iv) el.iv.value = o.iv;
-    el.hideoff.checked = !!o.hideoff;
-    if (o.detect !== undefined) el.detect.checked = !!o.detect;
-    if (o.apikey) el.apikey.value = o.apikey;
-    if (o.chCache) chCache = o.chCache;
-    if (o.titlefilter) el.titlefilter.value = o.titlefilter;
-    if (o.usesearch !== undefined) el.usesearch.checked = !!o.usesearch;
-    if (o.apiiv) el.apiiv.value = o.apiiv;
-    if (o.failCache) failCache = o.failCache;
-    if (o.quotaUntil) quotaUntil = o.quotaUntil;
+    setCols(o.cols);
+    setSelect(el.iv, o.iv);
+    setSelect(el.apiiv, o.apiiv);
+    el.hideoff.checked = o.hideoff === true;
+    if (o.detect !== undefined) el.detect.checked = o.detect === true;
+    if (typeof o.apikey === "string") el.apikey.value = o.apikey.slice(0, 200);
+    chCache = cleanCache(o.chCache).map;
+    if (typeof o.titlefilter === "string") el.titlefilter.value = o.titlefilter.slice(0, MAX_FILTER);
+    el.usesearch.checked = o.usesearch === true;
+    failCache = cleanFail(o.failCache);
+    if (typeof o.quotaUntil === "number" && isFinite(o.quotaUntil)) quotaUntil = o.quotaUntil;
   }
 
   // ---- APIキーの暗号化。AES-GCM、鍵はPBKDF2で導出 ----
@@ -920,33 +1030,45 @@
     el.err.textContent = "設定を書き出した" + (o.apikeyEnc ? "（APIキーは暗号化して同梱）" : "（APIキーは含めない）");
   }
 
+  // 他人が作ったファイルを読む前提で、全項目を検証してから反映する
   function importSettings(text) {
     var o;
     try { o = JSON.parse(text); } catch (e) { el.err.textContent = "読み込み失敗: JSONとして解釈できない"; return; }
-    if (!o || o.app !== "stream_tile" || !Array.isArray(o.items)) {
+    if (!o || typeof o !== "object" || o.app !== "stream_tile" || !Array.isArray(o.items)) {
       el.err.textContent = "読み込み失敗: このツールの設定ファイルではない";
       return;
     }
-    var ok = [];
-    o.items.forEach(function (x) {
-      if (x && typeof x.k === "string" && (x.p === "tw" || x.p === "yt" || x.p === "ytc")) {
-        ok.push({ p: x.p, k: x.k });
-      }
-    });
-    items = ok;
+    var r = cleanItems(o.items);
+    if (!r.list.length) {
+      el.err.textContent = "読み込み失敗: 有効な項目がない（" + r.dropped + "件を破棄）";
+      return;
+    }
+    items = r.list;
     el.src.value = toText(items);
-    if (o.cols) el.cols.value = o.cols;
-    if (o.iv !== undefined) el.iv.value = o.iv;
-    if (o.apiiv !== undefined) el.apiiv.value = o.apiiv;
-    if (o.titlefilter !== undefined) el.titlefilter.value = o.titlefilter;
-    el.hideoff.checked = !!o.hideoff;
-    el.detect.checked = !!o.detect;
-    el.usesearch.checked = !!o.usesearch;
+
+    setCols(o.cols);
+    setSelect(el.iv, o.iv);
+    setSelect(el.apiiv, o.apiiv);
+    el.titlefilter.value = typeof o.titlefilter === "string" ? o.titlefilter.slice(0, MAX_FILTER) : "";
+    el.hideoff.checked = o.hideoff === true;
+    el.detect.checked = o.detect === true;
+    el.usesearch.checked = o.usesearch === true;
+
+    // ID解決の記録は他人のファイルでは差し替えが効くため、対応が崩れたものは捨てる
+    var c = cleanCache(o.chCache);
+    chCache = c.map;
+    failCache = Object.create(null);
+
     var keyNote = "";
     if (typeof o.apikey === "string" && o.apikey) {        // 旧形式の平文
-      el.apikey.value = o.apikey;
-      keyNote = " / APIキーあり（平文）";
-    } else if (o.apikeyEnc) {
+      if (APIKEY.test(o.apikey) &&
+          window.confirm("このファイルには平文のAPIキーが入っている。今のキーを置き換えて取り込むか。\n配布されたファイルなら取り込まないほうがよい")) {
+        el.apikey.value = o.apikey;
+        keyNote = " / APIキーを置き換えた（平文）";
+      } else {
+        keyNote = " / 平文のAPIキーは取り込まなかった";
+      }
+    } else if (o.apikeyEnc && typeof o.apikeyEnc === "object") {
       keyNote = " / APIキーは暗号化されている";
       if (!hasCrypto()) {
         keyNote = " / 暗号化キーは復号できない（crypto.subtleが使えない）";
@@ -954,6 +1076,7 @@
         var pass = prompt("APIキーのパスフレーズ。空欄ならキーを読み込まない");
         if (pass) {
           decKey(o.apikeyEnc, pass).then(function (plain) {
+            if (!APIKEY.test(plain)) { el.err.textContent = "復号した値がAPIキーの形式ではないため破棄した"; return; }
             el.apikey.value = plain;
             save();
             el.err.textContent = "APIキーを復号した";
@@ -963,17 +1086,13 @@
         }
       }
     }
-    if (o.chCache && typeof o.chCache === "object") {
-      Object.keys(o.chCache).forEach(function (k) {
-        var v = o.chCache[k];
-        if (v && v.uploads) chCache[k] = { cid: v.cid, uploads: v.uploads };
-      });
-    }
     applyCols();
     document.body.classList.toggle("hideoff", el.hideoff.checked);
     setTimer();
     save(); estimate(); build();
-    el.err.textContent = "設定を読み込んだ（" + items.length + "件" + keyNote + "）";
+    var drop = r.dropped + c.dropped;
+    el.err.textContent = "設定を読み込んだ（" + items.length + "件" +
+      (drop ? " / 条件に合わない" + drop + "件を破棄" : "") + keyNote + "）";
   }
 
   function applyCols() {
@@ -999,12 +1118,12 @@
   };
   el.withkey.onchange = function () { save(); };
   document.getElementById("clearfail").onclick = function () {
-    failCache = {}; save();
+    failCache = Object.create(null); save();
     el.err.textContent = "失敗の記録を消した（次の更新で再試行）" +
       (stopped() ? " / API停止は " + hhmm(quotaUntil) + " まで継続" : "");
   };
   document.getElementById("clearcache").onclick = function () {
-    chCache = {}; failCache = {}; save();
+    chCache = Object.create(null); failCache = Object.create(null); save();
     el.err.textContent = "キャッシュを消した（解決の再試行が可能）";
   };
   el.cols.oninput = function () { applyCols(); save(); };
@@ -1043,6 +1162,7 @@
   通信先は、YouTube Data API（googleapis.com）、YouTube のサムネイル配信（ytimg.com）、
   Twitch のサムネイル配信（jtvnw.net）に限られる。閲覧履歴や個人情報の収集、解析、広告配信は行わない。
   保存内容はブラウザのサイトデータを削除すれば消える。
+  読み込んだ設定ファイルの内容は、チャンネル名の形式や件数などを検査したうえで反映する。
   API キーは各利用者が自分で発行したものを使用し、その利用は各自の Google Cloud プロジェクトの
   割り当てに対して計上される。
 </footer>
