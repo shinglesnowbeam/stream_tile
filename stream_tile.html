@@ -146,7 +146,7 @@
   body.hideoff .tile.off { display: none; }
   .tile { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .tile.drag { opacity: .35; outline: 2px solid #6b6be0; }
-  #grip { height: 16px; margin: 4px -10px -8px; display: flex;
+  #grip { height: 16px; margin: 4px 0 -8px; display: flex;
           align-items: center; justify-content: center; cursor: pointer; }
   #grip::after { content: ""; width: 44px; height: 4px; border-radius: 2px;
           background: #4a4a55; transition: background .12s; }
@@ -285,7 +285,7 @@
       withKey: "書き出しにAPIキーを含める（パスフレーズで暗号化）",
       clearFail: "失敗の記録を消す", clearCache: "ID解決も全部消す", remove: "外す",
       fold: "入力欄をたたむ", unfold: "入力欄をひらく",
-      live: "配信中", noStream: "配信なし", apiStopped: "API停止中", filteredOut: "条件外",
+      live: "配信中", liveFrame: "配信映像", noStream: "配信なし", apiStopped: "API停止中", filteredOut: "条件外",
       placeholderImg: "既定画像", loadFail: "読み込み失敗", cover: "扉絵", noKey: "APIキー未入力",
       stMain: "{0}件 / オフライン{1}", stFiltered: " / 条件外{0}", stUnits: " / APIユニット{0}",
       stNoHash: " / 画像比較不可 {0}", stUpdated: " / 更新 {0}",
@@ -332,7 +332,7 @@
       withKey: "Include API key in export (encrypted with a passphrase)",
       clearFail: "Clear failures", clearCache: "Clear all resolved IDs", remove: "Remove",
       fold: "Collapse the controls", unfold: "Expand the controls",
-      live: "live", noStream: "not live", apiStopped: "API paused", filteredOut: "filtered out",
+      live: "live", liveFrame: "live frame", noStream: "not live", apiStopped: "API paused", filteredOut: "filtered out",
       placeholderImg: "placeholder image", loadFail: "load failed", cover: "cover image",
       noKey: "no API key",
       stMain: "{0} items / {1} offline", stFiltered: " / {0} filtered", stUnits: " / {0} API units",
@@ -672,6 +672,7 @@
         loadInto(tile, list, i + 1, useCors, done); return;
       }
       tile.querySelector("img").src = img.src;
+      tile.dataset.kind = url.indexOf("hqdefault_live") >= 0 ? "liveFrame" : "cover";
       tile.dataset.hash = (useCors ? hashImg(img, host) : "") || "";
       tile.dataset.w = img.naturalWidth; tile.dataset.h = img.naturalHeight;
       tile.dataset.err = "";
@@ -853,6 +854,7 @@
         if (ok && !titleOK(tile.dataset.title)) { ok = false; why = T("filteredOut"); filtered++; }
         tile.classList.toggle("off", !ok);
         tile.title = tile.dataset.id + " / " + why +
+          (ok && tile.dataset.kind ? " / " + T(tile.dataset.kind) : "") +
           (tile.dataset.title ? " / " + tile.dataset.title : "");
       });
     status();
@@ -949,7 +951,8 @@
       tile.classList.toggle("off", off);
       tile.title = tile.dataset.id + " / " +
         (tile.dataset.w ? tile.dataset.w + "x" + tile.dataset.h : "-") +
-        (why ? " / " + why : " / " + T(tile.dataset.p === "yt" ? "cover" : "live"));
+        (why ? " / " + why
+             : " / " + (tile.dataset.p === "yt" ? T(tile.dataset.kind || "cover") : T("live")));
     });
     status();
   }
