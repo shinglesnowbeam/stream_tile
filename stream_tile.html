@@ -37,6 +37,7 @@
   更新          今あるタイルの画像を取り直す（テキスト欄は読まない）
   列            横に並べる数。画面が狭い端末では自動で2列または1列に制限される
   自動更新      画像を取り直す間隔。APIは使わないので費用はかからない
+                Twitchも配信中のYouTubeも、ここで配信映像が新しくなる
   オフラインを隠す   配信していないタイルを消す
   画像比較で判定     Twitchの「配信していません」画像を見分けてオフライン扱いにする
   タイトル条件       YouTubeの配信タイトルで絞り込む
@@ -655,7 +656,8 @@
     var img = new Image();
     if (useCors && !noCors[host]) img.crossOrigin = "anonymous";
     img.onload = function () {
-      if (tile.dataset.p === "yt" && img.naturalWidth < 200 && i + 1 < list.length) {
+      if ((tile.dataset.p === "yt" || tile.dataset.p === "ytc") &&
+          img.naturalWidth < 200 && i + 1 < list.length) {
         loadInto(tile, list, i + 1, useCors, done); return;
       }
       tile.querySelector("img").src = img.src;
@@ -800,13 +802,14 @@
           tile.dataset.vid = v.id;
           var th = v.snippet.thumbnails || {};
           var t = th.maxres || th.standard || th.high || th.medium || th.default;
-          if (t) tile.querySelector("img").src = t.url;
+          tile.dataset.thumb = t ? t.url : "";   // hqdefault_live が無い場合の控え
           tile.querySelector("a").href = "https://www.youtube.com/watch?v=" + v.id;
           tile.dataset.title = v.snippet.title;   // 表示はしない。タイトル条件の判定に使う
           live[tile.dataset.id] = 1;
         });
       });
       ytcMark();
+      loadLive();
       var errs = tiles.map(function (t) { return t.dataset.apierr; }).filter(Boolean);
       el.err.textContent = errs.length ? errs[0] : "";
     });
@@ -844,6 +847,22 @@
     status();
   }
 
+  // 配信中のYouTubeタイル。hqdefault_live は配信映像が入り、随時差し替わる
+  function ytcUrls(tile, t) {
+    var v = tile.dataset.vid;
+    if (!v) return [];
+    var u = [YTI + v + "/hqdefault_live.jpg?t=" + t];
+    if (tile.dataset.thumb) u.push(tile.dataset.thumb);
+    return u;
+  }
+
+  function loadLive() {
+    var t = Date.now();
+    Array.prototype.slice.call(el.wall.querySelectorAll(".tile"))
+      .filter(function (x) { return x.dataset.p === "ytc" && x.dataset.vid; })
+      .forEach(function (tile) { loadInto(tile, ytcUrls(tile, t), 0, false, function () {}); });
+  }
+
   function refresh(force) {
     var t = Date.now();
     var all = Array.prototype.slice.call(el.wall.querySelectorAll(".tile"));
@@ -876,6 +895,8 @@
       p.onerror = function () { refHash = null; };
       p.src = TW + PROBE + TWSIZE + "?t=" + t;
     }
+
+    loadLive();     // API間隔とは独立に、配信映像だけ取り直す
 
     imgTiles.forEach(function (tile) {
       var urls = tile.dataset.p === "tw"
