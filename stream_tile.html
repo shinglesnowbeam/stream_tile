@@ -34,8 +34,7 @@
   2. ボタンと設定
   ==================================================================
   表示          テキスト欄を読み直してタイルを組み直す。追加や削除はこれで反映
-  更新          今あるタイルの画像を取り直す（テキスト欄は読まない）。YouTubeの
-                配信状況も同時に問い合わせるため、1回につき1巡分を消費する
+  更新          今あるタイルの画像を取り直す（テキスト欄は読まない）
   列            横に並べる数。画面が狭い端末では自動で2列または1列に制限される
   自動更新      画像を取り直す間隔。APIは使わないので費用はかからない
                 Twitchも配信中のYouTubeも、ここで配信映像が新しくなる
@@ -72,18 +71,12 @@
   IPアドレス制限にする。キーはlocalStorageに平文で残るため、このHTMLを他人に
   渡すときは欄を空にしてから渡す。
 
-  割り当ては1日10,000ユニット（無料枠）。リセットは太平洋時間の0時で、日本時間
-  では17時。夏時間の期間（3月中旬から11月初旬）は16時になる。
-  1巡の消費は「チャンネル数 + チャンネル数×3÷50（切り上げ）」。
+  割り当ては1日10,000ユニット（無料枠）。リセットは太平洋時間の深夜で、日本時間
+  では17時。1巡の消費は「チャンネル数 + チャンネル数×3÷50（切り上げ）」。
   例えば69チャンネルなら1巡74ユニット、20分間隔で1日5,328ユニット。
+  ヘッダー下に現在の設定での見積もりが出るので、10,000を超えない範囲に収める。
 
-  ヘッダー下の見積もりは自動更新の分だけを数えている。「表示」「更新」と
-  コレクションの読み込みは、押すたびに1巡分を別に消費するため見積もりに入らない。
-  実際に投げた分は同じ行に「実測」として出る。10,000に近づくのはこちらの値で、
-  8割を超えると警告が出る。実測はタブを閉じても残り、リセット時刻に0に戻る。
-
-  超過すると回復まで自動でAPIを止める。表示は残り時間だけで、絶対時刻は出さない。
-  Twitch側は影響を受けない。
+  超過すると回復予定時刻まで自動でAPIを止める。Twitch側は影響を受けない。
 
   ==================================================================
   4. 困ったとき
@@ -91,8 +84,7 @@
   YouTubeのタイルが出ない
     APIキーが未入力か、キーの制限で弾かれている。ヘッダー右の赤い文字を確認する
   「割り当て超過」と出る
-    その日の枠を使い切っている。表示されている残り時間だけ待つ。API更新間隔を
-    延ばし、「表示」「更新」を押す回数を減らすと再発を防げる
+    その日の枠を使い切っている。17時まで待つ。API更新間隔を延ばして再発を防ぐ
   特定のチャンネルだけ出ない
     ハンドルの解決に失敗している。「出ないチャンネルを再試行」を押す。
     直らない場合はチャンネルID（UCで始まる24文字）を直接貼る
@@ -153,9 +145,15 @@
   .tile .name { position: absolute; left: 0; bottom: 0; right: 0; padding: 3px 6px;
           background: rgba(0,0,0,.72); font-size: 12px; color: #fff;
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile .avt { position: absolute; left: 5px; bottom: 5px; width: 28px; height: 28px;
-          border-radius: 50%; border: 1px solid rgba(255,255,255,.35);
+  .tile .ident { position: absolute; left: 5px; bottom: 5px; right: 5px;
+          display: flex; align-items: center; gap: 6px; pointer-events: none; }
+  .tile .ident .avt { width: 28px; height: 28px; flex: none;
+          border-radius: 50%; border: 1px solid rgba(255,255,255,.4);
           background: #000; object-fit: cover; }
+  .tile .ident .nm2 { color: #fff; font-size: 12px; line-height: 1.4;
+          padding: 1px 6px; border-radius: 3px; background: rgba(0,0,0,.55);
+          text-shadow: 0 0 3px #000, 0 1px 2px #000;
+          overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tile .tag { position: absolute; left: 4px; top: 4px; padding: 1px 5px; border-radius: 3px;
           font-size: 10px; letter-spacing: .06em; background: rgba(0,0,0,.6); color: #cfcfd6; }
   .tile.yt .tag, .tile.ytc .tag { background: rgba(190,30,30,.8); color: #fff; }
@@ -335,11 +333,8 @@
       stNoHash: " / 画像比較不可 {0}", stUpdated: " / 更新 {0}",
       costMain: "YouTube {0}ch / 1巡 {1}＋{2}＝{3}ユニット",
       costDay: " / {0}分間隔なら1日 {1}×{2}＝{3}（上限10,000）", costManual: " / 手動のみ",
-      costUsed: " / 実測 {0}", costNote: "　※見積もりは自動更新の分のみ。表示・更新・コレクション読み込みは1回ごとに1巡分",
-      quotaStop: "割り当て超過でYouTube APIを停止中。回復まであと{0}",
-      quotaHit: "割り当て超過。回復まであと{0}（太平洋時間の0時にリセット）",
-      quotaNear: "割り当ての{0}%を消費。いま超えると、あと{1}止まる",
-      remH: "{0}時間{1}分", remM: "{0}分", remSoon: "1分未満",
+      quotaStop: "割り当て超過でAPI停止中。回復 {0}",
+      quotaHit: "割り当て超過。回復は {0} まで待つ（太平洋時間の深夜）",
       retryNote: "（再試行はキャッシュ削除後）",
       unresolved: "未解決: {0}（/channel/UC… の形式で貼り直す）", searchIdFail: "検索結果のID解決に失敗: {0}",
       noCrypto: "この環境では暗号化できない（crypto.subtleが使えない）ためキーを含めずに書き出す",
@@ -357,7 +352,7 @@
       passImport: "APIキーのパスフレーズ。空欄ならキーを読み込まない",
       decOk: "APIキーを復号した", decFail: "パスフレーズが違う。キー以外は読み込み済み",
       clearedFail: "失敗の記録を消した（次の更新で再試行）",
-      stillStopped: " / API停止はあと{0}続く",
+      stillStopped: " / API停止は {0} まで継続",
       clearedCache: "キャッシュを消した（解決の再試行が可能）",
       noticeH1: "このページについて", noticeH2: "データの扱い",
       noticeP1: 'このページは YouTube API サービスを利用している。利用することで、利用者は<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 利用規約</a>に拘束されることに同意したものとする。Google のデータの取り扱いについては<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google プライバシーポリシー</a>を参照。',
@@ -397,11 +392,8 @@
       stNoHash: " / no image compare: {0}", stUpdated: " / updated {0}",
       costMain: "YouTube {0} ch / {1}+{2}={3} units per pass",
       costDay: " / every {0} min: {1}×{2}={3} per day (limit 10,000)", costManual: " / manual only",
-      costUsed: " / {0} used", costNote: "  - the estimate covers auto refresh only; Show, Refresh and loading a collection each cost one pass",
-      quotaStop: "YouTube API paused, quota exceeded. Back in {0}",
-      quotaHit: "Quota exceeded. Back in {0} (resets at midnight Pacific Time)",
-      quotaNear: "{0}% of the daily quota used. Exceeding it now would pause the API for {1}",
-      remH: "{0} h {1} min", remM: "{0} min", remSoon: "under a minute",
+      quotaStop: "API paused, quota exceeded. Recovers {0}",
+      quotaHit: "Quota exceeded. Wait until {0} (midnight Pacific Time)",
       retryNote: " (retry after clearing failures)",
       unresolved: "Unresolved: {0} (paste the /channel/UC… form instead)", searchIdFail: "Could not resolve the search result: {0}",
       noCrypto: "This environment cannot encrypt (crypto.subtle unavailable); exporting without the key",
@@ -419,7 +411,7 @@
       passImport: "Passphrase for the API key. Leave empty to skip the key.",
       decOk: "API key decrypted", decFail: "Wrong passphrase. Everything else was imported.",
       clearedFail: "Failures cleared (will retry on the next update)",
-      stillStopped: " / API stays paused for another {0}",
+      stillStopped: " / API stays paused until {0}",
       clearedCache: "Cache cleared (resolution can be retried)",
       noticeH1: "About this page", noticeH2: "Data handling",
       noticeP1: 'This page uses YouTube API Services. By using it you agree to be bound by the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> for how Google handles data.',
@@ -454,47 +446,16 @@
   }
 
   function stopped() { return Date.now() < quotaUntil; }
-
-  // 太平洋時間の年月日時分秒。夏時間の切り替わりにも追従する
-  function ptParts(d) {
-    var o = {};
-    new Intl.DateTimeFormat("en-CA", {
-      timeZone: "America/Los_Angeles",
-      year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-    }).formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
-    if (o.hour === "24") o.hour = "00";
-    return o;
-  }
-  function ptDay(d) {
-    var p = ptParts(d || new Date());
-    return p.year + "-" + p.month + "-" + p.day;
-  }
-  // 割り当てのリセットは太平洋時間の0時。標準時なら08:00 UTC、夏時間なら07:00 UTC
+  // 割り当てのリセットは太平洋時間の深夜＝08:00 UTC
   function nextReset() {
-    var now = new Date(), p = ptParts(now);
-    var asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
-    var offset = asUtc - now.getTime();
-    return (Math.floor(asUtc / 86400000) + 1) * 86400000 - offset;
+    var d = new Date();
+    var r = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 8, 0, 0);
+    if (r <= Date.now()) r += 86400000;
+    return r;
   }
-  // 残り時間。絶対時刻は出さない
-  function remain(ms) {
-    var m = Math.ceil((ms - Date.now()) / 60000);
-    if (m <= 0) return T("remSoon");
-    return m >= 60 ? F("remH", Math.floor(m / 60), m % 60) : F("remM", m);
-  }
-  function quotaMsg() { return F("quotaStop", remain(quotaUntil)); }
-
-  // 実測の消費。太平洋時間の日付が変わったら0に戻す
-  var KEY_U = KEY + ":units";
-  function loadUnits() {
-    try {
-      var o = JSON.parse(localStorage.getItem(KEY_U) || "null");
-      units = (o && o.day === ptDay()) ? (o.units || 0) : 0;
-    } catch (e) { units = 0; }
-  }
-  function saveUnits() {
-    try { localStorage.setItem(KEY_U, JSON.stringify({ day: ptDay(), units: units })); } catch (e) {}
+  function hhmm(ms) {
+    var d = new Date(ms), z = function (x) { return ("0" + x).slice(-2); };
+    return z(d.getMonth() + 1) + "/" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes());
   }
 
   // 同時実行数を絞る。1回の巡回で割り当てを使い切らないため
@@ -740,7 +701,7 @@
       lab.textContent = label(it);
       a.appendChild(lab);
       tile.appendChild(a);
-      if (it.p === "ytc" && chCache[it.k] && chCache[it.k].icon) setIcon(tile, chCache[it.k].icon);
+      if (it.p === "ytc" && chCache[it.k]) setIdent(tile, chCache[it.k].icon, chCache[it.k].name);
 
       var del = document.createElement("button");
       del.className = "del";
@@ -789,9 +750,8 @@
     var u = new URL(API + path);
     Object.keys(params).forEach(function (k) { u.searchParams.set(k, params[k]); });
     u.searchParams.set("key", el.apikey.value.trim());
-    if (stopped()) return Promise.reject(new Error(quotaMsg()));
+    if (stopped()) return Promise.reject(new Error(F("quotaStop", hhmm(quotaUntil))));
     units += (cost || 1);
-    saveUnits();
     return fetch(u.toString()).then(function (r) {
       return r.json().then(function (j) {
         if (!r.ok) {
@@ -800,7 +760,7 @@
           if (/quota/i.test(msg) || r.status === 403) {
             quotaUntil = nextReset();
             save();
-            msg = F("quotaHit", remain(quotaUntil));
+            msg = F("quotaHit", hhmm(quotaUntil));
           }
           throw new Error(msg.replace(/<[^>]+>/g, ""));
         }
@@ -862,23 +822,41 @@
     return step(0);
   }
 
-  // チャンネルアイコン。出せたタイルは名前の表示をやめる
-  function setIcon(tile, url) {
-    var a = tile.querySelector("a");
-    var img = tile.querySelector(".avt");
-    if (!url) {
-      if (img) img.remove();
+  // チャンネルのアイコンと名前。出せたタイルは下段のID表記をやめる
+  function setIdent(tile, url, name) {
+    var box = tile.querySelector(".ident");
+    if (!url && !name) {
+      if (box) box.remove();
       tile.querySelector(".name").style.display = "";
       return;
     }
-    if (!img) {
-      img = document.createElement("img");
-      img.className = "avt";
-      img.referrerPolicy = "no-referrer";
-      img.alt = "";
-      a.appendChild(img);
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "ident";
+      tile.querySelector("a").appendChild(box);
     }
-    if (img.src !== url) img.src = url;
+    var img = box.querySelector(".avt");
+    if (url) {
+      if (!img) {
+        img = document.createElement("img");
+        img.className = "avt";
+        img.referrerPolicy = "no-referrer";
+        img.alt = "";
+        box.insertBefore(img, box.firstChild);
+      }
+      if (img.src !== url) img.src = url;
+    } else if (img) { img.remove(); }
+
+    var nm = box.querySelector(".nm2");
+    if (name) {
+      if (!nm) {
+        nm = document.createElement("span");
+        nm.className = "nm2";
+        box.appendChild(nm);
+      }
+      if (nm.textContent !== name) nm.textContent = name;
+    } else if (nm) { nm.remove(); }
+
     tile.querySelector(".name").style.display = "none";
   }
 
@@ -896,7 +874,7 @@
     return pool(tiles, 5, function (tile) {
       return resolveChannel(tile.dataset.id)
         .then(function (v) {
-          setIcon(tile, v.icon);
+          setIdent(tile, v.icon, v.name);
           return api("playlistItems", { part: "contentDetails", playlistId: v.uploads, maxResults: PER_CH });
         })
         .then(function (j) {
@@ -994,7 +972,7 @@
     var due = force === true || (gap > 0 && t - lastApi >= gap);
     var runApi = due && !stopped() && !!el.apikey.value.trim() && ytc.length > 0;
     if (due && stopped()) {
-      el.err.textContent = quotaMsg();
+      el.err.textContent = F("quotaStop", hhmm(quotaUntil));
       ytcMark();
     }
     if (runApi) {
@@ -1071,13 +1049,7 @@
     var gap = parseInt(el.apiiv.value, 10);
     var day = gap > 0 ? Math.round(per * (1440 / gap)) : 0;
     el.cost.textContent = F("costMain", n, n, Math.ceil(n * PER_CH / 50), per) +
-      (gap > 0 ? F("costDay", gap, per, Math.round(1440 / gap), day) : T("costManual")) +
-      F("costUsed", units) + T("costNote");
-    el.cost.style.color = units >= 10000 ? "#e08a8a" : (units >= 8000 ? "#e0c08a" : "#8e8e96");
-    // 8割を超えた時点で先に知らせる。停止後は停止メッセージが優先する
-    if (!stopped() && units >= 8000 && !el.err.textContent) {
-      el.err.textContent = F("quotaNear", Math.round(units / 100), remain(nextReset()));
-    }
+      (gap > 0 ? F("costDay", gap, per, Math.round(1440 / gap), day) : T("costManual"));
   }
 
   function status() {
@@ -1089,7 +1061,6 @@
       (units ? F("stUnits", units) : "") +
       (ng.length ? F("stNoHash", ng.join(",")) : "") +
       (lastT ? F("stUpdated", lastT) : "");
-    estimate();
   }
 
   function setTimer() {
@@ -1369,7 +1340,7 @@
   el.withkey.onchange = function () { save(); };
   document.getElementById("clearfail").onclick = function () {
     failCache = {}; save();
-    el.err.textContent = T("clearedFail") + (stopped() ? F("stillStopped", remain(quotaUntil)) : "");
+    el.err.textContent = T("clearedFail") + (stopped() ? F("stillStopped", hhmm(quotaUntil)) : "");
   };
   document.getElementById("clearcache").onclick = function () {
     chCache = {}; failCache = {}; save();
@@ -1424,26 +1395,15 @@
   }
 
   load();
-  loadUnits();
   keyState();
   setLang();
   applyFold();
   applyCols();
   initDrag();
   estimate();
-  if (stopped()) el.err.textContent = quotaMsg();
+  if (stopped()) el.err.textContent = F("quotaStop", hhmm(quotaUntil));
   document.body.classList.toggle("hideoff", el.hideoff.checked);
   setTimer();
-  // 残り時間の表示を進める。回復時刻を過ぎたら停止状態と実測を戻す
-  setInterval(function () {
-    if (stopped()) el.err.textContent = quotaMsg();
-    else if (quotaUntil) {
-      quotaUntil = 0; units = 0;
-      saveUnits(); save();
-      el.err.textContent = "";
-    }
-    estimate();
-  }, 30000);
   if (items.length) build();
 })();
 </script>
