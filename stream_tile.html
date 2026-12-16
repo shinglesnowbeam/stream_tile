@@ -146,7 +146,12 @@
   body.hideoff .tile.off { display: none; }
   .tile { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .tile.drag { opacity: .35; outline: 2px solid #6b6be0; }
-  #fold { padding: 2px 8px; }
+  #grip { height: 16px; margin: 4px -10px -8px; display: flex;
+          align-items: center; justify-content: center; cursor: pointer; }
+  #grip::after { content: ""; width: 44px; height: 4px; border-radius: 2px;
+          background: #4a4a55; transition: background .12s; }
+  #grip:hover::after, #grip:focus-visible::after { background: #8a8a96; }
+  #grip:focus { outline: none; }
   body.folded header > textarea,
   body.folded header > .row ~ .row { display: none; }
   #notice { padding: 10px 12px 24px; color: #8e8e96; font-size: 11px; line-height: 1.7;
@@ -178,7 +183,6 @@
 <header>
   <textarea id="src" spellcheck="false" data-i18n-ph="srcPh"></textarea>
   <div class="row">
-    <button id="fold" title="">▲</button>
     <button id="apply" data-i18n="show">表示</button>
     <button id="reload" data-i18n="refresh">更新</button>
     <label><span data-i18n="cols">列</span>
@@ -230,6 +234,7 @@
     <span id="err"></span>
   </div>
   <div class="row"><span id="cost" style="color:#8e8e96;font-size:12px"></span></div>
+  <div id="grip" role="button" tabindex="0" aria-expanded="true" title=""></div>
 </header>
 <div id="wall"></div>
 
@@ -258,7 +263,7 @@
   var noCors = {};
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "err", "titlefilter", "usesearch", "apiiv", "cost", "withkey", "file", "lang", "fold"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "err", "titlefilter", "usesearch", "apiiv", "cost", "withkey", "file", "lang", "grip"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -1134,8 +1139,8 @@
 
   function applyFold() {
     var f = document.body.classList.contains("folded");
-    el.fold.textContent = f ? "▼" : "▲";
-    el.fold.title = T(f ? "unfold" : "fold");
+    el.grip.title = T(f ? "unfold" : "fold");
+    el.grip.setAttribute("aria-expanded", f ? "false" : "true");
   }
 
   function applyCols() {
@@ -1179,9 +1184,12 @@
   el.titlefilter.oninput = function () { ytcMark(); save(); };
   el.usesearch.onchange = function () { save(); };
   el.lang.onchange = function () { setLang(); save(); };
-  el.fold.onclick = function () {
+  el.grip.onclick = function () {
     document.body.classList.toggle("folded");
     applyFold(); save();
+  };
+  el.grip.onkeydown = function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.grip.onclick(); }
   };
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
 
