@@ -183,6 +183,11 @@
 <header>
   <textarea id="src" spellcheck="false" data-i18n-ph="srcPh"></textarea>
   <div class="row">
+    <label><span data-i18n="presetLabel">セット</span>
+      <select id="preset" style="max-width:150px"></select>
+    </label>
+    <button id="psave" data-i18n="presetSave">保存</button>
+    <button id="pdel" data-i18n="presetDel">削除</button>
     <button id="apply" data-i18n="show">表示</button>
     <button id="reload" data-i18n="refresh">更新</button>
     <label><span data-i18n="cols">列</span>
@@ -263,7 +268,7 @@
   var noCors = {};
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "err", "titlefilter", "usesearch", "apiiv", "cost", "withkey", "file", "lang", "grip"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "err", "titlefilter", "usesearch", "apiiv", "cost", "withkey", "file", "lang", "grip", "preset", "psave", "pdel"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -285,6 +290,12 @@
       withKey: "書き出しにAPIキーを含める（パスフレーズで暗号化）",
       clearFail: "失敗の記録を消す", clearCache: "ID解決も全部消す", remove: "外す",
       fold: "入力欄をたたむ", unfold: "入力欄をひらく",
+      presetLabel: "セット", presetSave: "保存", presetDel: "削除", presetNew: "（未選択）",
+      presetAsk: "セットの名前。同じ名前なら上書きする",
+      presetFull: "セットは5件まで。不要なものを削除する",
+      presetSaved: "セット「{0}」を保存した（{1}件）",
+      presetDeleted: "セット「{0}」を削除した",
+      presetLoaded: "セット「{0}」を読み込んだ（{1}件）",
       live: "配信中", liveFrame: "_live画像", noStream: "配信なし", apiStopped: "API停止中", filteredOut: "条件外",
       placeholderImg: "既定画像", loadFail: "読み込み失敗", cover: "扉絵", noKey: "APIキー未入力",
       stMain: "{0}件 / オフライン{1}", stFiltered: " / 条件外{0}", stUnits: " / APIユニット{0}",
@@ -332,6 +343,12 @@
       withKey: "Include API key in export (encrypted with a passphrase)",
       clearFail: "Clear failures", clearCache: "Clear all resolved IDs", remove: "Remove",
       fold: "Collapse the controls", unfold: "Expand the controls",
+      presetLabel: "Set", presetSave: "Save", presetDel: "Delete", presetNew: "(none)",
+      presetAsk: "Name for this set. An existing name is overwritten.",
+      presetFull: "Up to 5 sets. Delete one first.",
+      presetSaved: "Saved the set \"{0}\" ({1} items)",
+      presetDeleted: "Deleted the set \"{0}\"",
+      presetLoaded: "Loaded the set \"{0}\" ({1} items)",
       live: "live", liveFrame: "_live image", noStream: "not live", apiStopped: "API paused", filteredOut: "filtered out",
       placeholderImg: "placeholder image", loadFail: "load failed", cover: "cover image",
       noKey: "no API key",
@@ -991,7 +1008,8 @@
         hideoff: el.hideoff.checked, detect: el.detect.checked,
         apikey: el.apikey.value, chCache: chCache, titlefilter: el.titlefilter.value, usesearch: el.usesearch.checked, apiiv: el.apiiv.value, failCache: failCache,
         quotaUntil: quotaUntil, lang: el.lang.value,
-        folded: document.body.classList.contains("folded")
+        folded: document.body.classList.contains("folded"),
+        presets: presets, preset: el.preset.value
       }));
     } catch (e) {}
   }
@@ -1016,6 +1034,8 @@
     if (o.quotaUntil) quotaUntil = o.quotaUntil;
     if (o.lang) el.lang.value = o.lang;
     if (o.folded) document.body.classList.add("folded");
+    if (Array.isArray(o.presets)) presets = o.presets.slice(0, MAX_SETS);
+    fillPresets(o.preset || "");
   }
 
   // ---- APIキーの暗号化。AES-GCM、鍵はPBKDF2で導出 ----
@@ -1060,7 +1080,7 @@
       items: items, cols: el.cols.value, iv: el.iv.value,
       hideoff: el.hideoff.checked, detect: el.detect.checked,
       titlefilter: el.titlefilter.value, apiiv: el.apiiv.value,
-      usesearch: el.usesearch.checked, chCache: chCache
+      usesearch: el.usesearch.checked, chCache: chCache, presets: presets
     };
     if (el.withkey.checked && el.apikey.value.trim()) {
       if (!hasCrypto()) {
@@ -1127,6 +1147,7 @@
         }
       }
     }
+    if (Array.isArray(o.presets)) { presets = o.presets.slice(0, MAX_SETS); fillPresets(""); }
     if (o.chCache && typeof o.chCache === "object") {
       Object.keys(o.chCache).forEach(function (k) {
         var v = o.chCache[k];
@@ -1138,6 +1159,60 @@
     setTimer();
     save(); estimate(); build();
     el.err.textContent = F("impOk", items.length, keyNote);
+  }
+
+  // ---- チャンネルのセット。最大5件 ----
+  var MAX_SETS = 5;
+  var presets = [];
+
+  function fillPresets(sel) {
+    el.preset.textContent = "";
+    var o = document.createElement("option");
+    o.value = ""; o.textContent = T("presetNew");
+    el.preset.appendChild(o);
+    presets.forEach(function (p) {
+      var x = document.createElement("option");
+      x.value = p.name; x.textContent = p.name;
+      el.preset.appendChild(x);
+    });
+    el.preset.value = sel || "";
+  }
+
+  function savePreset() {
+    var cur = el.preset.value;
+    var name = prompt(T("presetAsk"), cur || "");
+    if (name === null) return;
+    name = name.trim();
+    if (!name) return;
+    var hit = null;
+    presets.forEach(function (p) { if (p.name === name) hit = p; });
+    if (!hit && presets.length >= MAX_SETS) { el.err.textContent = T("presetFull"); return; }
+    var body = { name: name, items: items, titlefilter: el.titlefilter.value };
+    if (hit) presets[presets.indexOf(hit)] = body;
+    else presets.push(body);
+    fillPresets(name); save();
+    el.err.textContent = F("presetSaved", name, items.length);
+  }
+
+  function delPreset() {
+    var name = el.preset.value;
+    if (!name) return;
+    presets = presets.filter(function (p) { return p.name !== name; });
+    fillPresets(""); save();
+    el.err.textContent = F("presetDeleted", name);
+  }
+
+  function loadPreset() {
+    var name = el.preset.value;
+    if (!name) return;
+    var hit = null;
+    presets.forEach(function (p) { if (p.name === name) hit = p; });
+    if (!hit) return;
+    items = (hit.items || []).slice();
+    if (hit.titlefilter !== undefined) el.titlefilter.value = hit.titlefilter;
+    el.src.value = toText(items);
+    save(); estimate(); build();
+    el.err.textContent = F("presetLoaded", name, items.length);
   }
 
   function applyFold() {
@@ -1187,6 +1262,9 @@
   el.titlefilter.oninput = function () { ytcMark(); save(); };
   el.usesearch.onchange = function () { save(); };
   el.lang.onchange = function () { setLang(); save(); };
+  document.getElementById("psave").onclick = savePreset;
+  document.getElementById("pdel").onclick = delPreset;
+  el.preset.onchange = loadPreset;
   el.grip.onclick = function () {
     document.body.classList.toggle("folded");
     applyFold(); save();
@@ -1203,6 +1281,7 @@
       : (((navigator.language || navigator.userLanguage || "ja").toLowerCase().indexOf("ja") === 0) ? "ja" : "en");
     applyLang();
     applyFold();
+    fillPresets(el.preset.value);
     estimate(); status(); ytcMark();
   }
 
