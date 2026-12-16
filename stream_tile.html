@@ -146,6 +146,9 @@
   body.hideoff .tile.off { display: none; }
   .tile { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .tile.drag { opacity: .35; outline: 2px solid #6b6be0; }
+  #fold { padding: 2px 8px; }
+  body.folded header > textarea,
+  body.folded header > .row ~ .row { display: none; }
   #notice { padding: 10px 12px 24px; color: #8e8e96; font-size: 11px; line-height: 1.7;
             border-top: 1px solid var(--line); margin-top: 12px; }
   #notice a { color: #9a9ad8; }
@@ -175,6 +178,7 @@
 <header>
   <textarea id="src" spellcheck="false" data-i18n-ph="srcPh"></textarea>
   <div class="row">
+    <button id="fold" title="">▲</button>
     <button id="apply" data-i18n="show">表示</button>
     <button id="reload" data-i18n="refresh">更新</button>
     <label><span data-i18n="cols">列</span>
@@ -254,7 +258,7 @@
   var noCors = {};
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "err", "titlefilter", "usesearch", "apiiv", "cost", "withkey", "file", "lang"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "err", "titlefilter", "usesearch", "apiiv", "cost", "withkey", "file", "lang", "fold"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -275,6 +279,7 @@
       exportBtn: "設定を書き出す", importBtn: "設定を読み込む",
       withKey: "書き出しにAPIキーを含める（パスフレーズで暗号化）",
       clearFail: "失敗の記録を消す", clearCache: "ID解決も全部消す", remove: "外す",
+      fold: "入力欄をたたむ", unfold: "入力欄をひらく",
       live: "配信中", noStream: "配信なし", apiStopped: "API停止中", filteredOut: "条件外",
       placeholderImg: "既定画像", loadFail: "読み込み失敗", cover: "扉絵", noKey: "APIキー未入力",
       stMain: "{0}件 / オフライン{1}", stFiltered: " / 条件外{0}", stUnits: " / APIユニット{0}",
@@ -321,6 +326,7 @@
       exportBtn: "Export settings", importBtn: "Import settings",
       withKey: "Include API key in export (encrypted with a passphrase)",
       clearFail: "Clear failures", clearCache: "Clear all resolved IDs", remove: "Remove",
+      fold: "Collapse the controls", unfold: "Expand the controls",
       live: "live", noStream: "not live", apiStopped: "API paused", filteredOut: "filtered out",
       placeholderImg: "placeholder image", loadFail: "load failed", cover: "cover image",
       noKey: "no API key",
@@ -901,7 +907,9 @@
     imgTiles.forEach(function (tile) {
       var urls = tile.dataset.p === "tw"
         ? [TW + tile.dataset.id + TWSIZE + "?t=" + t]
-        : [YTI + tile.dataset.id + "/maxresdefault.jpg", YTI + tile.dataset.id + "/hqdefault.jpg"];
+        : [YTI + tile.dataset.id + "/hqdefault_live.jpg?t=" + t,   // 配信中ならここに映像が入る
+           YTI + tile.dataset.id + "/maxresdefault.jpg",
+           YTI + tile.dataset.id + "/hqdefault.jpg"];
       loadInto(tile, urls, 0, tile.dataset.p === "tw", done);
     });
     if (!imgTiles.length) evaluate();
@@ -974,7 +982,8 @@
         items: items, cols: el.cols.value, iv: el.iv.value,
         hideoff: el.hideoff.checked, detect: el.detect.checked,
         apikey: el.apikey.value, chCache: chCache, titlefilter: el.titlefilter.value, usesearch: el.usesearch.checked, apiiv: el.apiiv.value, failCache: failCache,
-        quotaUntil: quotaUntil, lang: el.lang.value
+        quotaUntil: quotaUntil, lang: el.lang.value,
+        folded: document.body.classList.contains("folded")
       }));
     } catch (e) {}
   }
@@ -998,6 +1007,7 @@
     if (o.failCache) failCache = o.failCache;
     if (o.quotaUntil) quotaUntil = o.quotaUntil;
     if (o.lang) el.lang.value = o.lang;
+    if (o.folded) document.body.classList.add("folded");
   }
 
   // ---- APIキーの暗号化。AES-GCM、鍵はPBKDF2で導出 ----
@@ -1122,6 +1132,12 @@
     el.err.textContent = F("impOk", items.length, keyNote);
   }
 
+  function applyFold() {
+    var f = document.body.classList.contains("folded");
+    el.fold.textContent = f ? "▼" : "▲";
+    el.fold.title = T(f ? "unfold" : "fold");
+  }
+
   function applyCols() {
     document.documentElement.style.setProperty("--cols", el.cols.value || 4);
   }
@@ -1163,6 +1179,10 @@
   el.titlefilter.oninput = function () { ytcMark(); save(); };
   el.usesearch.onchange = function () { save(); };
   el.lang.onchange = function () { setLang(); save(); };
+  el.fold.onclick = function () {
+    document.body.classList.toggle("folded");
+    applyFold(); save();
+  };
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
 
   // 選択が「自動」ならブラウザの言語設定に従う
@@ -1171,11 +1191,13 @@
     LANG = v === "ja" || v === "en" ? v
       : (((navigator.language || navigator.userLanguage || "ja").toLowerCase().indexOf("ja") === 0) ? "ja" : "en");
     applyLang();
+    applyFold();
     estimate(); status(); ytcMark();
   }
 
   load();
   setLang();
+  applyFold();
   applyCols();
   initDrag();
   estimate();
