@@ -78,10 +78,6 @@
 
   超過すると回復予定時刻まで自動でAPIを止める。Twitch側は影響を受けない。
 
-  「未解決は検索で補う」は、ハンドルからチャンネルIDを引けなかった場合の最後の
-  手段。1件100ユニットと高いので既定では切ってある。該当チャンネルの
-  チャンネルID（UCで始まる24文字）を調べて貼るほうが安い。
-
   ==================================================================
   4. 困ったとき
   ==================================================================
@@ -90,12 +86,12 @@
   「割り当て超過」と出る
     その日の枠を使い切っている。17時まで待つ。API更新間隔を延ばして再発を防ぐ
   特定のチャンネルだけ出ない
-    ハンドルの解決に失敗している。「失敗の記録を消す」で再試行できる。
-    直らない場合はチャンネルIDを直接貼る
+    ハンドルの解決に失敗している。「出ないチャンネルを再試行」を押す。
+    直らない場合はチャンネルID（UCで始まる24文字）を直接貼る
   配信中なのにオフラインになる
     「画像比較で判定」を外して確認する。暗い配信画面が誤判定される場合がある
   全部消してやり直したい
-    「ID解決も全部消す」を押す。チャンネルIDの解決結果まで消えるため、
+    「全チャンネルを再取得」を押す。チャンネルIDの解決結果まで消えるため、
     次回の巡回でハンドル解決の費用が再度かかる
 ==============================================================================
 -->
@@ -120,8 +116,26 @@
   button { cursor: pointer; }
   button:hover { background: #35353d; }
   label { color: var(--sub); display: flex; gap: 4px; align-items: center; }
+  .row.end { justify-content: flex-end; }
+  .keybtn.none { color: #e8b4a4; border-color: #8c4a38; background: #3a2420; }
+  .keybtn.ok { color: #a6e3c2; border-color: #2f6b50; background: #1d3a2d; }
+  .dd { position: relative; display: inline-block; }
+  #colltoggle { min-width: 130px; text-align: left; }
+  #colltoggle::after { content: " \25BE"; color: var(--sub); }
+  #collmenu { position: absolute; top: calc(100% + 2px); left: 0; z-index: 30;
+          min-width: 220px; max-width: 340px; padding: 4px;
+          background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+          box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+  .dditem { display: flex; align-items: center; gap: 8px; padding: 5px 6px;
+          border-radius: 3px; cursor: pointer; font-size: 12px; }
+  .dditem:hover { background: #2f2f37; }
+  .dditem .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dditem .ct { color: var(--sub); font-size: 11px; }
+  .dditem .x { padding: 0 4px; color: var(--sub); border-radius: 3px; }
+  .dditem .x:hover { color: #fff; background: #4a4a55; }
+  .ddfoot { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
   #status { color: var(--sub); margin-left: auto; font-variant-numeric: tabular-nums; }
-  #err { color: #e08a8a; font-size: 12px; }
+  #err { color: #e08a8a; font-size: 12px; margin-right: auto; }
   #wall { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 6px; padding: 6px; }
   .tile { position: relative; background: #000; border: 1px solid var(--line);
           border-radius: 4px; overflow: hidden; aspect-ratio: 16 / 9; }
@@ -153,7 +167,7 @@
   #grip:hover::after, #grip:focus-visible::after { background: #8a8a96; }
   #grip:focus { outline: none; }
   body.folded header > textarea,
-  body.folded header > .row ~ .row { display: none; }
+  body.folded header > .row { display: none; }
   #notice { padding: 10px 12px 24px; color: #8e8e96; font-size: 11px; line-height: 1.7;
             border-top: 1px solid var(--line); margin-top: 12px; }
   #notice a { color: #9a9ad8; }
@@ -181,13 +195,15 @@
 </head>
 <body>
 <header>
+  <div class="row" style="margin-top:0">
+    <span data-i18n="collection">コレクション</span>
+    <span class="dd">
+      <button id="colltoggle" type="button"></button>
+      <div id="collmenu" hidden></div>
+    </span>
+  </div>
   <textarea id="src" spellcheck="false" data-i18n-ph="srcPh"></textarea>
   <div class="row">
-    <label><span data-i18n="presetLabel">セット</span>
-      <select id="preset" style="max-width:150px"></select>
-    </label>
-    <button id="psave" data-i18n="presetSave">保存</button>
-    <button id="pdel" data-i18n="presetDel">削除</button>
     <button id="apply" data-i18n="show">表示</button>
     <button id="reload" data-i18n="refresh">更新</button>
     <label><span data-i18n="cols">列</span>
@@ -213,9 +229,8 @@
     <span id="status">-</span>
   </div>
   <div class="row">
-    <label><span data-i18n="apiKey">YouTube APIキー</span>
-      <input type="password" id="apikey" data-i18n-ph="apiKeyPh" style="width:260px">
-    </label>
+    <button id="apikeybtn" class="keybtn" data-i18n="apiKey" data-i18n-title="apiKeyTip">YouTube APIキー</button>
+    <input type="password" id="apikey" style="display:none">
     <label><span data-i18n="titleFilter">タイトル条件</span>
       <input type="text" id="titlefilter" data-i18n-ph="titlePh" style="width:220px">
     </label>
@@ -229,14 +244,15 @@
         <option value="60" data-i18n="min60">60分</option>
       </select>
     </label>
-    <label><input type="checkbox" id="usesearch"> <span data-i18n="useSearch">未解決は検索で補う（1件100ユニット）</span></label>
-    <button id="export" data-i18n="exportBtn">設定を書き出す</button>
-    <button id="import" data-i18n="importBtn">設定を読み込む</button>
-    <label><input type="checkbox" id="withkey"> <span data-i18n="withKey">書き出しにAPIキーを含める（パスフレーズで暗号化）</span></label>
-    <input type="file" id="file" accept="application/json,.json" style="display:none">
-    <button id="clearfail" data-i18n="clearFail">失敗の記録を消す</button>
-    <button id="clearcache" data-i18n="clearCache">ID解決も全部消す</button>
+    <button id="clearfail" data-i18n="clearFail" data-i18n-title="clearFailTip">出ないチャンネルを再試行</button>
+    <button id="clearcache" data-i18n="clearCache" data-i18n-title="clearCacheTip">全チャンネルを再取得（1件1ユニット）</button>
+  </div>
+  <div class="row end">
     <span id="err"></span>
+    <button id="export" data-i18n="exportBtn">エクスポート</button>
+    <button id="import" data-i18n="importBtn">インポート</button>
+    <input type="file" id="file" accept="application/json,.json" style="display:none">
+    <label><input type="checkbox" id="withkey"> <span data-i18n="withKey">書き出しにAPIキーを含める（パスフレーズで暗号化）</span></label>
   </div>
   <div class="row"><span id="cost" style="color:#8e8e96;font-size:12px"></span></div>
   <div id="grip" role="button" tabindex="0" aria-expanded="true" title=""></div>
@@ -261,14 +277,13 @@
   var items = [];            // {p:"tw"|"yt"|"ytc", k:string}
   var chCache = {};          // ytcのキー -> {cid, uploads}
   var timer = null, lastT = "", refHash = null, units = 0, filtered = 0;
-  var lastApi = 0, quotaUntil = 0, searchLeft = 0;
+  var lastApi = 0, quotaUntil = 0;
   var failCache = {};        // 解決に失敗したキー -> {msg, ts}
   var FAIL_TTL = 6 * 3600 * 1000;
-  var SEARCH_PER_RUN = 2;
   var noCors = {};
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "err", "titlefilter", "usesearch", "apiiv", "cost", "withkey", "file", "lang", "grip", "preset", "psave", "pdel"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -281,17 +296,24 @@
       show: "表示", refresh: "更新", cols: "列", autoRefresh: "自動更新",
       ivNone: "なし", iv30: "30秒", iv60: "60秒", iv180: "3分", iv600: "10分",
       hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
-      apiKey: "YouTube APIキー", apiKeyPh: "未入力ならYouTubeはリンクのみ",
+      apiKey: "YouTube APIキー",
+      apiKeyAsk: "YouTube Data API v3 のキーを貼る。空にすると無効になる",
+      apiKeyTip: "クリックでキーを入力。緑は通信に成功した状態、レンガ色は未入力か失敗",
       titleFilter: "タイトル条件", titlePh: "例: VCR STORY -切り抜き",
       apiIv: "API更新間隔", ivManual: "手動のみ",
       min5: "5分", min10: "10分", min20: "20分", min30: "30分", min60: "60分",
-      useSearch: "未解決は検索で補う（1件100ユニット）",
-      exportBtn: "設定を書き出す", importBtn: "設定を読み込む",
+      exportBtn: "エクスポート", importBtn: "インポート",
       withKey: "書き出しにAPIキーを含める（パスフレーズで暗号化）",
-      clearFail: "失敗の記録を消す", clearCache: "ID解決も全部消す", remove: "外す",
+      clearFail: "出ないチャンネルを再試行",
+      clearFailTip: "ハンドルからチャンネルIDを引けなかった分だけ、もう一度試す",
+      clearCache: "全チャンネルを再取得（1件1ユニット）",
+      clearCacheTip: "保存してあるチャンネルIDの対応表を破棄して取り直す。チャンネル数と同じユニットを消費する",
+      remove: "外す",
       fold: "入力欄をたたむ", unfold: "入力欄をひらく",
-      presetLabel: "セット", presetSave: "保存", presetDel: "削除", presetNew: "（未選択）",
-      presetAsk: "セットの名前。同じ名前なら上書きする",
+      collection: "コレクション", presetDel: "このコレクションを削除",
+      presetSaveItem: "＋ 現在の内容を保存",
+      presetNew: "（未選択）",
+      presetAsk: "このセットの名前を入力（同名は上書き）",
       presetFull: "セットは5件まで。不要なものを削除する",
       presetSaved: "セット「{0}」を保存した（{1}件）",
       presetDeleted: "セット「{0}」を削除した",
@@ -305,9 +327,7 @@
       quotaStop: "割り当て超過でAPI停止中。回復 {0}",
       quotaHit: "割り当て超過。回復は {0} まで待つ（太平洋時間の深夜）",
       retryNote: "（再試行はキャッシュ削除後）",
-      unresolved: "未解決: {0}（検索を有効にするか /channel/UC… を貼る）",
-      searchLimit: "未解決: {0}（この回の検索上限に到達。次回に持ち越し）",
-      searchNone: "検索でも未解決: {0}", searchIdFail: "検索結果のID解決に失敗: {0}",
+      unresolved: "未解決: {0}（/channel/UC… の形式で貼り直す）", searchIdFail: "検索結果のID解決に失敗: {0}",
       noCrypto: "この環境では暗号化できない（crypto.subtleが使えない）ためキーを含めずに書き出す",
       passExport: "書き出し用のパスフレーズ。読み込み時に同じものが要る",
       exportAbort: "書き出しを中止した", passEmpty: "パスフレーズが空のため中止した",
@@ -334,17 +354,24 @@
       show: "Show", refresh: "Refresh", cols: "Columns", autoRefresh: "Auto refresh",
       ivNone: "off", iv30: "30 s", iv60: "60 s", iv180: "3 min", iv600: "10 min",
       hideOff: "Hide offline", detect: "Detect by image", language: "Language",
-      apiKey: "YouTube API key", apiKeyPh: "empty = YouTube channels are links only",
+      apiKey: "YouTube API key",
+      apiKeyAsk: "Paste your YouTube Data API v3 key. Empty disables it.",
+      apiKeyTip: "Click to enter the key. Green means a call succeeded; brick means empty or failed.",
       titleFilter: "Title filter", titlePh: "e.g. VCR STORY -clips",
       apiIv: "API interval", ivManual: "manual",
       min5: "5 min", min10: "10 min", min20: "20 min", min30: "30 min", min60: "60 min",
-      useSearch: "Search for unresolved handles (100 units each)",
-      exportBtn: "Export settings", importBtn: "Import settings",
+      exportBtn: "Export", importBtn: "Import",
       withKey: "Include API key in export (encrypted with a passphrase)",
-      clearFail: "Clear failures", clearCache: "Clear all resolved IDs", remove: "Remove",
+      clearFail: "Retry missing channels",
+      clearFailTip: "Try again only the channels whose handle could not be resolved",
+      clearCache: "Re-resolve all channels (1 unit each)",
+      clearCacheTip: "Discard the stored channel-ID table and fetch it again. Costs one unit per channel.",
+      remove: "Remove",
       fold: "Collapse the controls", unfold: "Expand the controls",
-      presetLabel: "Set", presetSave: "Save", presetDel: "Delete", presetNew: "(none)",
-      presetAsk: "Name for this set. An existing name is overwritten.",
+      collection: "Collection", presetDel: "Delete this collection",
+      presetSaveItem: "+ Save the current list",
+      presetNew: "(none)",
+      presetAsk: "Enter a name for this set (same name overwrites)",
       presetFull: "Up to 5 sets. Delete one first.",
       presetSaved: "Saved the set \"{0}\" ({1} items)",
       presetDeleted: "Deleted the set \"{0}\"",
@@ -359,9 +386,7 @@
       quotaStop: "API paused, quota exceeded. Recovers {0}",
       quotaHit: "Quota exceeded. Wait until {0} (midnight Pacific Time)",
       retryNote: " (retry after clearing failures)",
-      unresolved: "Unresolved: {0} (enable search, or paste /channel/UC…)",
-      searchLimit: "Unresolved: {0} (search limit for this pass; will retry)",
-      searchNone: "Not found by search: {0}", searchIdFail: "Could not resolve the search result: {0}",
+      unresolved: "Unresolved: {0} (paste the /channel/UC… form instead)", searchIdFail: "Could not resolve the search result: {0}",
       noCrypto: "This environment cannot encrypt (crypto.subtle unavailable); exporting without the key",
       passExport: "Passphrase for this export. The same one is needed to import.",
       exportAbort: "Export cancelled", passEmpty: "Empty passphrase; export cancelled",
@@ -399,8 +424,16 @@
     for (var i = 0; i < n.length; i++) n[i].textContent = T(n[i].getAttribute("data-i18n"));
     n = document.querySelectorAll("[data-i18n-ph]");
     for (i = 0; i < n.length; i++) n[i].placeholder = T(n[i].getAttribute("data-i18n-ph"));
+    n = document.querySelectorAll("[data-i18n-title]");
+    for (i = 0; i < n.length; i++) n[i].title = T(n[i].getAttribute("data-i18n-title"));
     n = document.querySelectorAll("[data-i18n-html]");
     for (i = 0; i < n.length; i++) n[i].innerHTML = T(n[i].getAttribute("data-i18n-html"));
+  }
+
+  var keyOk = null;            // null:未確認 true:通信成功 false:失敗
+  function keyState() {
+    var v = el.apikey.value.trim();
+    el.apikeybtn.className = "keybtn " + (!v || keyOk === false ? "none" : (keyOk ? "ok" : ""));
   }
 
   function stopped() { return Date.now() < quotaUntil; }
@@ -712,6 +745,7 @@
     return fetch(u.toString()).then(function (r) {
       return r.json().then(function (j) {
         if (!r.ok) {
+          keyOk = false; keyState();
           var msg = (j.error && j.error.message) || (path + " " + r.status);
           if (/quota/i.test(msg) || r.status === 403) {
             quotaUntil = nextReset();
@@ -720,6 +754,7 @@
           }
           throw new Error(msg.replace(/<[^>]+>/g, ""));
         }
+        keyOk = true; keyState();
         return j;
       });
     });
@@ -757,7 +792,7 @@
       throw e;
     };
     var step = function (i) {
-      if (i >= tries.length) return searchFallback(k, keep).catch(fail);
+      if (i >= tries.length) return fail(new Error(F("unresolved", k)));
       return api("channels", tries[i]).then(function (j) {
         var c = j.items && j.items[0];
         return c ? keep(c) : step(i + 1);
@@ -767,29 +802,6 @@
       });
     };
     return step(0);
-  }
-
-  // forHandle等で解決できない場合のみ。検索は1回100ユニット
-  function searchFallback(k, keep) {
-    if (!el.usesearch.checked) {
-      throw new Error(F("unresolved", k));
-    }
-    if (searchLeft <= 0) {
-      throw new Error(F("searchLimit", k));
-    }
-    searchLeft--;
-    var q = k.replace(/^@/, "").replace(/^u\//, "");
-    return api("search", { part: "snippet", type: "channel", q: q, maxResults: 1 }, 100)
-      .then(function (j) {
-        var it = j.items && j.items[0];
-        if (!it) throw new Error(F("searchNone", k));
-        var cid = it.snippet.channelId || (it.id && it.id.channelId);
-        return api("channels", { part: "contentDetails", id: cid }).then(function (j2) {
-          var c = j2.items && j2.items[0];
-          if (!c) throw new Error(F("searchIdFail", k));
-          return keep(c);
-        });
-      });
   }
 
   function ytcPass(tiles) {
@@ -908,7 +920,6 @@
     }
     if (runApi) {
       lastApi = t;
-      searchLeft = SEARCH_PER_RUN;
       ytc.forEach(function (x) {
         delete x.dataset.vid; delete x.dataset.apierr; delete x.dataset.title;
         x.classList.add("pend"); x.classList.remove("off");
@@ -1006,10 +1017,10 @@
       localStorage.setItem(KEY, JSON.stringify({
         items: items, cols: el.cols.value, iv: el.iv.value,
         hideoff: el.hideoff.checked, detect: el.detect.checked,
-        apikey: el.apikey.value, chCache: chCache, titlefilter: el.titlefilter.value, usesearch: el.usesearch.checked, apiiv: el.apiiv.value, failCache: failCache,
+        apikey: el.apikey.value, chCache: chCache, titlefilter: el.titlefilter.value, apiiv: el.apiiv.value, failCache: failCache,
         quotaUntil: quotaUntil, lang: el.lang.value,
         folded: document.body.classList.contains("folded"),
-        presets: presets, preset: el.preset.value
+        presets: presets, preset: curPreset
       }));
     } catch (e) {}
   }
@@ -1028,7 +1039,6 @@
     if (o.apikey) el.apikey.value = o.apikey;
     if (o.chCache) chCache = o.chCache;
     if (o.titlefilter) el.titlefilter.value = o.titlefilter;
-    if (o.usesearch !== undefined) el.usesearch.checked = !!o.usesearch;
     if (o.apiiv) el.apiiv.value = o.apiiv;
     if (o.failCache) failCache = o.failCache;
     if (o.quotaUntil) quotaUntil = o.quotaUntil;
@@ -1080,7 +1090,7 @@
       items: items, cols: el.cols.value, iv: el.iv.value,
       hideoff: el.hideoff.checked, detect: el.detect.checked,
       titlefilter: el.titlefilter.value, apiiv: el.apiiv.value,
-      usesearch: el.usesearch.checked, chCache: chCache, presets: presets
+      chCache: chCache, presets: presets
     };
     if (el.withkey.checked && el.apikey.value.trim()) {
       if (!hasCrypto()) {
@@ -1125,7 +1135,6 @@
     if (o.titlefilter !== undefined) el.titlefilter.value = o.titlefilter;
     el.hideoff.checked = !!o.hideoff;
     el.detect.checked = !!o.detect;
-    el.usesearch.checked = !!o.usesearch;
     var keyNote = "";
     if (typeof o.apikey === "string" && o.apikey) {        // 旧形式の平文
       el.apikey.value = o.apikey;
@@ -1164,23 +1173,53 @@
   // ---- チャンネルのセット。最大5件 ----
   var MAX_SETS = 5;
   var presets = [];
+  var curPreset = "";          // 選択中の名前。保存用の項目を選んでも書き換えない
 
   function fillPresets(sel) {
-    el.preset.textContent = "";
-    var o = document.createElement("option");
-    o.value = ""; o.textContent = T("presetNew");
-    el.preset.appendChild(o);
+    if (sel !== undefined) curPreset = sel || "";
+    el.colltoggle.textContent = curPreset || T("presetNew");
+    var m = el.collmenu;
+    m.textContent = "";
+
+    var row = function (label, sub, onPick, onDel) {
+      var d = document.createElement("div");
+      d.className = "dditem";
+      var n = document.createElement("span");
+      n.className = "nm"; n.textContent = label;
+      d.appendChild(n);
+      if (sub) {
+        var c = document.createElement("span");
+        c.className = "ct"; c.textContent = sub;
+        d.appendChild(c);
+      }
+      if (onDel) {
+        var x = document.createElement("span");
+        x.className = "x"; x.textContent = "\u00d7"; x.title = T("presetDel");
+        x.onclick = function (e) { e.stopPropagation(); onDel(); };
+        d.appendChild(x);
+      }
+      d.onclick = function () { closeColl(); onPick(); };
+      m.appendChild(d);
+      return d;
+    };
+
     presets.forEach(function (p) {
-      var x = document.createElement("option");
-      x.value = p.name; x.textContent = p.name;
-      el.preset.appendChild(x);
+      row(p.name, (p.items || []).length + "",
+        function () { loadPreset(p.name); },
+        function () { delPreset(p.name); });
     });
-    el.preset.value = sel || "";
+    var f = row(T("presetSaveItem"), "", function () { savePreset(); }, null);
+    f.className += " ddfoot";
   }
 
+  function openColl() {
+    fillPresets();
+    el.collmenu.hidden = false;
+  }
+  function closeColl() { el.collmenu.hidden = true; }
+
   function savePreset() {
-    var cur = el.preset.value;
-    var name = prompt(T("presetAsk"), cur || "");
+    var name = prompt(T("presetAsk"), curPreset || "");
     if (name === null) return;
     name = name.trim();
     if (!name) return;
@@ -1194,16 +1233,14 @@
     el.err.textContent = F("presetSaved", name, items.length);
   }
 
-  function delPreset() {
-    var name = el.preset.value;
+  function delPreset(name) {
     if (!name) return;
     presets = presets.filter(function (p) { return p.name !== name; });
     fillPresets(""); save();
     el.err.textContent = F("presetDeleted", name);
   }
 
-  function loadPreset() {
-    var name = el.preset.value;
+  function loadPreset(name) {
     if (!name) return;
     var hit = null;
     presets.forEach(function (p) { if (p.name === name) hit = p; });
@@ -1211,6 +1248,7 @@
     items = (hit.items || []).slice();
     if (hit.titlefilter !== undefined) el.titlefilter.value = hit.titlefilter;
     el.src.value = toText(items);
+    fillPresets(name);
     save(); estimate(); build();
     el.err.textContent = F("presetLoaded", name, items.length);
   }
@@ -1258,13 +1296,26 @@
     document.body.classList.toggle("hideoff", el.hideoff.checked); save();
   };
   el.detect.onchange = function () { evaluate(); save(); };
-  el.apikey.onchange = function () { save(); };
+  el.apikeybtn.onclick = function () {
+    var v = prompt(T("apiKeyAsk"), el.apikey.value);
+    if (v === null) return;
+    el.apikey.value = v.trim();
+    keyOk = null;
+    keyState(); save();
+    if (el.apikey.value) refresh(true);
+  };
   el.titlefilter.oninput = function () { ytcMark(); save(); };
-  el.usesearch.onchange = function () { save(); };
   el.lang.onchange = function () { setLang(); save(); };
-  document.getElementById("psave").onclick = savePreset;
-  document.getElementById("pdel").onclick = delPreset;
-  el.preset.onchange = loadPreset;
+  el.colltoggle.onclick = function (e) {
+    e.stopPropagation();
+    if (el.collmenu.hidden) openColl(); else closeColl();
+  };
+  document.addEventListener("click", function (e) {
+    if (!el.collmenu.hidden && !el.collmenu.contains(e.target)) closeColl();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeColl();
+  });
   el.grip.onclick = function () {
     document.body.classList.toggle("folded");
     applyFold(); save();
@@ -1281,11 +1332,13 @@
       : (((navigator.language || navigator.userLanguage || "ja").toLowerCase().indexOf("ja") === 0) ? "ja" : "en");
     applyLang();
     applyFold();
-    fillPresets(el.preset.value);
+    keyState();
+    fillPresets();
     estimate(); status(); ytcMark();
   }
 
   load();
+  keyState();
   setLang();
   applyFold();
   applyCols();

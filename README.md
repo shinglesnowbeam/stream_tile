@@ -52,8 +52,8 @@ pass, or 5,328/day at a 20-minute interval. The page shows the estimate for your
 current settings. On overrun it stops calling the API until the next reset;
 Twitch is unaffected.
 
-**未解決は検索で補う** is a last resort when a handle cannot be resolved: 100 units
-per channel, off by default. Pasting the channel ID (`UC…`, 24 chars) is free.
+If a handle cannot be resolved, paste the channel ID (`UC…`, 24 chars) instead —
+that form needs no resolution and costs nothing.
 
 ## Settings export / import
 
