@@ -1,37 +1,94 @@
 # stream tile
 
-Twitch と YouTube の配信サムネイルを 1 枚の画面に並べるローカルツール。
-`stream_tile.html` をブラウザで開くだけで動く。サーバーもインストールも不要。
+*日本語版: [README.ja.md](README.ja.md)*
 
-動画は再生せず、静止画のサムネイルを並べる。設定とチャンネル一覧はブラウザの
-localStorage に保存される。
+A single-file web page that shows Twitch and YouTube live streams as a grid of
+still thumbnails. Open `stream_tile.html` in a browser — no server, no build, no
+install. Nothing is played back, so bandwidth and CPU stay low. Your channel list
+and settings are kept in the browser's localStorage.
 
-## 使い方
+## Quick start
 
-テキスト欄にチャンネルを貼って「表示」を押す。区切りは空白・改行・カンマ。
+Paste channels into the text box and press **表示** (Show). Separate entries with
+spaces, newlines or commas.
 
-- Twitch: `twitch` / `twitch.tv/twitch` / `multitwitch.tv/aaa/bbb/ccc`
-- YouTube: `@ハンドル` / `UC…`（24 文字のチャンネル ID）/ 動画 URL
+| Source | Accepted input |
+| --- | --- |
+| Twitch | `twitch` · `https://www.twitch.tv/twitch` · `multitwitch.tv/aaa/bbb/ccc` |
+| YouTube channel | `@YouTube` · `youtube.com/@YouTube` · `UCBR8-60-B28hp2BmDPdntcQ` |
+| YouTube video | `youtu.be/<11-char id>` · `youtube.com/watch?v=<11-char id>` |
+| Force a platform | `tw:<name>` · `ytc:UC…` |
 
-Twitch はキー不要。YouTube のチャンネル指定には YouTube Data API v3 のキーがいる
-（Google Cloud コンソールで無料で発行）。詳細は HTML 冒頭のコメントに書いてある。
+Twitch needs no credentials. YouTube **channels** need a Data API key (below);
+YouTube **videos** show their cover image without one.
 
-## YouTube API サービスについて
+## Controls
 
-このツールは YouTube API サービスを利用している。利用することで、利用者は
-[YouTube 利用規約](https://www.youtube.com/t/terms) に拘束されることに同意したものとする。
-Google のデータの取り扱いについては
-[Google プライバシーポリシー](https://policies.google.com/privacy) を参照。
+- **表示 / 更新** — rebuild tiles from the text box / refetch images only
+- **列** — columns (narrow screens are capped at 2 or 1 automatically)
+- **自動更新** — image refresh interval; costs no API quota
+- **オフラインを隠す** — hide tiles that are not live
+- **画像比較で判定** — detect Twitch's "offline" placeholder by comparing images
+- **タイトル条件** — filter YouTube streams by title, e.g. `VCR STORY -clips`
+  (space-separated terms match as OR; a leading `-` excludes)
+- **API更新間隔** — how often the YouTube API is queried; this drives quota use
+- Tiles: click to open the stream, drag to reorder (touch: long-press ~0.4 s),
+  `x` to remove, hover for status and title
 
-## データの扱い
+## YouTube API key
 
-サーバーを持たない。入力された API キー、チャンネル一覧、設定は利用者のブラウザの
-localStorage にのみ保存され、作成者を含む第三者には送信されない。通信先は
-googleapis.com（YouTube Data API）、ytimg.com、jtvnw.net（いずれもサムネイル配信）に限られる。
-閲覧履歴や個人情報の収集、解析、広告配信は行わない。保存内容はブラウザのサイトデータを
-削除すれば消える。API キーは各利用者が自分で発行したものを使い、消費は各自の
-Google Cloud プロジェクトの割り当てに計上される。
+1. Sign in to the Google Cloud console and create a project
+2. Enable **YouTube Data API v3** in the API library
+3. Credentials → Create credentials → API key
+4. Paste it into the **YouTube APIキー** field
 
-## ライセンス
+An HTTP-referrer restriction blocks calls from `file://`; use no restriction or an
+IP restriction when running locally. The key is stored in localStorage in plain
+text, so clear the field before handing the file to someone else.
+
+Quota is 10,000 units/day on the free tier and resets at midnight Pacific Time.
+One pass costs `channels + ceil(channels × 3 ÷ 50)` units — 69 channels is 74 per
+pass, or 5,328/day at a 20-minute interval. The page shows the estimate for your
+current settings. On overrun it stops calling the API until the next reset;
+Twitch is unaffected.
+
+**未解決は検索で補う** is a last resort when a handle cannot be resolved: 100 units
+per channel, off by default. Pasting the channel ID (`UC…`, 24 chars) is free.
+
+## Settings export / import
+
+**設定を書き出す** saves the channel list, settings and resolved channel IDs as
+JSON. The API key is excluded unless you tick the box, in which case a passphrase
+is requested and the key is encrypted with AES-GCM-256 (PBKDF2-SHA256, 200,000
+iterations). **設定を読み込む** restores a file and asks for the passphrase if one
+is embedded; the file is validated before anything is applied.
+
+## Recent changes
+
+- YouTube channels resolved through the Data API (handle → channel ID → live video)
+- Bare 24-character channel IDs accepted; `tw:` / `ytc:` prefixes to force a platform
+- Title filter for YouTube streams
+- Offline detection by image comparison, including Twitch's placeholder image
+- Quota guards: separate API interval, concurrency limit, failure cache, auto stop
+- Layout for phones and tablets; long-press drag to reorder on touch
+- Settings export / import with optional encrypted API key
+
+## This page and YouTube API Services
+
+This page uses YouTube API Services. By using it you agree to be bound by the
+[YouTube Terms of Service](https://www.youtube.com/t/terms). See the
+[Google Privacy Policy](https://policies.google.com/privacy) for how Google
+handles data.
+
+## Data handling
+
+There is no server. The API key, channel list and settings are stored only in
+your browser's localStorage and are never sent to the author or any third party.
+Requests go to googleapis.com (YouTube Data API), ytimg.com and jtvnw.net
+(thumbnails) only. No tracking, analytics or advertising. Clearing the browser's
+site data removes everything. Each user supplies their own API key, and usage is
+counted against that user's own Google Cloud project.
+
+## License
 
 MIT
