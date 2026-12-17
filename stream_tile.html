@@ -192,9 +192,9 @@
           padding: 0; line-height: 18px; text-align: center; opacity: 0; z-index: 3; }
   .tile:hover .del { opacity: 1; }
   .hidebtn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-          z-index: 3; opacity: 0; font-size: 12px; padding: 4px 10px;
-          background: rgba(0,0,0,.66); }
-  .tile:hover .hidebtn { opacity: 1; }
+          z-index: 4; opacity: 0; font-size: 12px; padding: 4px 10px; white-space: nowrap;
+          color: #fff; background: rgba(0,0,0,.72); border: 1px solid #5a5a66; }
+  .tile[data-p="tw"]:hover .hidebtn, .hidebtn:focus { opacity: 1; }
   .tile.off img { opacity: .18; }
   .tile.off .name { background: rgba(0,0,0,.85); color: #9a9aa2; }
   .tile.off .media::after { content: "OFFLINE"; position: absolute; left: 0; right: 0; top: 42%;
