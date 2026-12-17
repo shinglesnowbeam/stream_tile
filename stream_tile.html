@@ -242,7 +242,6 @@
     </label>
     <label><input type="checkbox" id="hideoff"> <span data-i18n="hideOff">オフラインを隠す</span></label>
     <label><input type="checkbox" id="detect" checked> <span data-i18n="detect">画像比較で判定</span></label>
-    <label><input type="checkbox" id="hover"> <span data-i18n="hoverPlay">ホバーで再生</span></label>
     <label><input type="checkbox" id="playall"> <span data-i18n="playAll">全部再生</span></label>
     <label><span data-i18n="language">言語</span>
       <select id="lang">
@@ -313,7 +312,7 @@
   var noCors = {};
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "hover", "playall", "map", "mapbox"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "playall", "map", "mapbox"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -326,7 +325,7 @@
       show: "表示", refresh: "更新", cols: "列", autoRefresh: "自動更新",
       ivNone: "なし", iv30: "30秒", iv60: "60秒", iv180: "3分", iv600: "10分",
       hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
-      hoverPlay: "ホバーで静止画", playAll: "全部再生",
+      playAll: "全部再生",
       mapTitle: "変換結果（@ハンドル → チャンネルID）",
       pinOn: "再生する", pinOff: "再生を止める",
       apiKey: "YouTube APIキー",
@@ -387,7 +386,7 @@
       show: "Show", refresh: "Refresh", cols: "Columns", autoRefresh: "Auto refresh",
       ivNone: "off", iv30: "30 s", iv60: "60 s", iv180: "3 min", iv600: "10 min",
       hideOff: "Hide offline", detect: "Detect by image", language: "Language",
-      hoverPlay: "Frame on hover", playAll: "Play all",
+      playAll: "Play all",
       mapTitle: "Resolved handles (@handle to channel ID)",
       pinOn: "Keep playing", pinOff: "Stop playing",
       apiKey: "YouTube API key",
@@ -712,7 +711,8 @@
   // ホバー: 1枚だけ読み込んで最初のフレームで止める。ピンと全部再生: 再生したまま
   var YTE = "https://www.youtube.com/embed/";
   var YTO = "https://www.youtube.com";
-  var frozen = null;                 // 静止させているタイル。保持は1枚
+  var frozen = [];                   // 静止させているタイル。古いものから捨てる
+  var MAX_FREEZE = 15;               // 同時に保持する枚数
 
   function embedUrl(tile, mode) {
     if (tile.dataset.p === "tw") return "";          // Twitchは埋め込まない
@@ -783,19 +783,25 @@
     }
   });
 
+  function unlist(tile) {
+    var i = frozen.indexOf(tile);
+    if (i >= 0) frozen.splice(i, 1);
+  }
+
   function drop(tile) {
     var f = tile.querySelector("iframe");
     if (f) f.remove();
     clearInterval(tile.pauseT);
     delete tile.dataset.mode;
-    if (frozen === tile) frozen = null;
+    unlist(tile);
     mark(tile);
   }
 
   function freeze(tile) {
     if (tile.dataset.mode === "live") return;
-    if (frozen && frozen !== tile) drop(frozen);
-    frozen = tile;
+    unlist(tile);
+    frozen.push(tile);                        // 最後に見たものを末尾に置く
+    while (frozen.length > MAX_FREEZE) drop(frozen[0]);
     play(tile, "freeze");
   }
 
@@ -805,7 +811,7 @@
 
   function applyPlayAll() {
     allTiles().forEach(function (t) {
-      if (el.playall.checked) { if (frozen === t) frozen = null; play(t, "live"); }
+      if (el.playall.checked) { unlist(t); play(t, "live"); }
       else if (!t.classList.contains("pin")) drop(t);
     });
   }
@@ -822,6 +828,7 @@
   }
 
   function build() {
+    frozen = [];                  // タイルを作り直すので保持も捨てる
     el.wall.textContent = "";
     items.forEach(function (it) {
       var tile = document.createElement("div");
@@ -858,11 +865,11 @@
       pin.onclick = function (ev) {
         ev.preventDefault(); ev.stopPropagation();
         if (tile.dataset.mode === "live") { tile.classList.remove("pin"); drop(tile); }
-        else { tile.classList.add("pin"); if (frozen === tile) frozen = null; play(tile, "live"); }
+        else { tile.classList.add("pin"); unlist(tile); play(tile, "live"); }
       };
       tile.appendChild(pin);
 
-      tile.addEventListener("mouseenter", function () { if (el.hover.checked) freeze(tile); });
+      tile.addEventListener("mouseenter", function () { freeze(tile); });   // 常時有効
 
       var del = document.createElement("button");
       del.className = "del";
@@ -1070,7 +1077,6 @@
       ytcMark();
       loadLive();
       dumpMap();
-      frozen = null;
       var errs = tiles.map(function (t) { return t.dataset.apierr; }).filter(Boolean);
       el.err.textContent = errs.length ? errs[0] : "";
     });
@@ -1291,7 +1297,7 @@
         apikey: el.apikey.value, chCache: chCache, vidCache: vidCache, titlefilter: el.titlefilter.value, apiiv: el.apiiv.value, failCache: failCache,
         quotaUntil: quotaUntil, lang: el.lang.value, keyOk: keyOk,
         folded: document.body.classList.contains("folded"),
-        hover: el.hover.checked,
+       
         presets: presets, preset: curPreset
       }));
     } catch (e) {}
@@ -1324,7 +1330,6 @@
     if (o.apikey && typeof o.keyOk === "boolean") keyOk = o.keyOk;
     if (o.lang) el.lang.value = o.lang;
     if (o.folded) document.body.classList.add("folded");
-    if (o.hover) el.hover.checked = true;
     if (Array.isArray(o.presets)) presets = o.presets.slice(0, MAX_SETS);
     fillPresets(o.preset || "");
   }
@@ -1577,10 +1582,6 @@
     document.body.classList.toggle("hideoff", el.hideoff.checked); save();
   };
   el.detect.onchange = function () { evaluate(); save(); };
-  el.hover.onchange = function () {
-    if (!el.hover.checked && frozen) drop(frozen);
-    save();
-  };
   el.playall.onchange = function () { applyPlayAll(); save(); };
   el.apikeybtn.onclick = function () {
     var v = prompt(T("apiKeyAsk"), el.apikey.value);
