@@ -162,6 +162,7 @@
           pointer-events: none; }
   .tile[data-mode="live"] iframe { pointer-events: auto; }
   .tile.pin { outline: 2px solid #6b6be0; outline-offset: -2px; }
+  .tile[data-p="tw"] .pinbtn { display: none; }   /* Twitchは埋め込まないので出さない */
   .tile .pinbtn { position: absolute; right: 26px; bottom: 2px; width: 20px; height: 20px;
           padding: 0; line-height: 18px; text-align: center; opacity: 0; z-index: 3;
           font-size: 11px; letter-spacing: -1px;
@@ -256,8 +257,6 @@
   <div class="row">
     <button id="apikeybtn" class="keybtn" data-i18n="apiKey" data-i18n-title="apiKeyTip">YouTube APIキー</button>
     <input type="password" id="apikey" style="display:none">
-    <button id="twbtn" class="keybtn" data-i18n="twLogin" data-i18n-title="twTip"
-            style="display:none">Twitchにログイン</button>
     <label><span data-i18n="titleFilter">タイトル条件</span>
       <input type="text" id="titlefilter" data-i18n-ph="titlePh" style="width:220px">
     </label>
@@ -315,7 +314,7 @@
   var noCors = {};
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "playall", "twbtn", "map", "mapbox"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "playall", "map", "mapbox"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -332,9 +331,6 @@
       mapTitle: "変換結果（@ハンドル → チャンネルID）",
       pinOn: "再生する", pinOff: "再生を止める",
       apiKey: "YouTube APIキー",
-      twLogin: "Twitchにログイン", twOn: "Twitch連携中",
-      twTip: "このページでTwitchにログインすると、配信状態とタイトルを取得する。緑は取得できた状態",
-      twOut: "Twitchの連携を解除するか", twExpired: "Twitchのトークンが期限切れ。ログインし直す",
       apiKeyAsk: "YouTube Data API v3 のキーを貼る。空にすると無効になる",
       apiKeyTip: "クリックでキーを入力。緑は通信に成功した状態、レンガ色は未入力か失敗",
       titleFilter: "タイトル条件", titlePh: "例: VCR STORY -切り抜き",
@@ -395,9 +391,6 @@
       mapTitle: "Resolved handles (@handle to channel ID)",
       pinOn: "Keep playing", pinOff: "Stop playing",
       apiKey: "YouTube API key",
-      twLogin: "Sign in to Twitch", twOn: "Twitch connected",
-      twTip: "Signing in to Twitch fetches live state and titles. Green means it worked",
-      twOut: "Disconnect from Twitch?", twExpired: "Twitch token expired; sign in again",
       apiKeyAsk: "Paste your YouTube Data API v3 key. Empty disables it.",
       apiKeyTip: "Click to enter the key. Green means a call succeeded; brick means empty or failed.",
       titleFilter: "Title filter", titlePh: "e.g. VCR STORY -clips",
@@ -470,76 +463,9 @@
     for (i = 0; i < n.length; i++) n[i].title = T(n[i].getAttribute("data-i18n-title"));
     n = document.querySelectorAll("[data-i18n-html]");
     for (i = 0; i < n.length; i++) n[i].innerHTML = T(n[i].getAttribute("data-i18n-html"));
-    if (el.twbtn) twState();        // 連携中の表記は辞書の既定値で上書きしない
   }
 
   var keyOk = null;            // null:未確認 true:通信成功 false:失敗
-  // ---- Twitch。登録したURLで開かれたときだけ動く ----
-  var TW_CID = "4bvvvl37twhishj0b8vl07d9pfyxpc";
-  var TW_REDIR = "https://shinglesnowbeam.github.io/stream_tile/stream_tile.html";
-  var twHere = (location.origin + location.pathname) === TW_REDIR;
-  var twToken = "", twOk = null, lastTw = 0, filteredTw = 0;
-
-  function twState() {
-    el.twbtn.style.display = twHere ? "" : "none";
-    el.twbtn.className = "keybtn " + (!twToken || twOk === false ? "none" : (twOk ? "ok" : ""));
-    el.twbtn.textContent = T(twToken ? "twOn" : "twLogin");
-  }
-
-  function twInit() {
-    if (!twHere) { twState(); return; }
-    var m = /access_token=([^&]+)/.exec(location.hash || "");
-    if (m) {
-      twToken = decodeURIComponent(m[1]);     // フラグメントは残さない
-      history.replaceState(null, "", location.pathname + location.search);
-      save();
-    }
-    twState();
-  }
-
-  function twLogin() {
-    location.href = "https://id.twitch.tv/oauth2/authorize?client_id=" + TW_CID +
-      "&redirect_uri=" + encodeURIComponent(TW_REDIR) + "&response_type=token&scope=";
-  }
-
-  function twTileOf(login) {
-    var ts = el.wall.querySelectorAll('.tile[data-p="tw"]');
-    for (var i = 0; i < ts.length; i++)
-      if (ts[i].dataset.id.toLowerCase() === login) return ts[i];
-    return null;
-  }
-
-  function twPass(tiles) {
-    if (!twToken || !tiles.length) return Promise.resolve();
-    var names = tiles.map(function (t) { return t.dataset.id.toLowerCase(); });
-    var chunks = [], i;
-    for (i = 0; i < names.length; i += 100) chunks.push(names.slice(i, i + 100));
-    return pool(chunks, 2, function (c) {
-      var q = c.map(function (n) { return "user_login=" + encodeURIComponent(n); }).join("&");
-      return fetch("https://api.twitch.tv/helix/streams?first=100&" + q, {
-        headers: { Authorization: "Bearer " + twToken, "Client-Id": TW_CID }
-      }).then(function (r) {
-        if (r.status === 401) {                 // 期限切れ。再ログインを促す
-          twToken = ""; twOk = false; save(); twState();
-          throw new Error(T("twExpired"));
-        }
-        if (!r.ok) { twOk = false; twState(); throw new Error("Twitch " + r.status); }
-        twOk = true; twState();
-        return r.json();
-      }).then(function (j) {
-        var live = {};
-        (j.data || []).forEach(function (x) { live[(x.user_login || "").toLowerCase()] = x; });
-        c.forEach(function (n) {
-          var tile = twTileOf(n);
-          if (!tile) return;
-          var x = live[n];
-          tile.dataset.twlive = x ? "1" : "0";
-          if (x && x.title) tile.dataset.title = x.title; else delete tile.dataset.title;
-        });
-      });
-    }).then(function () { evaluate(); });
-  }
-
   function keyState() {
     var v = el.apikey.value.trim();
     el.apikeybtn.className = "keybtn " + (!v || keyOk === false ? "none" : (keyOk ? "ok" : ""));
@@ -790,11 +716,7 @@
   var FREEZE_TTL = 60000;            // 静止画を表示しておく時間。過ぎたら扉絵に戻す
 
   function embedUrl(tile, mode) {
-    if (tile.dataset.p === "tw") {                   // Twitchは▶のみ。ホバーでは出さない
-      if (mode !== "live" || !location.hostname) return "";
-      return "https://player.twitch.tv/?channel=" + encodeURIComponent(tile.dataset.id) +
-             "&parent=" + encodeURIComponent(location.hostname) + "&muted=true&autoplay=true";
-    }
+    if (tile.dataset.p === "tw") return "";          // Twitchは埋め込まない
     var q = "enablejsapi=1&autoplay=1&mute=1&playsinline=1&controls=" +
             (mode === "live" ? "1" : "0");
     var v = tile.dataset.p === "yt" ? tile.dataset.id : tile.dataset.vid;
@@ -819,6 +741,7 @@
   function play(tile, mode) {
     var cur = tile.querySelector("iframe");
     if (cur) { if (tile.dataset.mode === mode) return; cur.remove(); }
+    clearTimers(tile);                     // 前のモードのタイマーを残さない
     var u = embedUrl(tile, mode);
     if (!u) return;
     var f = document.createElement("iframe");
@@ -828,16 +751,20 @@
     tile.dataset.mode = mode;
     tile.insertBefore(f, tile.firstChild);
     mark(tile);
-    if (mode !== "freeze") return;
+    if (mode !== "freeze") {               // 再生のみ。自動再生が効かない場合に備えて命令も送る
+      f.addEventListener("load", function () {
+        post(f, { event: "listening", id: 1, channel: "widget" });
+      });
+      return;
+    }
     f.style.opacity = "0";                 // 絵が出るまでは扉絵を見せる
-    clearTimers(tile);
     var n = 0;                             // 受付の開始時刻が読めないので繰り返す
     tile.hsT = setInterval(function () {
       post(f, { event: "listening", id: 1, channel: "widget" });
       if (++n > 24) clearInterval(tile.hsT);
     }, 250);
     tile.failT = setTimeout(function () {  // 応答がなければ枠を捨てて扉絵に戻す
-      if (f.style.opacity === "0") drop(tile);
+      if (f.parentNode === tile && f.style.opacity === "0") drop(tile);
     }, 8000);
   }
 
@@ -849,22 +776,28 @@
   }
 
   var CMD_PAUSE = { event: "command", func: "pauseVideo", args: [] };
+  var CMD_PLAY = { event: "command", func: "playVideo", args: [] };
 
   window.addEventListener("message", function (e) {
     if (e.origin !== YTO) return;
     var d;
     try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x) { return; }
     if (!d) return;
-    var st = null;                    // 1:再生中 2:停止
+    var st = null;                    // -1:未開始 1:再生中 2:停止 5:準備済み
     if (d.event === "onStateChange") st = Number(d.info);
     else if (d.event === "infoDelivery" && d.info && d.info.playerState !== undefined)
       st = Number(d.info.playerState);
-    if (st !== 1) return;                        // 再生が始まった通知だけ使う
+    if (st === null || isNaN(st)) return;
     var fs = el.wall.querySelectorAll("iframe");
     for (var i = 0; i < fs.length; i++) {
       if (fs[i].contentWindow !== e.source) continue;
       var tile = fs[i].parentNode, f = fs[i];
-      if (!tile || tile.dataset.mode !== "freeze") return;
+      if (!tile) return;
+      if (tile.dataset.mode === "live") {        // 未開始・準備済みなら再生を促す
+        if (st === -1 || st === 5) post(f, CMD_PLAY);
+        return;
+      }
+      if (tile.dataset.mode !== "freeze" || st !== 1) return;
       clearInterval(tile.hsT);
       clearTimeout(tile.failT);
       f.style.opacity = "1";
@@ -891,7 +824,7 @@
   }
 
   function freeze(tile) {
-    if (tile.dataset.mode === "live" || tile.dataset.p === "tw") return;
+    if (tile.dataset.mode === "live") return;
     unlist(tile);
     frozen.push(tile);                        // 最後に見たものを末尾に置く
     while (frozen.length > MAX_FREEZE) drop(frozen[0]);
@@ -955,7 +888,6 @@
       pin.className = "pinbtn";
       pin.textContent = "\u25b6\ufe0e";
       pin.title = T("pinOn");
-      if (it.p === "tw" && !location.hostname) pin.style.display = "none";  // file://では動かない
       pin.onclick = function (ev) {
         ev.preventDefault(); ev.stopPropagation();
         if (tile.dataset.mode === "live") { tile.classList.remove("pin"); drop(tile); }
@@ -1319,12 +1251,6 @@
     });
     if (!imgTiles.length) evaluate();
 
-    var tw = all.filter(function (x) { return x.dataset.p === "tw"; });
-    if (twToken && tw.length && (force === true || t - lastTw >= 30000)) {
-      lastTw = t;
-      twPass(tw).catch(function (e) { el.err.textContent = e.message; });
-    }
-
     if (runApi) ytvPass(ytv).catch(function (e) { el.err.textContent = e.message; });
     if (runApi) ytcPass(ytc).catch(function (e) {
       el.err.textContent = e.message;
@@ -1349,22 +1275,15 @@
     Object.keys(count).forEach(function (h) { if (count[h] >= 2) dup[h] = 1; });
     if (refHash) dup[refHash] = 1;
 
-    filteredTw = 0;
     tiles.forEach(function (tile) {
-      var off = false, why = "", api = tile.dataset.p === "tw" && tile.dataset.twlive;
-      if (api) {                                  // Helixの結果があれば画像比較より優先する
-        off = tile.dataset.twlive === "0";
-        why = off ? T("noStream") : T("live");
-        if (!off && !titleOK(tile.dataset.title)) { off = true; why = T("filteredOut"); filteredTw++; }
-      }
-      else if (tile.dataset.err === "1") { off = true; why = T("loadFail"); }
+      var off = false, why = "";
+      if (tile.dataset.err === "1") { off = true; why = T("loadFail"); }
       else if (el.detect.checked && tile.dataset.hash && dup[tile.dataset.hash]) { off = true; why = T("placeholderImg"); }
       tile.classList.toggle("off", off);
       tile.title = tile.dataset.id + " / " +
         (tile.dataset.w ? tile.dataset.w + "x" + tile.dataset.h : "-") +
         (why ? " / " + why
-             : " / " + (tile.dataset.p === "yt" ? T(tile.dataset.kind || "cover") : T("live"))) +
-        (api && tile.dataset.title ? " / " + tile.dataset.title : "");
+             : " / " + (tile.dataset.p === "yt" ? T(tile.dataset.kind || "cover") : T("live")));
     });
     status();
   }
@@ -1384,7 +1303,7 @@
     var ng = [];
     if (noCors.tw) ng.push("twitch");
     el.status.textContent = F("stMain", items.length, offn) +
-      (filtered + filteredTw ? F("stFiltered", filtered + filteredTw) : "") +
+      (filtered ? F("stFiltered", filtered) : "") +
       (units ? F("stUnits", units) : "") +
       (ng.length ? F("stNoHash", ng.join(",")) : "") +
       (lastT ? F("stUpdated", lastT) : "");
@@ -1402,7 +1321,7 @@
         items: items, cols: el.cols.value, iv: el.iv.value,
         hideoff: el.hideoff.checked, detect: el.detect.checked,
         apikey: el.apikey.value, chCache: chCache, vidCache: vidCache, titlefilter: el.titlefilter.value, apiiv: el.apiiv.value, failCache: failCache,
-        quotaUntil: quotaUntil, lang: el.lang.value, keyOk: keyOk, twToken: twToken,
+        quotaUntil: quotaUntil, lang: el.lang.value, keyOk: keyOk,
         folded: document.body.classList.contains("folded"),
        
         presets: presets, preset: curPreset
@@ -1435,7 +1354,6 @@
     if (o.failCache) failCache = o.failCache;
     if (o.quotaUntil) quotaUntil = o.quotaUntil;
     if (o.apikey && typeof o.keyOk === "boolean") keyOk = o.keyOk;
-    if (o.twToken) twToken = o.twToken;
     if (o.lang) el.lang.value = o.lang;
     if (o.folded) document.body.classList.add("folded");
     if (Array.isArray(o.presets)) presets = o.presets;
@@ -1689,15 +1607,6 @@
   };
   el.detect.onchange = function () { evaluate(); save(); };
   el.playall.onchange = function () { applyPlayAll(); save(); };
-  el.twbtn.onclick = function () {
-    if (!twToken) { twLogin(); return; }
-    if (!confirm(T("twOut"))) return;
-    twToken = ""; twOk = null; save(); twState();
-    el.wall.querySelectorAll('.tile[data-p="tw"]').forEach(function (t) {
-      delete t.dataset.twlive; delete t.dataset.title;
-    });
-    evaluate();
-  };
   el.apikeybtn.onclick = function () {
     var v = prompt(T("apiKeyAsk"), el.apikey.value);
     if (v === null) return;
@@ -1741,7 +1650,6 @@
 
   load();
   keyState();
-  twInit();
   dumpMap();
   setLang();
   applyFold();
