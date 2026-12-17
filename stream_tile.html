@@ -712,7 +712,7 @@
   var YTE = "https://www.youtube.com/embed/";
   var YTO = "https://www.youtube.com";
   var frozen = [];                   // 静止させているタイル。古いものから捨てる
-  var MAX_FREEZE = 15;               // 同時に保持する枚数
+  var MAX_FREEZE = 30;               // 同時に保持する枚数。増やすとメモリも増える
 
   function embedUrl(tile, mode) {
     if (tile.dataset.p === "tw") return "";          // Twitchは埋め込まない
