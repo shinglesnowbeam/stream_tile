@@ -1,243 +1,1527 @@
 <!DOCTYPE html>
 <!--
-  live_stream 埋め込みの試験用ページ
+==============================================================================
+  stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
+  English: see README.md. The interface has a language selector (Auto / 日本語 / English).
 
-  目的は2つ。
-    1. https://www.youtube.com/embed/live_stream?channel=UC… が実際に再生されるかを確かめる
-    2. @ハンドルをチャンネルID（UC…）に変換し、貼り付けられる形で出す
+  このHTMLファイルをブラウザで開くだけで動く。サーバーもインストールも不要。
+  動画は再生しない。静止画のサムネイルを並べるだけなので回線とCPUの負担は軽い。
+  設定と一覧はブラウザのlocalStorageに保存され、次に開いたときも残る。
 
-  file:// で開いた場合、埋め込みはプロトコル不一致で弾かれることがある。
-  その場合は https 配信（GitHub Pages など）に置いて同じ操作を試す。
-  ハンドルの変換には YouTube Data API のキーが要る。1件1ユニット。
-  UC… を直接入れる分にはキーは不要。
+  ==================================================================
+  1. 使い方
+  ==================================================================
+  上のテキスト欄にチャンネルを貼り、「表示」を押す。それだけ。
+  区切りは半角スペース、改行、カンマのいずれでもよい。
+
+  Twitch（APIキー不要）
+    twitch                                        チャンネル名をそのまま
+    https://www.twitch.tv/twitch                  チャンネルのURL
+    multitwitch.tv/aaa/bbb/ccc                    まとめて取り込む
+
+  YouTube（チャンネル指定にはAPIキーが必要）
+    @YouTube                                      ハンドル
+    youtube.com/@YouTube                          ハンドルのURL
+    UCBR8-60-B28hp2BmDPdntcQ                      チャンネルID（UCで始まる24文字）
+    youtu.be/xxxxxxxxxxx                          動画URL。APIキーなしでも扉絵が出る
+    youtube.com/watch?v=xxxxxxxxxxx               同上（動画IDは11文字）
+
+  強制指定（まず不要）
+    tw:名前     Twitchとして扱う
+    ytc:UC...   YouTubeチャンネルとして扱う
+
+  ==================================================================
+  2. ボタンと設定
+  ==================================================================
+  表示          テキスト欄を読み直してタイルを組み直す。追加や削除はこれで反映
+  更新          今あるタイルの画像を取り直す（テキスト欄は読まない）
+  列            横に並べる数。画面が狭い端末では自動で2列または1列に制限される
+  自動更新      画像を取り直す間隔。APIは使わないので費用はかからない
+                Twitchも配信中のYouTubeも、ここで配信映像が新しくなる
+  オフラインを隠す   配信していないタイルを消す
+  画像比較で判定     Twitchの「配信していません」画像を見分けてオフライン扱いにする
+  タイトル条件       YouTubeの配信タイトルで絞り込む
+                     例: VCR STORY -切り抜き
+                     空白区切りでいずれかを含めば通過。先頭に - を付けた語は除外
+  API更新間隔   YouTubeの配信状況を問い合わせる間隔。消費はここで決まる
+  設定を書き出す     一覧と設定をJSONファイルに保存する。別の端末やブラウザへ移せる
+                     APIキーは既定で含めない。含める場合はチェックを入れると
+                     パスフレーズを尋ねられ、AES-GCMで暗号化して同梱する
+  設定を読み込む     書き出したJSONを選ぶ。現在の一覧と設定は置き換わる
+
+  タイルの操作
+    クリック          配信ページを別タブで開く
+    ドラッグ          並べ替える（タッチ操作では約0.4秒の長押しから）
+    右下の x          その1件を外す
+    カーソルを乗せる  判定理由と配信タイトルが出る
+
+  ==================================================================
+  3. YouTubeを使う場合
+  ==================================================================
+  チャンネル名から「今どの配信をしているか」を調べる工程が必要で、これには
+  YouTube Data API v3 のキーがいる。Google Cloud コンソールで無料で発行できる。
+
+    1. console.cloud.google.com にGoogleアカウントでログイン
+    2. プロジェクトを作成
+    3. 「APIとサービス」>「ライブラリ」で YouTube Data API v3 を有効化
+    4. 「認証情報」>「認証情報を作成」>「APIキー」
+    5. 発行されたキーをこのページの「YouTube APIキー」欄に貼る
+
+  キーに「HTTPリファラー制限」をかけると file:// から呼べなくなる。制限なしか
+  IPアドレス制限にする。キーはlocalStorageに平文で残るため、このHTMLを他人に
+  渡すときは欄を空にしてから渡す。
+
+  割り当ては1日10,000ユニット（無料枠）。リセットは太平洋時間の深夜で、日本時間
+  では17時。1巡の消費は「チャンネル数 + チャンネル数×3÷50（切り上げ）」。
+  例えば69チャンネルなら1巡74ユニット、20分間隔で1日5,328ユニット。
+  ヘッダー下に現在の設定での見積もりが出るので、10,000を超えない範囲に収める。
+
+  超過すると回復予定時刻まで自動でAPIを止める。Twitch側は影響を受けない。
+
+  ==================================================================
+  4. 困ったとき
+  ==================================================================
+  YouTubeのタイルが出ない
+    APIキーが未入力か、キーの制限で弾かれている。ヘッダー右の赤い文字を確認する
+  「割り当て超過」と出る
+    その日の枠を使い切っている。17時まで待つ。API更新間隔を延ばして再発を防ぐ
+  特定のチャンネルだけ出ない
+    ハンドルの解決に失敗している。「出ないチャンネルを再試行」を押す。
+    直らない場合はチャンネルID（UCで始まる24文字）を直接貼る
+  配信中なのにオフラインになる
+    「画像比較で判定」を外して確認する。暗い配信画面が誤判定される場合がある
+  全部消してやり直したい
+    「全チャンネルを再取得」を押す。チャンネルIDの解決結果まで消えるため、
+    次回の巡回でハンドル解決の費用が再度かかる
+==============================================================================
 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://i.ytimg.com; connect-src https://www.googleapis.com; frame-src https://www.youtube.com; base-uri 'none'; form-action 'none'">
-<title>live_stream embed test</title>
+<title>stream tile</title>
 <style>
-  :root { --cols: 3; --bg: #121214; --panel: #1d1d21; --line: #33333a; --fg: #e6e6e8; --sub: #8e8e96; }
+  :root { --cols: 4; --bg: #121214; --panel: #1d1d21; --line: #33333a; --fg: #e6e6e8; --sub: #8e8e96; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg);
          font: 13px/1.5 system-ui, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
-  header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 8px 10px; }
+  header { position: sticky; top: 0; z-index: 10; background: var(--panel);
+           border-bottom: 1px solid var(--line); padding: 8px 10px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
-  textarea { width: 100%; height: 64px; background: #0e0e10; color: var(--fg);
+  textarea { width: 100%; height: 56px; background: #0e0e10; color: var(--fg);
              border: 1px solid var(--line); border-radius: 4px; padding: 6px;
              font: 12px/1.4 ui-monospace, monospace; resize: vertical; }
-  button, input { background: #2a2a30; color: var(--fg); border: 1px solid var(--line);
-                  border-radius: 4px; padding: 4px 9px; font-size: 12px; }
+  button, select, input { background: #2a2a30; color: var(--fg);
+             border: 1px solid var(--line); border-radius: 4px; padding: 4px 9px; font-size: 12px; }
   button { cursor: pointer; }
+  button:hover { background: #35353d; }
   label { color: var(--sub); display: flex; gap: 4px; align-items: center; }
-  #status { color: var(--sub); margin-left: auto; }
-  #err { color: #e08a8a; font-size: 12px; min-height: 16px; }
-  summary { color: var(--sub); cursor: pointer; font-size: 12px; margin-top: 6px; }
+  .row.end { justify-content: flex-end; }
+  .keybtn.none { color: #e8b4a4; border-color: #8c4a38; background: #3a2420; }
+  .keybtn.ok { color: #a6e3c2; border-color: #2f6b50; background: #1d3a2d; }
+  .dd { position: relative; display: inline-block; }
+  #colltoggle { min-width: 130px; text-align: left; }
+  #colltoggle::after { content: " \25BE"; color: var(--sub); }
+  #collmenu { position: absolute; top: calc(100% + 2px); left: 0; z-index: 30;
+          min-width: 220px; max-width: 340px; padding: 4px;
+          background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+          box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+  .dditem { display: flex; align-items: center; gap: 8px; padding: 5px 6px;
+          border-radius: 3px; cursor: pointer; font-size: 12px; }
+  .dditem:hover { background: #2f2f37; }
+  .dditem .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dditem .ct { color: var(--sub); font-size: 11px; }
+  .dditem .x { padding: 0 4px; color: var(--sub); border-radius: 3px; }
+  .dditem .x:hover { color: #fff; background: #4a4a55; }
+  .ddfoot { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
+  #status { color: var(--sub); margin-left: auto; font-variant-numeric: tabular-nums; }
+  #err { color: #e08a8a; font-size: 12px; margin-right: auto; }
   #wall { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 6px; padding: 6px; }
   .tile { position: relative; background: #000; border: 1px solid var(--line);
           border-radius: 4px; overflow: hidden; aspect-ratio: 16 / 9; }
-  .tile iframe { width: 100%; height: 100%; border: 0; display: block; }
-  .tile .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-              color: #6a6a72; font-size: 22px; }
-  .tile .name { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 6px; z-index: 2;
-                background: rgba(0,0,0,.72); font-size: 12px; color: #fff; pointer-events: none;
-                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile.pin { outline: 2px solid #6b6be0; }
-  @media (max-width: 760px) { #wall { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 430px) { #wall { grid-template-columns: 1fr; } }
+  .tile a { display: block; width: 100%; height: 100%; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile img:not([src]) { display: none; }
+  .tile .name { position: absolute; left: 0; bottom: 0; right: 0; padding: 3px 6px;
+          background: rgba(0,0,0,.72); font-size: 12px; color: #fff;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .ident { position: absolute; left: 5px; bottom: 5px; right: 5px;
+          display: flex; align-items: center; gap: 6px; pointer-events: none; }
+  .tile .ident .avt { width: 28px; height: 28px; flex: none;
+          border-radius: 50%; border: 1px solid rgba(255,255,255,.4);
+          background: #000; object-fit: cover; }
+  .tile .ident .nm2 { color: #fff; font-size: 12px; line-height: 1.4;
+          padding: 1px 6px; border-radius: 3px; background: rgba(0,0,0,.55);
+          text-shadow: 0 0 3px #000, 0 1px 2px #000;
+          overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile .tag { position: absolute; left: 4px; top: 4px; padding: 1px 5px; border-radius: 3px;
+          font-size: 10px; letter-spacing: .06em; background: rgba(0,0,0,.6); color: #cfcfd6; }
+  .tile.yt .tag, .tile.ytc .tag { background: rgba(190,30,30,.8); color: #fff; }
+  .tile iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1; }
+  .tile.pin { outline: 2px solid #6b6be0; outline-offset: -2px; }
+  .tile .pinbtn { position: absolute; right: 26px; bottom: 2px; width: 20px; height: 20px;
+          padding: 0; line-height: 18px; text-align: center; opacity: 0; z-index: 3; }
+  .tile:hover .pinbtn { opacity: 1; }
+  .tile.pin .pinbtn { opacity: 1; color: #aeaef5; }
+  #mapbox { margin-top: 6px; }
+  #mapbox summary { color: var(--sub); cursor: pointer; font-size: 12px; }
+  #map { width: 100%; margin-top: 4px; }
+  .tile .del { position: absolute; right: 2px; bottom: 2px; width: 20px; height: 20px;
+          padding: 0; line-height: 18px; text-align: center; opacity: 0; z-index: 3; }
+  .tile:hover .del { opacity: 1; }
+  .tile.off img { opacity: .18; }
+  .tile.off .name { background: rgba(0,0,0,.85); color: #9a9aa2; }
+  .tile.off::after { content: "OFFLINE"; position: absolute; left: 0; right: 0; top: 42%;
+          text-align: center; color: #c8c8d0; font-size: 12px; letter-spacing: .14em; }
+  .tile.pend::after { content: "…"; position: absolute; left: 0; right: 0; top: 40%;
+          text-align: center; color: #6a6a72; font-size: 20px; }
+  body.hideoff .tile.off { display: none; }
+  .tile { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .tile.drag { opacity: .35; outline: 2px solid #6b6be0; }
+  #grip { height: 16px; margin: 4px 0 -8px; display: flex;
+          align-items: center; justify-content: center; cursor: pointer; }
+  #grip::after { content: ""; width: 44px; height: 4px; border-radius: 2px;
+          background: #4a4a55; transition: background .12s; }
+  #grip:hover::after, #grip:focus-visible::after { background: #8a8a96; }
+  #grip:focus { outline: none; }
+  body.folded header > textarea,
+  body.folded header > .row { display: none; }
+  #notice { padding: 10px 12px 24px; color: #8e8e96; font-size: 11px; line-height: 1.7;
+            border-top: 1px solid var(--line); margin-top: 12px; }
+  #notice a { color: #9a9ad8; }
+  #notice h2 { font-size: 12px; color: #c0c0c8; margin: 0 0 4px; font-weight: normal; }
+
+  /* 狭い画面向け。列数の設定より優先する */
+  @media (max-width: 760px) {
+    header { position: static; }
+    #wall { grid-template-columns: repeat(2, 1fr) !important; }
+    #status { margin-left: 0; width: 100%; }
+    textarea { height: 72px; }
+    .row { gap: 6px; }
+    #apikey { width: 180px !important; }
+    #titlefilter { width: 150px !important; }
+  }
+  @media (max-width: 430px) {
+    #wall { grid-template-columns: 1fr !important; }
+  }
+  /* ホバーのない端末では、外すボタンを常に出す */
+  @media (hover: none) {
+    .tile { cursor: default; }
+    .tile .del { opacity: .85; width: 26px; height: 26px; line-height: 24px; }
+  }
 </style>
 </head>
 <body>
 <header>
-  <textarea id="src" spellcheck="false" placeholder="@ハンドル または UC…（24文字）を空白・改行・カンマ区切りで。youtube.com/@xxx の形でも可"></textarea>
+  <div class="row" style="margin-top:0">
+    <span data-i18n="collection">コレクション</span>
+    <span class="dd">
+      <button id="colltoggle" type="button"></button>
+      <div id="collmenu" hidden></div>
+    </span>
+  </div>
+  <textarea id="src" spellcheck="false" data-i18n-ph="srcPh"></textarea>
   <div class="row">
-    <button id="run">表示</button>
-    <label>APIキー <input type="password" id="key" placeholder="ハンドル変換にのみ使用" style="width:230px"></label>
-    <label><input type="checkbox" id="always"> ホバーを待たず全部再生</label>
+    <button id="apply" data-i18n="show">表示</button>
+    <button id="reload" data-i18n="refresh">更新</button>
+    <label><span data-i18n="cols">列</span>
+      <input type="number" id="cols" min="1" max="8" value="4" style="width:52px"></label>
+    <label><span data-i18n="autoRefresh">自動更新</span>
+      <select id="iv">
+        <option value="0" data-i18n="ivNone">なし</option>
+        <option value="30" data-i18n="iv30">30秒</option>
+        <option value="60" selected data-i18n="iv60">60秒</option>
+        <option value="180" data-i18n="iv180">3分</option>
+        <option value="600" data-i18n="iv600">10分</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="hideoff"> <span data-i18n="hideOff">オフラインを隠す</span></label>
+    <label><input type="checkbox" id="detect" checked> <span data-i18n="detect">画像比較で判定</span></label>
+    <label><input type="checkbox" id="hover"> <span data-i18n="hoverPlay">ホバーで再生</span></label>
+    <label><input type="checkbox" id="playall"> <span data-i18n="playAll">全部再生</span></label>
+    <label><span data-i18n="language">言語</span>
+      <select id="lang">
+        <option value="auto">Auto</option>
+        <option value="ja">日本語</option>
+        <option value="en">English</option>
+      </select>
+    </label>
     <span id="status">-</span>
   </div>
-  <div class="row"><span id="err"></span></div>
-  <details>
-    <summary>変換結果（@ハンドル → チャンネルID）</summary>
-    <textarea id="map" readonly placeholder="変換したものがJSONで出る"></textarea>
+  <div class="row">
+    <button id="apikeybtn" class="keybtn" data-i18n="apiKey" data-i18n-title="apiKeyTip">YouTube APIキー</button>
+    <input type="password" id="apikey" style="display:none">
+    <label><span data-i18n="titleFilter">タイトル条件</span>
+      <input type="text" id="titlefilter" data-i18n-ph="titlePh" style="width:220px">
+    </label>
+    <label><span data-i18n="apiIv">API更新間隔</span>
+      <select id="apiiv">
+        <option value="0" data-i18n="ivManual">手動のみ</option>
+        <option value="5" data-i18n="min5">5分</option>
+        <option value="10" data-i18n="min10">10分</option>
+        <option value="20" selected data-i18n="min20">20分</option>
+        <option value="30" data-i18n="min30">30分</option>
+        <option value="60" data-i18n="min60">60分</option>
+      </select>
+    </label>
+    <button id="clearfail" data-i18n="clearFail" data-i18n-title="clearFailTip">出ないチャンネルを再試行</button>
+    <button id="clearcache" data-i18n="clearCache" data-i18n-title="clearCacheTip">全チャンネルを再取得（1件1ユニット）</button>
+  </div>
+  <div class="row end">
+    <span id="err"></span>
+    <button id="export" data-i18n="exportBtn">エクスポート</button>
+    <button id="import" data-i18n="importBtn">インポート</button>
+    <input type="file" id="file" accept="application/json,.json" style="display:none">
+    <label><input type="checkbox" id="withkey"> <span data-i18n="withKey">書き出しにAPIキーを含める（パスフレーズで暗号化）</span></label>
+  </div>
+  <div class="row"><span id="cost" style="color:#8e8e96;font-size:12px"></span></div>
+  <details id="mapbox">
+    <summary data-i18n="mapTitle">変換結果（@ハンドル → チャンネルID）</summary>
+    <textarea id="map" readonly rows="4"></textarea>
   </details>
+  <div id="grip" role="button" tabindex="0" aria-expanded="true" title=""></div>
 </header>
 <div id="wall"></div>
 
 <script>
 (function () {
   "use strict";
+  var TW = "https://static-cdn.jtvnw.net/previews-ttv/live_user_";
+  var W = 640, H = 360;
+  var TWSIZE = "-" + W + "x" + H + ".jpg";
+  var YTI = "https://i.ytimg.com/vi/";
   var API = "https://www.googleapis.com/youtube/v3/";
-  var EMBED = "https://www.youtube.com/embed/live_stream?channel=";
+  var KEY = "twitch-thumb-wall";
+  var PROBE = "zzz_offline_probe_zzz";
+  var VID = /^[A-Za-z0-9_-]{11}$/;
+  // チャンネルIDは UC + 22文字。末尾は A/Q/g/w のいずれかに限られる
   var CID = /^UC[A-Za-z0-9_-]{21}[AQgw]$/;
-  var BADCH = /[\u0000-\u001f\u007f\s\/\\?#%&<>"'`:;,]/;
-  var KEY = "stream_tile_embed_test";
+  var PER_CH = 3;            // 1チャンネルあたり確認する最新動画数
+
+  var items = [];            // {p:"tw"|"yt"|"ytc", k:string}
+  var chCache = {};          // ytcのキー -> {cid, uploads}
+  var timer = null, lastT = "", refHash = null, units = 0, filtered = 0;
+  var lastApi = 0, quotaUntil = 0;
+  var failCache = {};        // 解決に失敗したキー -> {msg, ts}
+  var FAIL_TTL = 6 * 3600 * 1000;
+  var noCors = {};
 
   var el = {};
-  ["src", "key", "run", "always", "status", "err", "map", "wall"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "hover", "playall", "map", "mapbox"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
-  var map = Object.create(null);   // @ハンドル -> UC…
-  var units = 0;
 
-  function okHandle(k) {
-    return k.charAt(0) === "@" && k.length >= 2 && k.length <= 64 && !BADCH.test(k.slice(1));
+  // ---- 表示文字列。{0} は差し込み位置 ----
+  var LANG = "ja";
+  var I18N = {
+    ja: {
+      srcPh: "Twitch: チャンネル名 / twitch.tv/名前 / multitwitch.tv のURL　　YouTube: @ハンドル, UC…（24文字のチャンネルID）, 動画URL　　強制指定: tw:名前 / ytc:UC…",
+      show: "表示", refresh: "更新", cols: "列", autoRefresh: "自動更新",
+      ivNone: "なし", iv30: "30秒", iv60: "60秒", iv180: "3分", iv600: "10分",
+      hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
+      hoverPlay: "ホバーで再生", playAll: "全部再生",
+      mapTitle: "変換結果（@ハンドル → チャンネルID）",
+      pinOn: "再生したままにする", pinOff: "再生を止める",
+      noEmbed: "file:// ではTwitchの埋め込みは動かない",
+      apiKey: "YouTube APIキー",
+      apiKeyAsk: "YouTube Data API v3 のキーを貼る。空にすると無効になる",
+      apiKeyTip: "クリックでキーを入力。緑は通信に成功した状態、レンガ色は未入力か失敗",
+      titleFilter: "タイトル条件", titlePh: "例: VCR STORY -切り抜き",
+      apiIv: "API更新間隔", ivManual: "手動のみ",
+      min5: "5分", min10: "10分", min20: "20分", min30: "30分", min60: "60分",
+      exportBtn: "エクスポート", importBtn: "インポート",
+      withKey: "書き出しにAPIキーを含める（パスフレーズで暗号化）",
+      clearFail: "出ないチャンネルを再試行",
+      clearFailTip: "ハンドルからチャンネルIDを引けなかった分だけ、もう一度試す",
+      clearCache: "全チャンネルを再取得（1件1ユニット）",
+      clearCacheTip: "保存してあるチャンネルIDの対応表を破棄して取り直す。チャンネル数と同じユニットを消費する",
+      remove: "外す",
+      fold: "入力欄をたたむ", unfold: "入力欄をひらく",
+      collection: "コレクション", presetDel: "このコレクションを削除",
+      presetSaveItem: "＋ 現在の内容を保存",
+      presetNew: "（未選択）",
+      presetAsk: "このセットの名前を入力（同名は上書き）",
+      presetFull: "セットは5件まで。不要なものを削除する",
+      presetSaved: "セット「{0}」を保存した（{1}件）",
+      presetDeleted: "セット「{0}」を削除した",
+      presetLoaded: "セット「{0}」を読み込んだ（{1}件）",
+      live: "配信中", liveFrame: "_live画像", noStream: "配信なし", apiStopped: "API停止中", filteredOut: "条件外",
+      placeholderImg: "既定画像", loadFail: "読み込み失敗", cover: "扉絵", noKey: "APIキー未入力",
+      stMain: "{0}件 / オフライン{1}", stFiltered: " / 条件外{0}", stUnits: " / APIユニット{0}",
+      stNoHash: " / 画像比較不可 {0}", stUpdated: " / 更新 {0}",
+      costMain: "YouTube {0}ch / 1巡 {1}＋{2}＝{3}ユニット",
+      costDay: " / {0}分間隔なら1日 {1}×{2}＝{3}（上限10,000）", costManual: " / 手動のみ",
+      quotaStop: "割り当て超過でAPI停止中。回復 {0}",
+      quotaHit: "割り当て超過。回復は {0} まで待つ（太平洋時間の深夜）",
+      retryNote: "（再試行はキャッシュ削除後）",
+      unresolved: "未解決: {0}（/channel/UC… の形式で貼り直す）", searchIdFail: "検索結果のID解決に失敗: {0}",
+      noCrypto: "この環境では暗号化できない（crypto.subtleが使えない）ためキーを含めずに書き出す",
+      passExport: "書き出し用のパスフレーズ。読み込み時に同じものが要る",
+      exportAbort: "書き出しを中止した", passEmpty: "パスフレーズが空のため中止した",
+      encFail: "暗号化に失敗: {0}",
+      exportedEnc: "設定を書き出した（APIキーは暗号化して同梱）",
+      exportedPlain: "設定を書き出した（APIキーは含めない）",
+      impBadJson: "読み込み失敗: JSONとして解釈できない",
+      impNotOurs: "読み込み失敗: このツールの設定ファイルではない",
+      impFileFail: "読み込み失敗: ファイルを開けない",
+      impOk: "設定を読み込んだ（{0}件{1}）",
+      keyPlain: " / APIキーあり（平文）", keyEnc: " / APIキーは暗号化されている",
+      keyNoCrypto: " / 暗号化キーは復号できない（crypto.subtleが使えない）",
+      passImport: "APIキーのパスフレーズ。空欄ならキーを読み込まない",
+      decOk: "APIキーを復号した", decFail: "パスフレーズが違う。キー以外は読み込み済み",
+      clearedFail: "失敗の記録を消した（次の更新で再試行）",
+      stillStopped: " / API停止は {0} まで継続",
+      clearedCache: "キャッシュを消した（解決の再試行が可能）",
+      noticeH1: "このページについて", noticeH2: "データの扱い",
+      noticeP1: 'このページは YouTube API サービスを利用している。利用することで、利用者は<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 利用規約</a>に拘束されることに同意したものとする。Google のデータの取り扱いについては<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google プライバシーポリシー</a>を参照。',
+      noticeP2: "このページはサーバーを持たない。入力された YouTube API キー、チャンネル一覧、各種設定は、利用者のブラウザの localStorage にのみ保存され、作成者を含む第三者には送信されない。通信先は、YouTube Data API（googleapis.com）、YouTube のサムネイル配信（ytimg.com）、Twitch のサムネイル配信（jtvnw.net）に限られる。閲覧履歴や個人情報の収集、解析、広告配信は行わない。保存内容はブラウザのサイトデータを削除すれば消える。API キーは各利用者が自分で発行したものを使用し、その利用は各自の Google Cloud プロジェクトの割り当てに対して計上される。"
+    },
+    en: {
+      srcPh: "Twitch: name / twitch.tv/name / multitwitch.tv URL    YouTube: @handle, UC… (24-char channel ID), video URL    Force: tw:name / ytc:UC…",
+      show: "Show", refresh: "Refresh", cols: "Columns", autoRefresh: "Auto refresh",
+      ivNone: "off", iv30: "30 s", iv60: "60 s", iv180: "3 min", iv600: "10 min",
+      hideOff: "Hide offline", detect: "Detect by image", language: "Language",
+      hoverPlay: "Play on hover", playAll: "Play all",
+      mapTitle: "Resolved handles (@handle to channel ID)",
+      pinOn: "Keep playing", pinOff: "Stop playing",
+      noEmbed: "Twitch embeds do not work from file://",
+      apiKey: "YouTube API key",
+      apiKeyAsk: "Paste your YouTube Data API v3 key. Empty disables it.",
+      apiKeyTip: "Click to enter the key. Green means a call succeeded; brick means empty or failed.",
+      titleFilter: "Title filter", titlePh: "e.g. VCR STORY -clips",
+      apiIv: "API interval", ivManual: "manual",
+      min5: "5 min", min10: "10 min", min20: "20 min", min30: "30 min", min60: "60 min",
+      exportBtn: "Export", importBtn: "Import",
+      withKey: "Include API key in export (encrypted with a passphrase)",
+      clearFail: "Retry missing channels",
+      clearFailTip: "Try again only the channels whose handle could not be resolved",
+      clearCache: "Re-resolve all channels (1 unit each)",
+      clearCacheTip: "Discard the stored channel-ID table and fetch it again. Costs one unit per channel.",
+      remove: "Remove",
+      fold: "Collapse the controls", unfold: "Expand the controls",
+      collection: "Collection", presetDel: "Delete this collection",
+      presetSaveItem: "+ Save the current list",
+      presetNew: "(none)",
+      presetAsk: "Enter a name for this set (same name overwrites)",
+      presetFull: "Up to 5 sets. Delete one first.",
+      presetSaved: "Saved the set \"{0}\" ({1} items)",
+      presetDeleted: "Deleted the set \"{0}\"",
+      presetLoaded: "Loaded the set \"{0}\" ({1} items)",
+      live: "live", liveFrame: "_live image", noStream: "not live", apiStopped: "API paused", filteredOut: "filtered out",
+      placeholderImg: "placeholder image", loadFail: "load failed", cover: "cover image",
+      noKey: "no API key",
+      stMain: "{0} items / {1} offline", stFiltered: " / {0} filtered", stUnits: " / {0} API units",
+      stNoHash: " / no image compare: {0}", stUpdated: " / updated {0}",
+      costMain: "YouTube {0} ch / {1}+{2}={3} units per pass",
+      costDay: " / every {0} min: {1}×{2}={3} per day (limit 10,000)", costManual: " / manual only",
+      quotaStop: "API paused, quota exceeded. Recovers {0}",
+      quotaHit: "Quota exceeded. Wait until {0} (midnight Pacific Time)",
+      retryNote: " (retry after clearing failures)",
+      unresolved: "Unresolved: {0} (paste the /channel/UC… form instead)", searchIdFail: "Could not resolve the search result: {0}",
+      noCrypto: "This environment cannot encrypt (crypto.subtle unavailable); exporting without the key",
+      passExport: "Passphrase for this export. The same one is needed to import.",
+      exportAbort: "Export cancelled", passEmpty: "Empty passphrase; export cancelled",
+      encFail: "Encryption failed: {0}",
+      exportedEnc: "Settings exported (API key encrypted)",
+      exportedPlain: "Settings exported (API key not included)",
+      impBadJson: "Import failed: not valid JSON",
+      impNotOurs: "Import failed: not a settings file for this tool",
+      impFileFail: "Import failed: cannot read the file",
+      impOk: "Settings imported ({0} items{1})",
+      keyPlain: " / API key included (plain text)", keyEnc: " / API key is encrypted",
+      keyNoCrypto: " / cannot decrypt the key (crypto.subtle unavailable)",
+      passImport: "Passphrase for the API key. Leave empty to skip the key.",
+      decOk: "API key decrypted", decFail: "Wrong passphrase. Everything else was imported.",
+      clearedFail: "Failures cleared (will retry on the next update)",
+      stillStopped: " / API stays paused until {0}",
+      clearedCache: "Cache cleared (resolution can be retried)",
+      noticeH1: "About this page", noticeH2: "Data handling",
+      noticeP1: 'This page uses YouTube API Services. By using it you agree to be bound by the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> for how Google handles data.',
+      noticeP2: "There is no server. The API key, channel list and settings are stored only in this browser's localStorage and are never sent to the author or any third party. Requests go to the YouTube Data API (googleapis.com), YouTube thumbnails (ytimg.com) and Twitch thumbnails (jtvnw.net) only. No tracking, analytics or advertising. Clearing the browser's site data removes everything. Each user supplies their own API key, and usage counts against that user's own Google Cloud project."
+    }
+  };
+  function T(k) {
+    var d = I18N[LANG] || I18N.ja;
+    return d[k] !== undefined ? d[k] : (I18N.ja[k] !== undefined ? I18N.ja[k] : k);
+  }
+  function F(k) {
+    var s = T(k);
+    for (var i = 1; i < arguments.length; i++) s = s.replace("{" + (i - 1) + "}", arguments[i]);
+    return s;
+  }
+  function applyLang() {
+    document.documentElement.lang = LANG;
+    var n = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < n.length; i++) n[i].textContent = T(n[i].getAttribute("data-i18n"));
+    n = document.querySelectorAll("[data-i18n-ph]");
+    for (i = 0; i < n.length; i++) n[i].placeholder = T(n[i].getAttribute("data-i18n-ph"));
+    n = document.querySelectorAll("[data-i18n-title]");
+    for (i = 0; i < n.length; i++) n[i].title = T(n[i].getAttribute("data-i18n-title"));
+    n = document.querySelectorAll("[data-i18n-html]");
+    for (i = 0; i < n.length; i++) n[i].innerHTML = T(n[i].getAttribute("data-i18n-html"));
   }
 
+  var keyOk = null;            // null:未確認 true:通信成功 false:失敗
+  function keyState() {
+    var v = el.apikey.value.trim();
+    el.apikeybtn.className = "keybtn " + (!v || keyOk === false ? "none" : (keyOk ? "ok" : ""));
+  }
+
+  function stopped() { return Date.now() < quotaUntil; }
+  // 割り当てのリセットは太平洋時間の深夜＝08:00 UTC
+  function nextReset() {
+    var d = new Date();
+    var r = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 8, 0, 0);
+    if (r <= Date.now()) r += 86400000;
+    return r;
+  }
+  function hhmm(ms) {
+    var d = new Date(ms), z = function (x) { return ("0" + x).slice(-2); };
+    return z(d.getMonth() + 1) + "/" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes());
+  }
+
+  // 同時実行数を絞る。1回の巡回で割り当てを使い切らないため
+  function pool(arr, n, fn) {
+    var i = 0;
+    var next = function () {
+      if (i >= arr.length) return Promise.resolve();
+      return Promise.resolve(fn(arr[i++])).then(next);
+    };
+    var rs = [];
+    for (var j = 0; j < Math.min(n, arr.length); j++) rs.push(next());
+    return Promise.all(rs);
+  }
+
+  function key(it) { return it.p + ":" + it.k; }
+  function twName(c) {
+    return c.split("?")[0].split("#")[0].replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_]/g, "");
+  }
+  function dec(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+
   function parse(text) {
-    var out = [], seen = Object.create(null);
+    var out = [], seen = {};
+    var push = function (p, k) {
+      if (!k) return;
+      var it = { p: p, k: k };
+      if (!seen[key(it)]) { seen[key(it)] = 1; out.push(it); }
+    };
     text.split(/[\s,、]+/).forEach(function (tok) {
       if (!tok) return;
-      var t = tok.replace(/^https?:\/\//i, "").replace(/^www\./i, "");
-      var m = t.match(/^(?:m\.)?youtube\.com\/@([^\/?#]+)/i);
-      if (m) t = "@" + m[1];
-      else {
-        m = t.match(/^(?:m\.)?youtube\.com\/channel\/(UC[A-Za-z0-9_-]+)/i);
-        if (m) t = m[1];
+      var bare = tok.replace(/^https?:\/\//i, "").replace(/^www\./i, "");
+      var m;
+      if (/^tw:/i.test(tok)) { push("tw", twName(tok.slice(3))); return; }      // Twitch強制
+      if (/^ytc:/i.test(tok)) { push("ytc", dec(tok.slice(4))); return; }        // YouTube強制
+      if (/^@/.test(tok)) { push("ytc", "@" + dec(tok.slice(1)).replace(/\/.*$/, "")); return; }
+      if (CID.test(tok)) { push("ytc", tok); return; }                           // 裸のチャンネルID
+      if (/^youtu\.be\//i.test(bare)) {
+        m = (bare.split("/")[1] || "").split("?")[0];
+        if (VID.test(m)) push("yt", m);
+        return;
       }
-      try { t = decodeURIComponent(t); } catch (e) {}
-      t = t.replace(/\/.*$/, "");
-      if (!(CID.test(t) || okHandle(t))) return;
-      if (seen[t]) return;
-      seen[t] = 1;
-      out.push(t);
+      if (/^(m\.|music\.)?youtube\.com\//i.test(bare)) {
+        var path = bare.slice(bare.indexOf("/"));
+        if (/[?&]v=/.test(path)) {
+          m = path.split(/[?&]v=/)[1].split("&")[0];
+          if (VID.test(m)) push("yt", m);
+          return;
+        }
+        m = path.match(/^\/(?:live|shorts|embed)\/([A-Za-z0-9_-]{11})/);
+        if (m) { push("yt", m[1]); return; }
+        m = path.match(/^\/@([^\/?#]+)/);
+        if (m) { push("ytc", "@" + dec(m[1])); return; }
+        m = path.match(/^\/channel\/(UC[A-Za-z0-9_-]+)/);
+        if (m) { push("ytc", m[1]); return; }
+        m = path.match(/^\/(?:c|user)\/([^\/?#]+)/);
+        if (m) { push("ytc", "u/" + dec(m[1])); return; }
+        return;
+      }
+      if (/^yt:/i.test(tok)) { m = tok.slice(3); if (VID.test(m)) push("yt", m); return; }
+      if (/^multitwitch\.tv\//i.test(bare) || /^multistre\.am\//i.test(bare)) {
+        bare.split("/").slice(1).forEach(function (c) { push("tw", twName(c)); });
+        return;
+      }
+      if (/^(m\.)?twitch\.tv\//i.test(bare)) { push("tw", twName(bare.split("/")[1] || "")); return; }
+      push("tw", twName(tok));
     });
     return out;
   }
 
-  function api(params) {
-    var u = new URL(API + "channels");
-    Object.keys(params).forEach(function (k) { u.searchParams.set(k, params[k]); });
-    u.searchParams.set("key", el.key.value.trim());
-    units++;
-    return fetch(u.toString()).then(function (r) {
-      return r.json().then(function (j) {
-        if (!r.ok) throw new Error((j.error && j.error.message) || ("HTTP " + r.status));
-        return j;
-      });
+  function toText(list) {
+    return list.map(function (it) {
+      if (it.p === "tw") return it.k;
+      if (it.p === "yt") return "https://youtu.be/" + it.k;
+      if (it.k.charAt(0) === "@") return it.k;
+      if (it.k.indexOf("u/") === 0) return "https://www.youtube.com/user/" + it.k.slice(2);
+      return it.k;
+    }).join(" ");
+  }
+
+  function label(it) { return it.k; }
+
+  function linkOf(it) {
+    if (it.p === "tw") return "https://www.twitch.tv/" + it.k;
+    if (it.p === "yt") return "https://www.youtube.com/watch?v=" + it.k;
+    if (it.k.charAt(0) === "@") return "https://www.youtube.com/" + encodeURI(it.k) + "/live";
+    if (it.k.indexOf("u/") === 0) return "https://www.youtube.com/" + it.k;
+    return "https://www.youtube.com/channel/" + it.k + "/live";
+  }
+
+  function hashImg(img, host) {
+    try {
+      var c = document.createElement("canvas");
+      c.width = 16; c.height = 9;
+      var g = c.getContext("2d");
+      g.drawImage(img, 0, 0, 16, 9);
+      var d = g.getImageData(0, 0, 16, 9).data, s = "";
+      for (var i = 0; i < d.length; i += 4) {
+        s += (d[i] >> 4).toString(16) + (d[i + 1] >> 4).toString(16) + (d[i + 2] >> 4).toString(16);
+      }
+      return s;
+    } catch (e) { noCors[host] = 1; return null; }
+  }
+
+  var dragSrc = null, dragged = false;
+
+  // 並びをitemsへ反映する。画像もAPIも取り直さない
+  function syncOrder() {
+    var byKey = {};
+    items.forEach(function (it) { byKey[key(it)] = it; });
+    var next = [];
+    Array.prototype.slice.call(el.wall.querySelectorAll(".tile")).forEach(function (t) {
+      var k = t.dataset.p + ":" + t.dataset.id;
+      if (byKey[k]) { next.push(byKey[k]); delete byKey[k]; }
+    });
+    Object.keys(byKey).forEach(function (k) { next.push(byKey[k]); });
+    items = next;
+    el.src.value = toText(items);
+    save();
+  }
+
+  // 挿入位置の判定。1列のときは上下、複数列のときは左右で前後を決める
+  function placeBefore(target, x, y) {
+    if (!dragSrc || !target || target === dragSrc) return;
+    var r = target.getBoundingClientRect();
+    var oneCol = r.width > el.wall.clientWidth * 0.8;
+    var after = oneCol ? (y - r.top) > r.height / 2 : (x - r.left) > r.width / 2;
+    el.wall.insertBefore(dragSrc, after ? target.nextSibling : target);
+  }
+
+  function tileAt(x, y) {
+    var e = document.elementFromPoint(x, y);
+    return e && e.closest ? e.closest(".tile") : null;
+  }
+
+  function endDrag() {
+    if (!dragSrc) return;
+    dragSrc.classList.remove("drag");
+    dragSrc = null;
+    stopAuto();
+    syncOrder();
+    setTimeout(function () { dragged = false; }, 400);  // タッチのclickは遅れて来る
+  }
+
+  // 端に近いとき自動でスクロールする
+  var autoTimer = null, lastY = 0;
+  function startAuto() {
+    if (autoTimer) return;
+    autoTimer = setInterval(function () {
+      var h = window.innerHeight;
+      if (lastY < 90) window.scrollBy(0, -14);
+      else if (lastY > h - 90) window.scrollBy(0, 14);
+    }, 16);
+  }
+  function stopAuto() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  }
+
+  function initDrag() {
+    // ---- マウス ----
+    el.wall.addEventListener("dragstart", function (e) {
+      var t = e.target.closest ? e.target.closest(".tile") : null;
+      if (!t) return;
+      dragSrc = t; dragged = true;
+      t.classList.add("drag");
+      e.dataTransfer.effectAllowed = "move";
+      try { e.dataTransfer.setData("text/plain", t.dataset.id); } catch (err) {}
+    });
+    el.wall.addEventListener("dragover", function (e) {
+      if (!dragSrc) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      placeBefore(e.target.closest ? e.target.closest(".tile") : null, e.clientX, e.clientY);
+    });
+    el.wall.addEventListener("drop", function (e) { e.preventDefault(); });
+    el.wall.addEventListener("dragend", endDrag);
+
+    // ---- タッチ。長押しで開始 ----
+    var press = null, sx = 0, sy = 0;
+    var cancelPress = function () {
+      if (press) { clearTimeout(press); press = null; }
+    };
+
+    el.wall.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) { cancelPress(); return; }
+      var t = e.target.closest ? e.target.closest(".tile") : null;
+      if (!t) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; lastY = sy;
+      cancelPress();
+      press = setTimeout(function () {
+        press = null;
+        dragSrc = t; dragged = true;
+        t.classList.add("drag");
+        startAuto();
+        if (navigator.vibrate) { try { navigator.vibrate(25); } catch (err) {} }
+      }, 400);
+    }, { passive: true });
+
+    el.wall.addEventListener("touchmove", function (e) {
+      var p = e.touches[0];
+      if (!dragSrc) {
+        // 長押し成立前に動いたらスクロールとみなす
+        if (press && (Math.abs(p.clientX - sx) > 10 || Math.abs(p.clientY - sy) > 10)) cancelPress();
+        return;
+      }
+      e.preventDefault();          // ドラッグ中は画面を動かさない
+      lastY = p.clientY;
+      placeBefore(tileAt(p.clientX, p.clientY), p.clientX, p.clientY);
+    }, { passive: false });
+
+    var finish = function () { cancelPress(); endDrag(); };
+    el.wall.addEventListener("touchend", finish);
+    el.wall.addEventListener("touchcancel", finish);
+
+    // 長押し中の右クリックメニュー・リンクメニューを抑える
+    el.wall.addEventListener("contextmenu", function (e) {
+      if (press || dragSrc) e.preventDefault();
     });
   }
 
-  // @ハンドル -> UC…。forHandle、@なし、forUsername の順に試す
-  function resolve(h) {
-    if (map[h]) return Promise.resolve(map[h]);
-    if (!el.key.value.trim()) return Promise.reject(new Error("APIキーが未入力のため " + h + " は変換できない"));
-    var tries = [{ part: "id", forHandle: h },
-                 { part: "id", forHandle: h.slice(1) },
-                 { part: "id", forUsername: h.slice(1) }];
-    var step = function (i) {
-      if (i >= tries.length) throw new Error("未解決: " + h);
-      return api(tries[i]).then(function (j) {
-        var c = j.items && j.items[0];
-        if (c && CID.test(c.id)) { map[h] = c.id; dumpMap(); return c.id; }
-        return step(i + 1);
-      }, function (e) {
-        if (i + 1 < tries.length) return step(i + 1);
-        throw e;
-      });
-    };
-    return Promise.resolve().then(function () { return step(0); });
-  }
-
-  function dumpMap() {
-    var o = {};
-    Object.keys(map).sort().forEach(function (k) { o[k] = map[k]; });
-    el.map.value = JSON.stringify(o, null, 1);
-    try { localStorage.setItem(KEY, JSON.stringify({ map: o, src: el.src.value })); } catch (e) {}
+  // ---- 埋め込み再生。ホバー中のみ、またはピン留めで継続 ----
+  var HOST = location.hostname;      // file:// では空。Twitchの埋め込みに必要
+  function embedUrl(tile) {
+    var p = tile.dataset.p, id = tile.dataset.id;
+    if (p === "tw") {
+      if (!HOST) return "";
+      return "https://player.twitch.tv/?channel=" + encodeURIComponent(id) +
+             "&parent=" + encodeURIComponent(HOST) + "&muted=true&autoplay=true";
+    }
+    var v = p === "yt" ? id : tile.dataset.vid;
+    if (v) return "https://www.youtube.com/embed/" + encodeURIComponent(v) +
+                  "?autoplay=1&mute=1&playsinline=1";
+    var c = chCache[id];               // 配信中の動画IDが未取得ならチャンネル指定で試す
+    if (c && c.cid) return "https://www.youtube.com/embed/live_stream?channel=" +
+                           encodeURIComponent(c.cid) + "&autoplay=1&mute=1&playsinline=1";
+    return "";
   }
 
   function play(tile) {
     if (tile.querySelector("iframe")) return;
+    var u = embedUrl(tile);
+    if (!u) {
+      if (tile.dataset.p === "tw" && !HOST) el.err.textContent = T("noEmbed");
+      return;
+    }
     var f = document.createElement("iframe");
-    f.src = EMBED + encodeURIComponent(tile.dataset.cid) + "&autoplay=1&mute=1&playsinline=1";
+    f.src = u;
     f.allow = "autoplay; encrypted-media";
     f.referrerPolicy = "strict-origin-when-cross-origin";
     tile.insertBefore(f, tile.firstChild);
   }
+
   function stop(tile) {
     if (tile.classList.contains("pin")) return;
     var f = tile.querySelector("iframe");
     if (f) f.remove();
   }
 
-  function tileFor(label, cid) {
-    var t = document.createElement("div");
-    t.className = "tile";
-    t.dataset.cid = cid;
+  function allTiles() {
+    return Array.prototype.slice.call(el.wall.querySelectorAll(".tile"));
+  }
 
-    var ph = document.createElement("div");
-    ph.className = "ph";
-    ph.textContent = "▶";
-    t.appendChild(ph);
-
-    var n = document.createElement("div");
-    n.className = "name";
-    n.textContent = label + (label === cid ? "" : " / " + cid);
-    t.appendChild(n);
-
-    t.addEventListener("mouseenter", function () { play(t); });
-    t.addEventListener("mouseleave", function () { stop(t); });
-    // タッチ環境と固定用。押すと出したままになる
-    t.addEventListener("click", function () {
-      t.classList.toggle("pin");
-      if (t.classList.contains("pin")) play(t); else stop(t);
+  function applyPlayAll() {
+    allTiles().forEach(function (t) {
+      if (el.playall.checked) play(t);
+      else { t.classList.remove("pin"); stop(t); }
     });
-    return t;
   }
 
-  function status(msg) {
-    el.status.textContent = (msg || "") + (units ? " / APIユニット " + units : "");
+  // 解決済みのハンドルとチャンネルIDの対応を出す
+  function dumpMap() {
+    var o = {};
+    Object.keys(chCache).sort().forEach(function (k) {
+      if (chCache[k] && chCache[k].cid) o[k] = chCache[k].cid;
+    });
+    var n = Object.keys(o).length;
+    el.mapbox.style.display = n ? "" : "none";
+    el.map.value = n ? JSON.stringify(o, null, 1) : "";
   }
 
-  function run() {
-    var list = parse(el.src.value);
+  function build() {
     el.wall.textContent = "";
-    el.err.textContent = "";
-    if (!list.length) { status("入力なし"); return; }
-    status(list.length + "件");
-    var errs = [];
-    var seq = Promise.resolve();
-    list.forEach(function (k) {
-      seq = seq.then(function () {
-        if (CID.test(k)) { el.wall.appendChild(tileFor(k, k)); return; }
-        return resolve(k).then(function (cid) {
-          el.wall.appendChild(tileFor(k, cid));
-        }, function (e) {
-          errs.push(e.message);
-          el.err.textContent = errs[0] + (errs.length > 1 ? "（他 " + (errs.length - 1) + "件）" : "");
-        });
+    items.forEach(function (it) {
+      var tile = document.createElement("div");
+      tile.className = "tile " + it.p;
+      tile.draggable = true;
+      tile.dataset.p = it.p;
+      tile.dataset.id = it.k;
+
+      var a = document.createElement("a");
+      a.href = linkOf(it);
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.draggable = false;
+      a.addEventListener("click", function (e) { if (dragged) e.preventDefault(); });
+      a.appendChild(Object.assign(document.createElement("img"), { alt: it.k, referrerPolicy: "no-referrer" }));
+
+      var tag = document.createElement("div");
+      tag.className = "tag";
+      tag.textContent = it.p === "tw" ? "TW" : "YT";
+      a.appendChild(tag);
+
+      var lab = document.createElement("div");
+      lab.className = "name";
+      lab.textContent = label(it);
+      a.appendChild(lab);
+      tile.appendChild(a);
+      if (it.p === "ytc" && chCache[it.k]) setIdent(tile, chCache[it.k].icon, chCache[it.k].name);
+
+      var pin = document.createElement("button");
+      pin.className = "pinbtn";
+      pin.textContent = "\u25b6";
+      pin.title = T("pinOn");
+      pin.onclick = function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        tile.classList.toggle("pin");
+        var on = tile.classList.contains("pin");
+        pin.title = T(on ? "pinOff" : "pinOn");
+        if (on) play(tile); else { tile.classList.remove("pin"); stop(tile); }
+      };
+      tile.appendChild(pin);
+
+      tile.addEventListener("mouseenter", function () { if (el.hover.checked) play(tile); });
+      tile.addEventListener("mouseleave", function () { if (el.hover.checked) stop(tile); });
+
+      var del = document.createElement("button");
+      del.className = "del";
+      del.textContent = "x";
+      del.title = T("remove");
+      del.onclick = function (ev) {
+        ev.preventDefault();
+        items = items.filter(function (x) { return key(x) !== key(it); });
+        el.src.value = toText(items);
+        save(); build();
+      };
+      tile.appendChild(del);
+      el.wall.appendChild(tile);
+    });
+    refresh(true);
+  }
+
+  // ---- 画像読み込み（Twitch と 動画ID指定のYouTube）----
+  function loadInto(tile, list, i, useCors, done) {
+    if (i >= list.length) { tile.dataset.err = "1"; done(); return; }
+    var url = list[i];
+    var host = url.indexOf("ytimg") >= 0 ? "yt" : "tw";
+    var img = new Image();
+    if (useCors && !noCors[host]) img.crossOrigin = "anonymous";
+    img.onload = function () {
+      if ((tile.dataset.p === "yt" || tile.dataset.p === "ytc") &&
+          img.naturalWidth < 200 && i + 1 < list.length) {
+        loadInto(tile, list, i + 1, useCors, done); return;
+      }
+      tile.querySelector("img").src = img.src;
+      tile.dataset.kind = url.indexOf("hqdefault_live") >= 0 ? "liveFrame" : "cover";
+      tile.dataset.hash = (useCors ? hashImg(img, host) : "") || "";
+      tile.dataset.w = img.naturalWidth; tile.dataset.h = img.naturalHeight;
+      tile.dataset.err = "";
+      done();
+    };
+    img.onerror = function () {
+      if (useCors && !noCors[host]) { noCors[host] = 1; loadInto(tile, list, i, useCors, done); return; }
+      loadInto(tile, list, i + 1, useCors, done);
+    };
+    img.src = url;
+  }
+
+  // ---- YouTube Data API ----
+  function api(path, params, cost) {
+    var u = new URL(API + path);
+    Object.keys(params).forEach(function (k) { u.searchParams.set(k, params[k]); });
+    u.searchParams.set("key", el.apikey.value.trim());
+    if (stopped()) return Promise.reject(new Error(F("quotaStop", hhmm(quotaUntil))));
+    units += (cost || 1);
+    return fetch(u.toString()).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok) {
+          keyOk = false; keyState();
+          var msg = (j.error && j.error.message) || (path + " " + r.status);
+          if (/quota/i.test(msg) || r.status === 403) {
+            quotaUntil = nextReset();
+            save();
+            msg = F("quotaHit", hhmm(quotaUntil));
+          }
+          throw new Error(msg.replace(/<[^>]+>/g, ""));
+        }
+        keyOk = true; keyState();
+        return j;
       });
     });
-    seq.then(function () {
-      status(el.wall.querySelectorAll(".tile").length + "件を表示");
-      if (el.always.checked) {
-        Array.prototype.forEach.call(el.wall.querySelectorAll(".tile"), play);
+  }
+
+  var CACHE_TTL = 30 * 24 * 3600 * 1000;   // APIデータの保存は30日まで
+  function resolveChannel(k) {
+    var c = chCache[k];
+    if (c && c.uploads && c.ts && Date.now() - c.ts < CACHE_TTL) return Promise.resolve(c);
+    if (c) delete chCache[k];
+    var f = failCache[k];
+    if (f && Date.now() - f.ts < FAIL_TTL) return Promise.reject(new Error(f.msg + T("retryNote")));
+
+    var PART = "snippet,contentDetails";   // snippet を足してもコストは1ユニットのまま
+    var tries = [];
+    if (k.charAt(0) === "@") {
+      tries.push({ part: PART, forHandle: k });          // @つき
+      tries.push({ part: PART, forHandle: k.slice(1) }); // @なし
+      tries.push({ part: PART, forUsername: k.slice(1) });
+    } else if (k.indexOf("u/") === 0) {
+      tries.push({ part: PART, forUsername: k.slice(2) });
+      tries.push({ part: PART, forHandle: k.slice(2) });
+    } else {
+      tries.push({ part: PART, id: k });
+    }
+
+    var keep = function (c) {
+      var th = (c.snippet && c.snippet.thumbnails) || {};
+      var ic = th.default || th.medium || th.high;
+      var v = { cid: c.id, uploads: c.contentDetails.relatedPlaylists.uploads,
+                icon: ic ? ic.url : "", name: c.snippet ? c.snippet.title : "",
+                ts: Date.now() };
+      chCache[k] = v; save();
+      return v;
+    };
+
+    var fail = function (e) {
+      // 割り当て超過は一時的な事情なのでキャッシュしない
+      if (!stopped() && !/割り当て|quota/i.test(e.message)) {
+        failCache[k] = { msg: e.message, ts: Date.now() };
+        save();
       }
+      throw e;
+    };
+    var step = function (i) {
+      if (i >= tries.length) return fail(new Error(F("unresolved", k)));
+      return api("channels", tries[i]).then(function (j) {
+        var c = j.items && j.items[0];
+        return c ? keep(c) : step(i + 1);
+      }, function (e) {
+        if (i + 1 < tries.length && !stopped()) return step(i + 1);
+        return fail(e);
+      });
+    };
+    return step(0);
+  }
+
+  // チャンネルのアイコンと名前。出せたタイルは下段のID表記をやめる
+  function setIdent(tile, url, name) {
+    var box = tile.querySelector(".ident");
+    if (!url && !name) {
+      if (box) box.remove();
+      tile.querySelector(".name").style.display = "";
+      return;
+    }
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "ident";
+      tile.querySelector("a").appendChild(box);
+    }
+    var img = box.querySelector(".avt");
+    if (url) {
+      if (!img) {
+        img = document.createElement("img");
+        img.className = "avt";
+        img.referrerPolicy = "no-referrer";
+        img.alt = "";
+        box.insertBefore(img, box.firstChild);
+      }
+      if (img.src !== url) img.src = url;
+    } else if (img) { img.remove(); }
+
+    var nm = box.querySelector(".nm2");
+    if (name) {
+      if (!nm) {
+        nm = document.createElement("span");
+        nm.className = "nm2";
+        box.appendChild(nm);
+      }
+      if (nm.textContent !== name) nm.textContent = name;
+    } else if (nm) { nm.remove(); }
+
+    tile.querySelector(".name").style.display = "none";
+  }
+
+  function ytcPass(tiles) {
+    if (!tiles.length) return Promise.resolve();
+    if (!el.apikey.value.trim()) {
+      tiles.forEach(function (t) {
+        t.classList.remove("pend");
+        t.classList.add("off");
+        t.title = t.dataset.id + " / " + T("noKey");
+      });
+      return Promise.resolve();
+    }
+    var map = {};   // videoId -> tile
+    return pool(tiles, 5, function (tile) {
+      return resolveChannel(tile.dataset.id)
+        .then(function (v) {
+          setIdent(tile, v.icon, v.name);
+          return api("playlistItems", { part: "contentDetails", playlistId: v.uploads, maxResults: PER_CH });
+        })
+        .then(function (j) {
+          (j.items || []).forEach(function (x) { map[x.contentDetails.videoId] = tile; });
+        })
+        .catch(function (e) { tile.dataset.apierr = e.message; });
+    }).then(function () {
+      var ids = Object.keys(map);
+      var chunks = [];
+      for (var i = 0; i < ids.length; i += 50) chunks.push(ids.slice(i, i + 50));
+      var res = [];
+      return pool(chunks, 2, function (c) {
+        return api("videos", { part: "snippet,liveStreamingDetails", id: c.join(",") })
+          .then(function (j) { res.push(j); }, function (e) { el.err.textContent = e.message; });
+      }).then(function () { return res; });
+    }).then(function (res) {
+      var live = {};
+      res.forEach(function (j) {
+        (j.items || []).forEach(function (v) {
+          if (v.snippet.liveBroadcastContent !== "live") return;
+          var tile = map[v.id];
+          if (!tile || tile.dataset.vid) return;
+          tile.dataset.vid = v.id;
+          var th = v.snippet.thumbnails || {};
+          var t = th.maxres || th.standard || th.high || th.medium || th.default;
+          tile.dataset.thumb = t ? t.url : "";   // hqdefault_live が無い場合の控え
+          tile.querySelector("a").href = "https://www.youtube.com/watch?v=" + v.id;
+          tile.dataset.title = v.snippet.title;   // 表示はしない。タイトル条件の判定に使う
+          live[tile.dataset.id] = 1;
+        });
+      });
+      ytcMark();
+      loadLive();
+      dumpMap();
+      var errs = tiles.map(function (t) { return t.dataset.apierr; }).filter(Boolean);
+      el.err.textContent = errs.length ? errs[0] : "";
     });
   }
 
-  el.run.onclick = run;
-  el.always.onchange = function () {
-    Array.prototype.forEach.call(el.wall.querySelectorAll(".tile"),
-      el.always.checked ? play : stop);
-  };
+  // タイトル条件。空白区切りでOR、先頭に - を付けた語は除外
+  function titleOK(t) {
+    var q = el.titlefilter.value.trim();
+    if (!q) return true;
+    var inc = [], exc = [];
+    q.split(/[\s,、]+/).filter(Boolean).forEach(function (x) {
+      if (x.charAt(0) === "-" && x.length > 1) exc.push(x.slice(1).toLowerCase());
+      else inc.push(x.toLowerCase());
+    });
+    var s = (t || "").toLowerCase();
+    for (var i = 0; i < exc.length; i++) if (s.indexOf(exc[i]) >= 0) return false;
+    if (!inc.length) return true;
+    for (var j = 0; j < inc.length; j++) if (s.indexOf(inc[j]) >= 0) return true;
+    return false;
+  }
 
-  try {
-    var o = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (o && typeof o === "object") {
-      if (typeof o.src === "string") el.src.value = o.src;
-      if (o.map && typeof o.map === "object") {
-        Object.keys(o.map).forEach(function (k) {
-          if (okHandle(k) && CID.test(o.map[k])) map[k] = o.map[k];
-        });
-        dumpMap();
+  function ytcMark() {
+    filtered = 0;
+    Array.prototype.slice.call(el.wall.querySelectorAll(".tile"))
+      .filter(function (x) { return x.dataset.p === "ytc"; })
+      .forEach(function (tile) {
+        tile.classList.remove("pend");
+        var ok = !!tile.dataset.vid;
+        var why = ok ? T("live") : (tile.dataset.apierr || (stopped() ? T("apiStopped") : T("noStream")));
+        if (ok && !titleOK(tile.dataset.title)) { ok = false; why = T("filteredOut"); filtered++; }
+        tile.classList.toggle("off", !ok);
+        tile.title = tile.dataset.id + " / " + why +
+          (ok && tile.dataset.kind ? " / " + T(tile.dataset.kind) : "") +
+          (tile.dataset.title ? " / " + tile.dataset.title : "");
+      });
+    status();
+  }
+
+  // 配信中のYouTubeタイル。hqdefault_live は配信映像が入り、随時差し替わる
+  function ytcUrls(tile, t) {
+    var v = tile.dataset.vid;
+    if (!v) return [];
+    var u = [YTI + v + "/hqdefault_live.jpg?t=" + t];
+    if (tile.dataset.thumb) u.push(tile.dataset.thumb);
+    return u;
+  }
+
+  function loadLive() {
+    var t = Date.now();
+    Array.prototype.slice.call(el.wall.querySelectorAll(".tile"))
+      .filter(function (x) { return x.dataset.p === "ytc" && x.dataset.vid; })
+      .forEach(function (tile) { loadInto(tile, ytcUrls(tile, t), 0, false, function () {}); });
+  }
+
+  function refresh(force) {
+    var t = Date.now();
+    var all = Array.prototype.slice.call(el.wall.querySelectorAll(".tile"));
+    var imgTiles = all.filter(function (x) { return x.dataset.p !== "ytc"; });
+    var ytc = all.filter(function (x) { return x.dataset.p === "ytc"; });
+
+    var gap = parseInt(el.apiiv.value, 10) * 60000;
+    var due = force === true || (gap > 0 && t - lastApi >= gap);
+    var runApi = due && !stopped() && !!el.apikey.value.trim() && ytc.length > 0;
+    if (due && stopped()) {
+      el.err.textContent = F("quotaStop", hhmm(quotaUntil));
+      ytcMark();
+    }
+    if (runApi) {
+      lastApi = t;
+      ytc.forEach(function (x) {
+        delete x.dataset.vid; delete x.dataset.apierr; delete x.dataset.title;
+        x.classList.add("pend"); x.classList.remove("off");
+      });
+    }
+
+    var left = imgTiles.length;
+    var done = function () { if (--left <= 0) evaluate(); };
+
+    if (!noCors.tw) {
+      var p = new Image();
+      p.crossOrigin = "anonymous";
+      p.onload = function () { refHash = hashImg(p, "tw"); evaluate(); };
+      p.onerror = function () { refHash = null; };
+      p.src = TW + PROBE + TWSIZE + "?t=" + t;
+    }
+
+    loadLive();     // API間隔とは独立に、配信映像だけ取り直す
+
+    imgTiles.forEach(function (tile) {
+      var urls = tile.dataset.p === "tw"
+        ? [TW + tile.dataset.id + TWSIZE + "?t=" + t]
+        : [YTI + tile.dataset.id + "/hqdefault_live.jpg?t=" + t,   // 配信中ならここに映像が入る
+           YTI + tile.dataset.id + "/maxresdefault.jpg",
+           YTI + tile.dataset.id + "/hqdefault.jpg"];
+      loadInto(tile, urls, 0, tile.dataset.p === "tw", done);
+    });
+    if (!imgTiles.length) evaluate();
+
+    if (runApi) ytcPass(ytc).catch(function (e) {
+      el.err.textContent = e.message;
+      ytcMark();
+    }).then(status);
+    else if (!el.apikey.value.trim()) ytcMark();
+
+    var d = new Date(), z = function (x) { return ("0" + x).slice(-2); };
+    lastT = z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds());
+    status();
+  }
+
+  function evaluate() {
+    var tiles = Array.prototype.slice.call(el.wall.querySelectorAll(".tile"))
+      .filter(function (x) { return x.dataset.p !== "ytc"; });
+    var count = {};
+    tiles.forEach(function (tile) {
+      var h = tile.dataset.hash;
+      if (h) count[h] = (count[h] || 0) + 1;
+    });
+    var dup = {};
+    Object.keys(count).forEach(function (h) { if (count[h] >= 2) dup[h] = 1; });
+    if (refHash) dup[refHash] = 1;
+
+    tiles.forEach(function (tile) {
+      var off = false, why = "";
+      if (tile.dataset.err === "1") { off = true; why = T("loadFail"); }
+      else if (el.detect.checked && tile.dataset.hash && dup[tile.dataset.hash]) { off = true; why = T("placeholderImg"); }
+      tile.classList.toggle("off", off);
+      tile.title = tile.dataset.id + " / " +
+        (tile.dataset.w ? tile.dataset.w + "x" + tile.dataset.h : "-") +
+        (why ? " / " + why
+             : " / " + (tile.dataset.p === "yt" ? T(tile.dataset.kind || "cover") : T("live")));
+    });
+    status();
+  }
+
+  function estimate() {
+    var n = items.filter(function (x) { return x.p === "ytc"; }).length;
+    if (!n) { el.cost.textContent = ""; return; }
+    var per = n + Math.ceil(n * PER_CH / 50);
+    var gap = parseInt(el.apiiv.value, 10);
+    var day = gap > 0 ? Math.round(per * (1440 / gap)) : 0;
+    el.cost.textContent = F("costMain", n, n, Math.ceil(n * PER_CH / 50), per) +
+      (gap > 0 ? F("costDay", gap, per, Math.round(1440 / gap), day) : T("costManual"));
+  }
+
+  function status() {
+    var offn = el.wall.querySelectorAll(".tile.off").length;
+    var ng = [];
+    if (noCors.tw) ng.push("twitch");
+    el.status.textContent = F("stMain", items.length, offn) +
+      (filtered ? F("stFiltered", filtered) : "") +
+      (units ? F("stUnits", units) : "") +
+      (ng.length ? F("stNoHash", ng.join(",")) : "") +
+      (lastT ? F("stUpdated", lastT) : "");
+  }
+
+  function setTimer() {
+    if (timer) { clearInterval(timer); timer = null; }
+    var s = parseInt(el.iv.value, 10);
+    if (s > 0) timer = setInterval(function () { if (!document.hidden) refresh(); }, s * 1000);
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        items: items, cols: el.cols.value, iv: el.iv.value,
+        hideoff: el.hideoff.checked, detect: el.detect.checked,
+        apikey: el.apikey.value, chCache: chCache, titlefilter: el.titlefilter.value, apiiv: el.apiiv.value, failCache: failCache,
+        quotaUntil: quotaUntil, lang: el.lang.value,
+        folded: document.body.classList.contains("folded"),
+        hover: el.hover.checked,
+        presets: presets, preset: curPreset
+      }));
+    } catch (e) {}
+  }
+
+  function load() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+    if (!o) return;
+    if (o.items) items = o.items;
+    else if (o.names) items = o.names.map(function (n) { return { p: "tw", k: n }; });
+    el.src.value = toText(items);
+    if (o.cols) el.cols.value = o.cols;
+    if (o.iv) el.iv.value = o.iv;
+    el.hideoff.checked = !!o.hideoff;
+    if (o.detect !== undefined) el.detect.checked = !!o.detect;
+    if (o.apikey) el.apikey.value = o.apikey;
+    if (o.chCache) chCache = o.chCache;
+    if (o.titlefilter) el.titlefilter.value = o.titlefilter;
+    if (o.apiiv) el.apiiv.value = o.apiiv;
+    if (o.failCache) failCache = o.failCache;
+    if (o.quotaUntil) quotaUntil = o.quotaUntil;
+    if (o.lang) el.lang.value = o.lang;
+    if (o.folded) document.body.classList.add("folded");
+    if (o.hover) el.hover.checked = true;
+    if (Array.isArray(o.presets)) presets = o.presets.slice(0, MAX_SETS);
+    fillPresets(o.preset || "");
+  }
+
+  // ---- APIキーの暗号化。AES-GCM、鍵はPBKDF2で導出 ----
+  var KDF_ITER = 200000;
+  function hasCrypto() { return !!(window.crypto && window.crypto.subtle); }
+  function b64(buf) {
+    var a = new Uint8Array(buf), s = "";
+    for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]);
+    return btoa(s);
+  }
+  function unb64(str) {
+    var b = atob(str), a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+  async function deriveKey(pass, salt, iter) {
+    var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass),
+      "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: salt, iterations: iter, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function encKey(plain, pass) {
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var k = await deriveKey(pass, salt, KDF_ITER);
+    var ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, k,
+      new TextEncoder().encode(plain));
+    return { alg: "AES-GCM-256", kdf: "PBKDF2-SHA256", iter: KDF_ITER,
+             salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+  }
+  async function decKey(o, pass) {
+    var k = await deriveKey(pass, unb64(o.salt), o.iter || KDF_ITER);
+    var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(o.iv) }, k, unb64(o.ct));
+    return new TextDecoder().decode(pt);
+  }
+
+  // ---- 設定の書き出しと読み込み ----
+  async function exportSettings() {
+    var o = {
+      app: "stream_tile", v: 1, exported: new Date().toISOString(),
+      items: items, cols: el.cols.value, iv: el.iv.value,
+      hideoff: el.hideoff.checked, detect: el.detect.checked,
+      titlefilter: el.titlefilter.value, apiiv: el.apiiv.value,
+      chCache: chCache, presets: presets
+    };
+    if (el.withkey.checked && el.apikey.value.trim()) {
+      if (!hasCrypto()) {
+        el.err.textContent = T("noCrypto");
+      } else {
+        var pass = prompt(T("passExport"));
+        if (pass === null) { el.err.textContent = T("exportAbort"); return; }
+        if (!pass) { el.err.textContent = T("passEmpty"); return; }
+        try { o.apikeyEnc = await encKey(el.apikey.value, pass); }
+        catch (e) { el.err.textContent = F("encFail", e.message); return; }
       }
     }
-  } catch (e) {}
-  status("");
+    var blob = new Blob([JSON.stringify(o, null, 1)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    var d = new Date(), z = function (x) { return ("0" + x).slice(-2); };
+    a.download = "stream_tile_" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) +
+      z(d.getHours()) + z(d.getMinutes()) + ".json";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    el.err.textContent = T(o.apikeyEnc ? "exportedEnc" : "exportedPlain");
+  }
+
+  function importSettings(text) {
+    var o;
+    try { o = JSON.parse(text); } catch (e) { el.err.textContent = T("impBadJson"); return; }
+    if (!o || o.app !== "stream_tile" || !Array.isArray(o.items)) {
+      el.err.textContent = T("impNotOurs");
+      return;
+    }
+    var ok = [];
+    o.items.forEach(function (x) {
+      if (x && typeof x.k === "string" && (x.p === "tw" || x.p === "yt" || x.p === "ytc")) {
+        ok.push({ p: x.p, k: x.k });
+      }
+    });
+    items = ok;
+    el.src.value = toText(items);
+    if (o.cols) el.cols.value = o.cols;
+    if (o.iv !== undefined) el.iv.value = o.iv;
+    if (o.apiiv !== undefined) el.apiiv.value = o.apiiv;
+    if (o.titlefilter !== undefined) el.titlefilter.value = o.titlefilter;
+    el.hideoff.checked = !!o.hideoff;
+    el.detect.checked = !!o.detect;
+    var keyNote = "";
+    if (typeof o.apikey === "string" && o.apikey) {        // 旧形式の平文
+      el.apikey.value = o.apikey;
+      keyNote = T("keyPlain");
+    } else if (o.apikeyEnc) {
+      keyNote = T("keyEnc");
+      if (!hasCrypto()) {
+        keyNote = T("keyNoCrypto");
+      } else {
+        var pass = prompt(T("passImport"));
+        if (pass) {
+          decKey(o.apikeyEnc, pass).then(function (plain) {
+            el.apikey.value = plain;
+            save();
+            el.err.textContent = T("decOk");
+          }, function () {
+            el.err.textContent = T("decFail");
+          });
+        }
+      }
+    }
+    if (Array.isArray(o.presets)) { presets = o.presets.slice(0, MAX_SETS); fillPresets(""); }
+    if (o.chCache && typeof o.chCache === "object") {
+      Object.keys(o.chCache).forEach(function (k) {
+        var v = o.chCache[k];
+        if (v && v.uploads) chCache[k] = { cid: v.cid, uploads: v.uploads };
+      });
+    }
+    applyCols();
+    document.body.classList.toggle("hideoff", el.hideoff.checked);
+    setTimer();
+    save(); estimate(); build();
+    el.err.textContent = F("impOk", items.length, keyNote);
+  }
+
+  // ---- チャンネルのセット。最大5件 ----
+  var MAX_SETS = 5;
+  var presets = [];
+  var curPreset = "";          // 選択中の名前。保存用の項目を選んでも書き換えない
+
+  function fillPresets(sel) {
+    if (sel !== undefined) curPreset = sel || "";
+    el.colltoggle.textContent = curPreset || T("presetNew");
+    var m = el.collmenu;
+    m.textContent = "";
+
+    var row = function (label, sub, onPick, onDel) {
+      var d = document.createElement("div");
+      d.className = "dditem";
+      var n = document.createElement("span");
+      n.className = "nm"; n.textContent = label;
+      d.appendChild(n);
+      if (sub) {
+        var c = document.createElement("span");
+        c.className = "ct"; c.textContent = sub;
+        d.appendChild(c);
+      }
+      if (onDel) {
+        var x = document.createElement("span");
+        x.className = "x"; x.textContent = "\u00d7"; x.title = T("presetDel");
+        x.onclick = function (e) { e.stopPropagation(); onDel(); };
+        d.appendChild(x);
+      }
+      d.onclick = function () { closeColl(); onPick(); };
+      m.appendChild(d);
+      return d;
+    };
+
+    presets.forEach(function (p) {
+      row(p.name, (p.items || []).length + "",
+        function () { loadPreset(p.name); },
+        function () { delPreset(p.name); });
+    });
+    var f = row(T("presetSaveItem"), "", function () { savePreset(); }, null);
+    f.className += " ddfoot";
+  }
+
+  function openColl() {
+    fillPresets();
+    el.collmenu.hidden = false;
+  }
+  function closeColl() { el.collmenu.hidden = true; }
+
+  function savePreset() {
+    var name = prompt(T("presetAsk"), curPreset || "");
+    if (name === null) return;
+    name = name.trim();
+    if (!name) return;
+    var hit = null;
+    presets.forEach(function (p) { if (p.name === name) hit = p; });
+    if (!hit && presets.length >= MAX_SETS) { el.err.textContent = T("presetFull"); return; }
+    var body = { name: name, items: items, titlefilter: el.titlefilter.value };
+    if (hit) presets[presets.indexOf(hit)] = body;
+    else presets.push(body);
+    fillPresets(name); save();
+    el.err.textContent = F("presetSaved", name, items.length);
+  }
+
+  function delPreset(name) {
+    if (!name) return;
+    presets = presets.filter(function (p) { return p.name !== name; });
+    fillPresets(""); save();
+    el.err.textContent = F("presetDeleted", name);
+  }
+
+  function loadPreset(name) {
+    if (!name) return;
+    var hit = null;
+    presets.forEach(function (p) { if (p.name === name) hit = p; });
+    if (!hit) return;
+    items = (hit.items || []).slice();
+    if (hit.titlefilter !== undefined) el.titlefilter.value = hit.titlefilter;
+    el.src.value = toText(items);
+    fillPresets(name);
+    save(); estimate(); build();
+    el.err.textContent = F("presetLoaded", name, items.length);
+  }
+
+  function applyFold() {
+    var f = document.body.classList.contains("folded");
+    el.grip.title = T(f ? "unfold" : "fold");
+    el.grip.setAttribute("aria-expanded", f ? "false" : "true");
+  }
+
+  function applyCols() {
+    document.documentElement.style.setProperty("--cols", el.cols.value || 4);
+  }
+
+  document.getElementById("apply").onclick = function () {
+    items = parse(el.src.value);
+    el.src.value = toText(items);
+    save(); estimate(); build();
+  };
+  document.getElementById("reload").onclick = function () { refresh(true); };
+  document.getElementById("export").onclick = exportSettings;
+  document.getElementById("import").onclick = function () { el.file.click(); };
+  el.file.onchange = function () {
+    var f = el.file.files && el.file.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { importSettings(String(r.result)); };
+    r.onerror = function () { el.err.textContent = T("impFileFail"); };
+    r.readAsText(f);
+    el.file.value = "";
+  };
+  el.withkey.onchange = function () { save(); };
+  document.getElementById("clearfail").onclick = function () {
+    failCache = {}; save();
+    el.err.textContent = T("clearedFail") + (stopped() ? F("stillStopped", hhmm(quotaUntil)) : "");
+  };
+  document.getElementById("clearcache").onclick = function () {
+    chCache = {}; failCache = {}; save();
+    el.err.textContent = T("clearedCache");
+  };
+  el.cols.oninput = function () { applyCols(); save(); };
+  el.iv.onchange = function () { setTimer(); save(); };
+  el.apiiv.onchange = function () { estimate(); save(); };
+  el.hideoff.onchange = function () {
+    document.body.classList.toggle("hideoff", el.hideoff.checked); save();
+  };
+  el.detect.onchange = function () { evaluate(); save(); };
+  el.hover.onchange = function () {
+    if (!el.hover.checked) allTiles().forEach(function (t) {
+      if (!t.classList.contains("pin")) { var f = t.querySelector("iframe"); if (f) f.remove(); }
+    });
+    save();
+  };
+  el.playall.onchange = function () { applyPlayAll(); save(); };
+  el.apikeybtn.onclick = function () {
+    var v = prompt(T("apiKeyAsk"), el.apikey.value);
+    if (v === null) return;
+    el.apikey.value = v.trim();
+    keyOk = null;
+    keyState(); save();
+    if (el.apikey.value) refresh(true);
+  };
+  el.titlefilter.oninput = function () { ytcMark(); save(); };
+  el.lang.onchange = function () { setLang(); save(); };
+  el.colltoggle.onclick = function (e) {
+    e.stopPropagation();
+    if (el.collmenu.hidden) openColl(); else closeColl();
+  };
+  document.addEventListener("click", function (e) {
+    if (!el.collmenu.hidden && !el.collmenu.contains(e.target)) closeColl();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeColl();
+  });
+  el.grip.onclick = function () {
+    document.body.classList.toggle("folded");
+    applyFold(); save();
+  };
+  el.grip.onkeydown = function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.grip.onclick(); }
+  };
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+
+  // 選択が「自動」ならブラウザの言語設定に従う
+  function setLang() {
+    var v = el.lang.value;
+    LANG = v === "ja" || v === "en" ? v
+      : (((navigator.language || navigator.userLanguage || "ja").toLowerCase().indexOf("ja") === 0) ? "ja" : "en");
+    applyLang();
+    applyFold();
+    keyState();
+    fillPresets();
+    estimate(); status(); ytcMark();
+  }
+
+  load();
+  keyState();
+  dumpMap();
+  setLang();
+  applyFold();
+  applyCols();
+  initDrag();
+  estimate();
+  if (stopped()) el.err.textContent = F("quotaStop", hhmm(quotaUntil));
+  document.body.classList.toggle("hideoff", el.hideoff.checked);
+  setTimer();
+  if (items.length) build();
 })();
 </script>
+<footer id="notice">
+  <h2 data-i18n="noticeH1">このページについて</h2>
+  <div data-i18n-html="noticeP1"></div>
+  <h2 style="margin-top:8px" data-i18n="noticeH2">データの扱い</h2>
+  <div data-i18n-html="noticeP2"></div>
+</footer>
 </body>
 </html>
