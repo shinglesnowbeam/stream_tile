@@ -143,9 +143,11 @@
   .media { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; }
   .tagbar { position: relative; display: flex; align-items: center; gap: 4px;
           height: 22px; padding: 0 4px; background: #0b0b0d; border-top: 1px solid var(--line); }
-  .chips { flex: 1; display: flex; gap: 4px; overflow: hidden; white-space: nowrap; }
-  .chip { font-size: 11px; color: #cfcfd6; background: #23232a; border: 1px solid var(--line);
-          border-radius: 3px; padding: 0 5px; line-height: 15px; }
+  .chips { flex: 1; display: flex; gap: 4px; white-space: nowrap;
+          overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; font-size: 11px; color: #cfcfd6; background: #23232a;
+          border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; line-height: 15px; }
   .tagtoggle { font-size: 12px; padding: 0 5px; line-height: 17px; }
   .tagtoggle::after { content: " \25BE"; color: var(--sub); }
   .tagmenu { position: absolute; right: 4px; bottom: 24px; z-index: 30;
@@ -355,7 +357,7 @@
       clearCache: "全チャンネルを再取得（1件1ユニット）",
       clearCacheTip: "保存してあるチャンネルIDの対応表を破棄して取り直す。チャンネル数と同じユニットを消費する",
       remove: "外す",
-      tagBtn: "\uD83C\uDFF7", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
+      tagBtn: "\uD83D\uDCCE", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
       tagDel: "このタグを全タイルから削除",
       fold: "入力欄をたたむ", unfold: "入力欄をひらく",
       collection: "コレクション", presetDel: "このコレクションを削除",
@@ -417,7 +419,7 @@
       clearCache: "Re-resolve all channels (1 unit each)",
       clearCacheTip: "Discard the stored channel-ID table and fetch it again. Costs one unit per channel.",
       remove: "Remove",
-      tagBtn: "\uD83C\uDFF7", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
+      tagBtn: "\uD83D\uDCCE", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
       tagDel: "Delete this tag from every tile",
       fold: "Collapse the controls", unfold: "Expand the controls",
       collection: "Collection", presetDel: "Delete this collection",
@@ -1015,6 +1017,11 @@
       bar.draggable = false;
       var chips = document.createElement("div");
       chips.className = "chips";
+      chips.addEventListener("wheel", function (ev) {      // 縦回しで横に送る
+        if (chips.scrollWidth <= chips.clientWidth) return;
+        ev.preventDefault();
+        chips.scrollLeft += ev.deltaY + ev.deltaX;
+      }, { passive: false });
       bar.appendChild(chips);
       var tbtn = document.createElement("button");
       tbtn.className = "tagtoggle";
