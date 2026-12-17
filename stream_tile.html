@@ -1024,7 +1024,6 @@
     Array.prototype.slice.call(el.wall.querySelectorAll(".tile"))
       .forEach(function (t) { t.style.zIndex = ""; });
   }
-  document.addEventListener("click", closeTagMenus);
 
   function fillTagMenu(tile, menu) {
     menu.textContent = "";
@@ -1774,7 +1773,13 @@
       var cc = plain(o.chCache);
       Object.keys(cc).forEach(function (k) {
         var v = cc[k];
-        if (v && v.uploads) chCache[k] = { cid: v.cid, uploads: v.uploads };
+        if (!v || typeof v.cid !== "string" || typeof v.uploads !== "string") return;
+        if (!CID.test(v.cid)) return;                      // UC + 22文字
+        if (v.uploads !== "UU" + v.cid.slice(2)) return;   // 投稿一覧IDはUCをUUに置いた形
+        var e2 = { cid: v.cid, uploads: v.uploads, ts: Date.now() };
+        if (typeof v.icon === "string" && v.icon.indexOf("https://") === 0) e2.icon = v.icon;
+        if (typeof v.name === "string") e2.name = v.name.slice(0, 100);
+        chCache[k] = e2;
       });
     }
     applyCols();
@@ -1915,9 +1920,7 @@
     if (e.key === "Enter") { addFind(el.find.value); closeFind(); }
     if (e.key === "Escape") { closeFind(); }
   };
-  document.addEventListener("click", function (e) {
-    if (!e.target.closest || !e.target.closest(".dd")) closeFind();
-  });
+
   el.apikeybtn.onclick = function () {
     var v = prompt(T("apiKeyAsk"), el.apikey.value);
     if (v === null) return;
@@ -1932,11 +1935,14 @@
     e.stopPropagation();
     if (el.collmenu.hidden) openColl(); else closeColl();
   };
-  document.addEventListener("click", function (e) {
-    if (!el.collmenu.hidden && !el.collmenu.contains(e.target)) closeColl();
+  document.addEventListener("click", function (e) {    // 開いているメニューをまとめて閉じる
+    var t = e.target, near = t.closest ? t.closest(".dd") : null;
+    if (!el.collmenu.contains(t) && t !== el.colltoggle) closeColl();
+    if (!near || !near.contains(el.find)) closeFind();
+    if (!t.closest || !t.closest(".tagbar")) closeTagMenus();
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeColl();
+    if (e.key === "Escape") { closeColl(); closeFind(); closeTagMenus(); }
   });
   el.grip.onclick = function () {
     document.body.classList.toggle("folded");
