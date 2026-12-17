@@ -750,14 +750,22 @@
     tile.insertBefore(f, tile.firstChild);
     mark(tile);
     if (mode !== "freeze") return;
-    // 受付が始まる時刻が読めないので、停止するまで一定間隔で送り続ける
-    clearInterval(tile.pauseT);
-    var n = 0;
-    tile.pauseT = setInterval(function () {
+    f.style.opacity = "0";                 // 絵が出るまでは扉絵を見せる
+    clearTimers(tile);
+    var n = 0;                             // 受付の開始時刻が読めないので繰り返す
+    tile.hsT = setInterval(function () {
       post(f, { event: "listening", id: 1, channel: "widget" });
-      post(f, CMD_PAUSE);
-      if (++n > 24) clearInterval(tile.pauseT);
+      if (++n > 24) clearInterval(tile.hsT);
     }, 250);
+    tile.failT = setTimeout(function () {  // 応答がなければ枠を捨てて扉絵に戻す
+      if (f.style.opacity === "0") drop(tile);
+    }, 8000);
+  }
+
+  function clearTimers(tile) {
+    clearInterval(tile.hsT);
+    clearTimeout(tile.pauseT);
+    clearTimeout(tile.failT);
   }
 
   var CMD_PAUSE = { event: "command", func: "pauseVideo", args: [] };
@@ -771,14 +779,17 @@
     if (d.event === "onStateChange") st = Number(d.info);
     else if (d.event === "infoDelivery" && d.info && d.info.playerState !== undefined)
       st = Number(d.info.playerState);
-    if (st !== 1 && st !== 2) return;
+    if (st !== 1) return;                        // 再生が始まった通知だけ使う
     var fs = el.wall.querySelectorAll("iframe");
     for (var i = 0; i < fs.length; i++) {
       if (fs[i].contentWindow !== e.source) continue;
-      var tile = fs[i].parentNode;
+      var tile = fs[i].parentNode, f = fs[i];
       if (!tile || tile.dataset.mode !== "freeze") return;
-      if (st === 1) post(fs[i], CMD_PAUSE);        // 最初のフレームで停止
-      else clearInterval(tile.pauseT);             // 停止を確認したら送信をやめる
+      clearInterval(tile.hsT);
+      clearTimeout(tile.failT);
+      f.style.opacity = "1";
+      clearTimeout(tile.pauseT);                 // 絵が出てから止める
+      tile.pauseT = setTimeout(function () { post(f, CMD_PAUSE); }, 700);
       return;
     }
   });
@@ -791,7 +802,7 @@
   function drop(tile) {
     var f = tile.querySelector("iframe");
     if (f) f.remove();
-    clearInterval(tile.pauseT);
+    clearTimers(tile);
     delete tile.dataset.mode;
     unlist(tile);
     mark(tile);
