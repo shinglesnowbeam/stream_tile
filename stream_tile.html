@@ -243,8 +243,8 @@
   </div>
   <textarea id="src" spellcheck="false" data-i18n-ph="srcPh"></textarea>
   <div class="row">
-    <button id="apply" data-i18n="show">表示</button>
-    <button id="reload" data-i18n="refresh">更新</button>
+    <button id="apply" data-i18n="show" data-i18n-title="showTip">反映</button>
+    <button id="reload" data-i18n="refresh" data-i18n-title="refreshTip">↻</button>
     <label><span data-i18n="cols">列</span>
       <input type="number" id="cols" min="1" max="8" value="4" style="width:52px"></label>
     <label><span data-i18n="autoRefresh">自動更新</span>
@@ -338,7 +338,9 @@
   var I18N = {
     ja: {
       srcPh: "Twitch: チャンネル名 / twitch.tv/名前 / multitwitch.tv のURL　　YouTube: @ハンドル, UC…（24文字のチャンネルID）, 動画URL　　強制指定: tw:名前 / ytc:UC…",
-      show: "表示", refresh: "更新", cols: "列", autoRefresh: "自動更新",
+      show: "反映", refresh: "\u21bb",
+      showTip: "テキスト欄を読み直してタイルを作り直す",
+      refreshTip: "画像を取り直す。APIも1巡ぶん消費する", cols: "列", autoRefresh: "自動更新",
       ivNone: "なし", iv30: "30秒", iv60: "60秒", iv180: "3分", iv600: "10分",
       hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
       playAll: "全部再生",
@@ -400,7 +402,9 @@
     },
     en: {
       srcPh: "Twitch: name / twitch.tv/name / multitwitch.tv URL    YouTube: @handle, UC… (24-char channel ID), video URL    Force: tw:name / ytc:UC…",
-      show: "Show", refresh: "Refresh", cols: "Columns", autoRefresh: "Auto refresh",
+      show: "Apply", refresh: "\u21bb",
+      showTip: "Rebuild the tiles from the text box",
+      refreshTip: "Refetch the images; costs one API pass", cols: "Columns", autoRefresh: "Auto refresh",
       ivNone: "off", iv30: "30 s", iv60: "60 s", iv180: "3 min", iv600: "10 min",
       hideOff: "Hide offline", detect: "Detect by image", language: "Language",
       playAll: "Play all",
