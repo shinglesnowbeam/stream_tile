@@ -139,7 +139,19 @@
   #err { color: #e08a8a; font-size: 12px; margin-right: auto; }
   #wall { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 6px; padding: 6px; }
   .tile { position: relative; background: #000; border: 1px solid var(--line);
-          border-radius: 4px; overflow: hidden; aspect-ratio: 16 / 9; }
+          border-radius: 4px; overflow: hidden; }
+  .media { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; }
+  .tagbar { position: relative; display: flex; align-items: center; gap: 4px;
+          height: 22px; padding: 0 4px; background: #0b0b0d; border-top: 1px solid var(--line); }
+  .chips { flex: 1; display: flex; gap: 4px; overflow: hidden; white-space: nowrap; }
+  .chip { font-size: 11px; color: #cfcfd6; background: #23232a; border: 1px solid var(--line);
+          border-radius: 3px; padding: 0 5px; line-height: 15px; }
+  .tagtoggle { font-size: 12px; padding: 0 5px; line-height: 17px; }
+  .tagtoggle::after { content: " \25BE"; color: var(--sub); }
+  .tagmenu { position: absolute; right: 4px; bottom: 24px; z-index: 30;
+          min-width: 160px; max-width: 260px; max-height: 50vh; overflow-y: auto; padding: 4px;
+          background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+          box-shadow: 0 6px 18px rgba(0,0,0,.5); }
   .tile a { display: block; width: 100%; height: 100%; }
   .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .tile img:not([src]) { display: none; }
@@ -177,9 +189,9 @@
   .tile:hover .del { opacity: 1; }
   .tile.off img { opacity: .18; }
   .tile.off .name { background: rgba(0,0,0,.85); color: #9a9aa2; }
-  .tile.off::after { content: "OFFLINE"; position: absolute; left: 0; right: 0; top: 42%;
+  .tile.off .media::after { content: "OFFLINE"; position: absolute; left: 0; right: 0; top: 42%;
           text-align: center; color: #c8c8d0; font-size: 12px; letter-spacing: .14em; }
-  .tile.pend::after { content: "…"; position: absolute; left: 0; right: 0; top: 40%;
+  .tile.pend .media::after { content: "…"; position: absolute; left: 0; right: 0; top: 40%;
           text-align: center; color: #6a6a72; font-size: 20px; }
   body.hideoff .tile.off { display: none; }
   .tile { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -343,6 +355,8 @@
       clearCache: "全チャンネルを再取得（1件1ユニット）",
       clearCacheTip: "保存してあるチャンネルIDの対応表を破棄して取り直す。チャンネル数と同じユニットを消費する",
       remove: "外す",
+      tagBtn: "\uD83C\uDFF7", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
+      tagDel: "このタグを全タイルから削除",
       fold: "入力欄をたたむ", unfold: "入力欄をひらく",
       collection: "コレクション", presetDel: "このコレクションを削除",
       presetSaveItem: "＋ 現在の内容を保存",
@@ -403,6 +417,8 @@
       clearCache: "Re-resolve all channels (1 unit each)",
       clearCacheTip: "Discard the stored channel-ID table and fetch it again. Costs one unit per channel.",
       remove: "Remove",
+      tagBtn: "\uD83C\uDFF7", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
+      tagDel: "Delete this tag from every tile",
       fold: "Collapse the controls", unfold: "Expand the controls",
       collection: "Collection", presetDel: "Delete this collection",
       presetSaveItem: "+ Save the current list",
@@ -749,7 +765,8 @@
     f.allow = "autoplay; encrypted-media";
     f.referrerPolicy = "strict-origin-when-cross-origin";
     tile.dataset.mode = mode;
-    tile.insertBefore(f, tile.firstChild);
+    var box = tile.querySelector(".media") || tile;
+    box.insertBefore(f, box.firstChild);
     mark(tile);
     if (mode !== "freeze") {               // 再生のみ。自動再生が効かない場合に備えて命令も送る
       f.addEventListener("load", function () {
@@ -764,7 +781,7 @@
       if (++n > 24) clearInterval(tile.hsT);
     }, 250);
     tile.failT = setTimeout(function () {  // 応答がなければ枠を捨てて扉絵に戻す
-      if (f.parentNode === tile && f.style.opacity === "0") drop(tile);
+      if (f.parentNode && f.style.opacity === "0") drop(tile);
     }, 8000);
   }
 
@@ -791,7 +808,7 @@
     var fs = el.wall.querySelectorAll("iframe");
     for (var i = 0; i < fs.length; i++) {
       if (fs[i].contentWindow !== e.source) continue;
-      var tile = fs[i].parentNode, f = fs[i];
+      var tile = fs[i].closest(".tile"), f = fs[i];
       if (!tile) return;
       if (tile.dataset.mode === "live") {        // 未開始・準備済みなら再生を促す
         if (st === -1 || st === 5) post(f, CMD_PLAY);
@@ -853,6 +870,87 @@
     el.map.value = n ? JSON.stringify(o, null, 1) : "";
   }
 
+  // ---- タグ。タイルごとに付け外しする ----
+  var tags = {};        // "p:id" -> [タグ名]
+  var tagList = [];     // 登録済みのタグ
+
+  function tkey(tile) { return tile.dataset.p + ":" + tile.dataset.id; }
+  function tagsOf(k) { return tags[k] || []; }
+  function hasTag(k, n) { return tagsOf(k).indexOf(n) >= 0; }
+
+  function toggleTag(k, n) {
+    var a = tagsOf(k).slice(), i = a.indexOf(n);
+    if (i >= 0) a.splice(i, 1); else a.push(n);
+    if (a.length) tags[k] = a; else delete tags[k];
+    save(); paintTags();
+  }
+
+  function addTag(name, k) {
+    name = (name || "").trim();
+    if (!name) return;
+    if (tagList.indexOf(name) < 0) tagList.push(name);
+    if (k && !hasTag(k, name)) tags[k] = tagsOf(k).concat([name]);
+    save(); paintTags();
+  }
+
+  function delTag(name) {                      // 登録そのものを消す
+    tagList = tagList.filter(function (x) { return x !== name; });
+    Object.keys(tags).forEach(function (k) {
+      tags[k] = tags[k].filter(function (x) { return x !== name; });
+      if (!tags[k].length) delete tags[k];
+    });
+    save(); paintTags();
+  }
+
+  function paintTags() {
+    Array.prototype.slice.call(el.wall.querySelectorAll(".tile")).forEach(function (t) {
+      var c = t.querySelector(".chips");
+      if (!c) return;
+      c.textContent = "";
+      tagsOf(tkey(t)).forEach(function (n) {
+        var sp = document.createElement("span");
+        sp.className = "chip";
+        sp.textContent = n;
+        c.appendChild(sp);
+      });
+    });
+  }
+
+  function closeTagMenus() {
+    Array.prototype.slice.call(el.wall.querySelectorAll(".tagmenu"))
+      .forEach(function (m) { m.hidden = true; });
+  }
+  document.addEventListener("click", closeTagMenus);
+
+  function fillTagMenu(tile, menu) {
+    menu.textContent = "";
+    var k = tkey(tile);
+    tagList.forEach(function (n) {
+      var d = document.createElement("div");
+      d.className = "dditem";
+      var nm = document.createElement("span");
+      nm.className = "nm";
+      nm.textContent = (hasTag(k, n) ? "\u2713 " : "") + n;
+      d.appendChild(nm);
+      var x = document.createElement("span");
+      x.className = "x"; x.textContent = "\u00d7"; x.title = T("tagDel");
+      x.onclick = function (e) { e.stopPropagation(); delTag(n); fillTagMenu(tile, menu); };
+      d.appendChild(x);
+      d.onclick = function (e) { e.stopPropagation(); toggleTag(k, n); fillTagMenu(tile, menu); };
+      menu.appendChild(d);
+    });
+    var add = document.createElement("div");
+    add.className = "dditem";
+    add.textContent = T("tagNew");
+    add.onclick = function (e) {
+      e.stopPropagation();
+      menu.hidden = true;
+      var n = prompt(T("tagAsk"), "");
+      if (n !== null) addTag(n, k);
+    };
+    menu.appendChild(add);
+  }
+
   function build() {
     frozen = [];                  // タイルを作り直すので保持も捨てる
     el.wall.textContent = "";
@@ -880,7 +978,10 @@
       lab.className = "name";
       lab.textContent = label(it);
       a.appendChild(lab);
-      tile.appendChild(a);
+      var media = document.createElement("div");
+      media.className = "media";
+      media.appendChild(a);
+      tile.appendChild(media);
       if (it.p === "ytc" && chCache[it.k]) setIdent(tile, chCache[it.k].icon, chCache[it.k].name);
       if (it.p === "yt" && vidCache[it.k]) setIdent(tile, vidCache[it.k].icon, vidCache[it.k].name);
 
@@ -893,7 +994,7 @@
         if (tile.dataset.mode === "live") { tile.classList.remove("pin"); drop(tile); }
         else { tile.classList.add("pin"); unlist(tile); play(tile, "live"); }
       };
-      tile.appendChild(pin);
+      media.appendChild(pin);
 
       tile.addEventListener("mouseenter", function () { freeze(tile); });   // 常時有効
 
@@ -907,9 +1008,33 @@
         el.src.value = toText(items);
         save(); build();
       };
-      tile.appendChild(del);
+      media.appendChild(del);
+
+      var bar = document.createElement("div");       // 名前の帯と同じ高さの行
+      bar.className = "tagbar";
+      bar.draggable = false;
+      var chips = document.createElement("div");
+      chips.className = "chips";
+      bar.appendChild(chips);
+      var tbtn = document.createElement("button");
+      tbtn.className = "tagtoggle";
+      tbtn.textContent = T("tagBtn");
+      var menu = document.createElement("div");
+      menu.className = "tagmenu";
+      menu.hidden = true;
+      tbtn.onclick = function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        var opening = menu.hidden;
+        closeTagMenus();
+        if (opening) { fillTagMenu(tile, menu); menu.hidden = false; }
+      };
+      bar.appendChild(tbtn);
+      bar.appendChild(menu);
+      tile.appendChild(bar);
+
       el.wall.appendChild(tile);
     });
+    paintTags();
     refresh(true);
   }
 
@@ -1320,7 +1445,7 @@
       localStorage.setItem(KEY, JSON.stringify({
         items: items, cols: el.cols.value, iv: el.iv.value,
         hideoff: el.hideoff.checked, detect: el.detect.checked,
-        apikey: el.apikey.value, chCache: chCache, vidCache: vidCache, titlefilter: el.titlefilter.value, apiiv: el.apiiv.value, failCache: failCache,
+        apikey: el.apikey.value, chCache: chCache, vidCache: vidCache, tags: tags, tagList: tagList, titlefilter: el.titlefilter.value, apiiv: el.apiiv.value, failCache: failCache,
         quotaUntil: quotaUntil, lang: el.lang.value, keyOk: keyOk,
         folded: document.body.classList.contains("folded"),
        
@@ -1357,6 +1482,8 @@
     if (o.lang) el.lang.value = o.lang;
     if (o.folded) document.body.classList.add("folded");
     if (Array.isArray(o.presets)) presets = o.presets;
+    if (o.tags && typeof o.tags === "object") tags = o.tags;
+    if (Array.isArray(o.tagList)) tagList = o.tagList;
     fillPresets(o.preset || "");
   }
 
@@ -1402,7 +1529,7 @@
       items: items, cols: el.cols.value, iv: el.iv.value,
       hideoff: el.hideoff.checked, detect: el.detect.checked,
       titlefilter: el.titlefilter.value, apiiv: el.apiiv.value,
-      chCache: chCache, presets: presets
+      chCache: chCache, presets: presets, tags: tags, tagList: tagList
     };
     if (el.withkey.checked && el.apikey.value.trim()) {
       if (!hasCrypto()) {
@@ -1469,6 +1596,8 @@
       }
     }
     if (Array.isArray(o.presets)) { presets = o.presets; fillPresets(""); }
+    if (o.tags && typeof o.tags === "object") tags = o.tags;
+    if (Array.isArray(o.tagList)) tagList = o.tagList;
     if (o.chCache && typeof o.chCache === "object") {
       Object.keys(o.chCache).forEach(function (k) {
         var v = o.chCache[k];
