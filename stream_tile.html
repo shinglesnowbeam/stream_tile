@@ -99,6 +99,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'none';
+  script-src 'unsafe-inline';
+  style-src 'unsafe-inline';
+  img-src https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
+          https://yt3.googleusercontent.com data: blob:;
+  connect-src https://www.googleapis.com;
+  frame-src https://www.youtube.com;
+  base-uri 'none';
+  form-action 'none'">
 <title>stream tile</title>
 <style>
   :root { --cols: 4; --bg: #121214; --panel: #1d1d21; --line: #33333a; --fg: #e6e6e8; --sub: #8e8e96; }
@@ -122,6 +133,10 @@
   .dd { position: relative; display: inline-block; }
   #colltoggle { min-width: 130px; text-align: left; }
   #colltoggle::after { content: " \25BE"; color: var(--sub); }
+  #findmenu { position: absolute; top: calc(100% + 2px); left: 0; z-index: 30;
+          min-width: 200px; max-width: 320px; max-height: 50vh; overflow-y: auto; padding: 4px;
+          background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+          box-shadow: 0 6px 18px rgba(0,0,0,.5); }
   #collmenu { position: absolute; top: calc(100% + 2px); left: 0; z-index: 30;
           min-width: 220px; max-width: 340px; padding: 4px;
           max-height: 60vh; overflow-y: auto;
@@ -247,8 +262,10 @@
       <button id="colltoggle" type="button"></button>
       <div id="collmenu" hidden></div>
     </span>
-    <input type="search" id="find" data-i18n-ph="findPh"
-           style="margin-left:2ch; width:200px">
+    <span class="dd" style="margin-left:2ch">
+      <input type="search" id="find" data-i18n-ph="findPh" autocomplete="off" style="width:200px">
+      <div id="findmenu" hidden></div>
+    </span>
   </div>
   <textarea id="src" spellcheck="false" data-i18n-ph="srcPh"></textarea>
   <div class="row">
@@ -337,7 +354,7 @@
   var noCors = {};
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "find", "playall", "map", "mapbox"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "find", "findmenu", "playall", "map", "mapbox"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -369,12 +386,14 @@
       clearCacheTip: "保存してあるチャンネルIDの対応表を破棄して取り直す。チャンネル数と同じユニットを消費する",
       remove: "外す",
       hideNow: "一時的に隠す", hideTip: "再読み込みか「反映」で戻る",
+      keyOver: "入力済みのAPIキーをファイルの内容で上書きするか",
       stHidden: " / 非表示{0}",
       tagBtn: "\uD83D\uDCCE", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
       tagDel: "このタグを全タイルから削除",
       fold: "入力欄をたたむ", unfold: "入力欄をひらく",
       collection: "コレクション",
-      findPh: "検索（名前・ID・タグ）", presetDel: "このコレクションを削除",
+      findPh: "検索（名前・ID・タグ）",
+      findDel: "この履歴を消す", presetDel: "このコレクションを削除",
       presetSaveItem: "＋ 現在の内容を保存",
       presetNew: "（未選択）",
       presetAsk: "このセットの名前を入力（同名は上書き）",
@@ -436,12 +455,14 @@
       clearCacheTip: "Discard the stored channel-ID table and fetch it again. Costs one unit per channel.",
       remove: "Remove",
       hideNow: "Hide for now", hideTip: "Comes back on reload or Apply",
+      keyOver: "Overwrite the API key already entered?",
       stHidden: " / {0} hidden",
       tagBtn: "\uD83D\uDCCE", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
       tagDel: "Delete this tag from every tile",
       fold: "Collapse the controls", unfold: "Expand the controls",
       collection: "Collection",
-      findPh: "Search (name, ID or tag)", presetDel: "Delete this collection",
+      findPh: "Search (name, ID or tag)",
+      findDel: "Delete this entry", presetDel: "Delete this collection",
       presetSaveItem: "+ Save the current list",
       presetNew: "(none)",
       presetAsk: "Enter a name for this set (same name overwrites)",
@@ -929,6 +950,48 @@
     });
     save(); keepScroll(paintTags);
   }
+
+  var finds = [];                 // 検索履歴。新しいものが先頭
+  var FIND_MAX = 20;
+
+  function addFind(q) {
+    q = (q || "").trim();
+    if (!q) return;
+    finds = [q].concat(finds.filter(function (x) { return x !== q; })).slice(0, FIND_MAX);
+    save();
+  }
+
+  function delFind(q) {
+    finds = finds.filter(function (x) { return x !== q; });
+    save(); fillFinds();
+  }
+
+  function fillFinds() {
+    var m = el.findmenu, q = (el.find.value || "").trim().toLowerCase();
+    m.textContent = "";
+    var list = finds.filter(function (x) { return !q || x.toLowerCase().indexOf(q) >= 0; });
+    if (!list.length) { m.hidden = true; return; }
+    list.forEach(function (x) {
+      var d = document.createElement("div");
+      d.className = "dditem";
+      var n = document.createElement("span");
+      n.className = "nm"; n.textContent = x;
+      d.appendChild(n);
+      var del = document.createElement("span");
+      del.className = "x"; del.textContent = "\u00d7"; del.title = T("findDel");
+      del.onclick = function (e) { e.stopPropagation(); delFind(x); };
+      d.appendChild(del);
+      d.onclick = function () {
+        el.find.value = x;
+        closeFind(); applyFind(); addFind(x);
+      };
+      m.appendChild(d);
+    });
+    m.hidden = false;
+  }
+
+  function openFind() { fillFinds(); }
+  function closeFind() { el.findmenu.hidden = true; }
 
   function applyFind() {
     var q = (el.find.value || "").trim().toLowerCase();
@@ -1523,7 +1586,7 @@
         quotaUntil: quotaUntil, lang: el.lang.value, keyOk: keyOk,
         folded: document.body.classList.contains("folded"),
        
-        presets: presets, preset: curPreset
+        presets: presets, preset: curPreset, finds: finds
       }));
     } catch (e) {}
   }
@@ -1556,6 +1619,8 @@
     if (o.lang) el.lang.value = o.lang;
     if (o.folded) document.body.classList.add("folded");
     if (Array.isArray(o.presets)) presets = o.presets;
+    if (Array.isArray(o.finds))
+      finds = o.finds.filter(function (x) { return typeof x === "string"; }).slice(0, FIND_MAX);
     if (o.tags && typeof o.tags === "object") tags = o.tags;
     if (Array.isArray(o.tagList)) tagList = o.tagList;
     fillPresets(o.preset || "");
@@ -1627,6 +1692,21 @@
     el.err.textContent = T(o.apikeyEnc ? "exportedEnc" : "exportedPlain");
   }
 
+  function plain(o) {                     // 継承汚染を避けて自前の対応表にする
+    var r = {};
+    if (!o || typeof o !== "object") return r;
+    Object.keys(o).forEach(function (k) {
+      if (k === "__proto__" || k === "constructor" || k === "prototype") return;
+      r[k] = o[k];
+    });
+    return r;
+  }
+
+  function pick(sel, v, def) {            // 選択肢にある値だけ採る
+    var ok = Array.prototype.slice.call(sel.options).some(function (x) { return x.value === String(v); });
+    return ok ? String(v) : def;
+  }
+
   function importSettings(text) {
     var o;
     try { o = JSON.parse(text); } catch (e) { el.err.textContent = T("impBadJson"); return; }
@@ -1640,18 +1720,22 @@
         ok.push({ p: x.p, k: x.k });
       }
     });
-    items = ok;
+    items = ok.slice(0, 500);                            // 件数の上限
     el.src.value = toText(items);
-    if (o.cols) el.cols.value = o.cols;
-    if (o.iv !== undefined) el.iv.value = o.iv;
-    if (o.apiiv !== undefined) el.apiiv.value = o.apiiv;
-    if (o.titlefilter !== undefined) el.titlefilter.value = o.titlefilter;
+    var c = parseInt(o.cols, 10);
+    if (c >= 1 && c <= 8) el.cols.value = c;
+    if (o.iv !== undefined) el.iv.value = pick(el.iv, o.iv, el.iv.value);
+    if (o.apiiv !== undefined) el.apiiv.value = pick(el.apiiv, o.apiiv, el.apiiv.value);
+    if (typeof o.titlefilter === "string") el.titlefilter.value = o.titlefilter.slice(0, 200);
     el.hideoff.checked = !!o.hideoff;
     el.detect.checked = !!o.detect;
     var keyNote = "";
     if (typeof o.apikey === "string" && o.apikey) {        // 旧形式の平文
-      el.apikey.value = o.apikey;
-      keyNote = T("keyPlain");
+      if (!el.apikey.value.trim() || confirm(T("keyOver"))) {
+        el.apikey.value = o.apikey;
+        keyOk = null; keyState();
+        keyNote = T("keyPlain");
+      }
     } else if (o.apikeyEnc) {
       keyNote = T("keyEnc");
       if (!hasCrypto()) {
@@ -1669,12 +1753,27 @@
         }
       }
     }
-    if (Array.isArray(o.presets)) { presets = o.presets; fillPresets(""); }
-    if (o.tags && typeof o.tags === "object") tags = o.tags;
-    if (Array.isArray(o.tagList)) tagList = o.tagList;
-    if (o.chCache && typeof o.chCache === "object") {
-      Object.keys(o.chCache).forEach(function (k) {
-        var v = o.chCache[k];
+    if (Array.isArray(o.presets)) {
+      presets = o.presets.filter(function (x) {
+        return x && typeof x.name === "string" && Array.isArray(x.items);
+      });
+      fillPresets("");
+    }
+    if (o.tags) {                                        // 鍵ごとに文字列の配列だけ残す
+      var t2 = plain(o.tags), t3 = {};
+      Object.keys(t2).forEach(function (k) {
+        if (!Array.isArray(t2[k])) return;
+        var a = t2[k].filter(function (x) { return typeof x === "string"; });
+        if (a.length) t3[k] = a;
+      });
+      tags = t3;
+    }
+    if (Array.isArray(o.tagList))
+      tagList = o.tagList.filter(function (x) { return typeof x === "string"; });
+    if (o.chCache) {
+      var cc = plain(o.chCache);
+      Object.keys(cc).forEach(function (k) {
+        var v = cc[k];
         if (v && v.uploads) chCache[k] = { cid: v.cid, uploads: v.uploads };
       });
     }
@@ -1685,7 +1784,7 @@
     el.err.textContent = F("impOk", items.length, keyNote);
   }
 
-  // ---- チャンネルのセット。最大5件 ----
+  // ---- チャンネルのセット。件数の上限なし ----
   var presets = [];
   var curPreset = "";          // 選択中の名前。保存用の項目を選んでも書き換えない
 
@@ -1810,7 +1909,15 @@
   };
   el.detect.onchange = function () { evaluate(); save(); };
   el.playall.onchange = function () { applyPlayAll(); save(); };
-  el.find.oninput = applyFind;
+  el.find.oninput = function () { applyFind(); fillFinds(); };
+  el.find.onfocus = openFind;
+  el.find.onkeydown = function (e) {
+    if (e.key === "Enter") { addFind(el.find.value); closeFind(); }
+    if (e.key === "Escape") { closeFind(); }
+  };
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest(".dd")) closeFind();
+  });
   el.apikeybtn.onclick = function () {
     var v = prompt(T("apiKeyAsk"), el.apikey.value);
     if (v === null) return;
