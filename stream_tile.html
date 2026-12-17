@@ -900,11 +900,17 @@
   function tagsOf(k) { return tags[k] || []; }
   function hasTag(k, n) { return tagsOf(k).indexOf(n) >= 0; }
 
+  function keepScroll(fn) {            // 操作でページが上下しないようにする
+    var y = window.scrollY;
+    fn();
+    if (window.scrollY !== y) window.scrollTo(0, y);
+  }
+
   function toggleTag(k, n) {
     var a = tagsOf(k).slice(), i = a.indexOf(n);
     if (i >= 0) a.splice(i, 1); else a.push(n);
     if (a.length) tags[k] = a; else delete tags[k];
-    save(); paintTags();
+    save(); keepScroll(paintTags);
   }
 
   function addTag(name, k) {
@@ -912,7 +918,7 @@
     if (!name) return;
     if (tagList.indexOf(name) < 0) tagList.push(name);
     if (k && !hasTag(k, name)) tags[k] = tagsOf(k).concat([name]);
-    save(); paintTags();
+    save(); keepScroll(paintTags);
   }
 
   function delTag(name) {                      // 登録そのものを消す
@@ -921,7 +927,7 @@
       tags[k] = tags[k].filter(function (x) { return x !== name; });
       if (!tags[k].length) delete tags[k];
     });
-    save(); paintTags();
+    save(); keepScroll(paintTags);
   }
 
   function applyFind() {
@@ -947,7 +953,6 @@
         c.appendChild(sp);
       });
     });
-    applyFind();
   }
 
   function closeTagMenus() {
@@ -1079,6 +1084,7 @@
       }, { passive: false });
       bar.appendChild(chips);
       var tbtn = document.createElement("button");
+      tbtn.type = "button";
       tbtn.className = "tagtoggle";
       tbtn.textContent = T("tagBtn");
       var menu = document.createElement("div");
