@@ -9,7 +9,7 @@ channel list and settings are kept in the browser's localStorage.
 
 ## Quick start
 
-Paste channels into the text box and press **表示** (Show). Separate entries with
+Paste channels into the text box and press **Show**. Separate entries with
 spaces, newlines or commas.
 
 | Source | Accepted input |
@@ -40,19 +40,20 @@ comparison.
 
 ## Controls
 
-- **表示 / 更新** — rebuild tiles from the text box / refetch images only
-- **列** — columns (narrow screens are capped at 2 or 1 automatically)
-- **自動更新** — image refresh interval; costs no API quota
-- **オフラインを隠す** — hide tiles that are not live
-- **画像比較で判定** — detect Twitch's "offline" placeholder by comparing images
-- **全部再生** — play every tile in an embedded player; this is the heavy mode
-- **タイトル条件** — filter YouTube streams by title, e.g. `VCR STORY -clips`
+- **Show / Refresh** — rebuild tiles from the text box / refetch images only
+- **Columns** — how many tiles per row (narrow screens are capped at 2 or 1 automatically)
+- **Auto refresh** — image refresh interval; costs no API quota
+- **Hide offline** — hide tiles that are not live
+- **Detect by image** — detect Twitch's "offline" placeholder by comparing images
+- **Play all** — play every tile in an embedded player; this is the heavy mode
+- **Title filter** — filter YouTube streams by title, e.g. `VCR STORY -clips`
   (space-separated terms match as OR; a leading `-` excludes)
-- **API更新間隔** — how often the YouTube API is queried; this drives quota use
-- **コレクション** — save up to five named channel lists
-- **変換結果** — the resolved `@handle → channel ID` pairs
+- **API interval** — how often the YouTube API is queried; this drives quota use
+- **Collection** — save up to five named channel lists
+- **Resolved handles** — the `@handle → channel ID` pairs the API returned
+- **Language** — UI language; **Auto** follows the browser
 - Tiles: click to open the stream, drag to reorder (touch: long-press ~0.4 s),
-  `x` to remove, `▶` to keep playing (`⏸` while playing)
+  `x` to remove (**Remove**), `▶` to keep playing (`⏸` while playing)
 
 ### Still frame on hover
 
@@ -67,7 +68,7 @@ embedding show the player's own notice instead.
 1. Sign in to the Google Cloud console and create a project
 2. Enable **YouTube Data API v3** in the API library
 3. Credentials → Create credentials → API key
-4. Paste it into the **YouTube APIキー** field; the button turns green on success
+4. Paste it into the **YouTube API key** field; the button turns green on success
    and brick red on failure
 
 The key is stored in localStorage in plain text, so clear the field before
@@ -116,10 +117,10 @@ What changes for visitors
 
 ## Settings export / import
 
-**エクスポート** saves the channel list, settings and resolved channel IDs as
+**Export** saves the channel list, settings and resolved channel IDs as
 JSON. The API key is excluded unless you tick the box, in which case a passphrase
 is requested and the key is encrypted with AES-GCM-256 (PBKDF2-SHA256, 200,000
-iterations). **インポート** restores a file and asks for the passphrase if one is
+iterations). **Import** restores a file and asks for the passphrase if one is
 embedded; the file is validated before anything is applied.
 
 ## Recent changes
