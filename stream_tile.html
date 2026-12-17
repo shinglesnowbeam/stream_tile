@@ -790,7 +790,11 @@
   var FREEZE_TTL = 60000;            // 静止画を表示しておく時間。過ぎたら扉絵に戻す
 
   function embedUrl(tile, mode) {
-    if (tile.dataset.p === "tw") return "";          // Twitchは埋め込まない
+    if (tile.dataset.p === "tw") {                   // Twitchは▶のみ。ホバーでは出さない
+      if (mode !== "live" || !location.hostname) return "";
+      return "https://player.twitch.tv/?channel=" + encodeURIComponent(tile.dataset.id) +
+             "&parent=" + encodeURIComponent(location.hostname) + "&muted=true&autoplay=true";
+    }
     var q = "enablejsapi=1&autoplay=1&mute=1&playsinline=1&controls=" +
             (mode === "live" ? "1" : "0");
     var v = tile.dataset.p === "yt" ? tile.dataset.id : tile.dataset.vid;
@@ -887,7 +891,7 @@
   }
 
   function freeze(tile) {
-    if (tile.dataset.mode === "live") return;
+    if (tile.dataset.mode === "live" || tile.dataset.p === "tw") return;
     unlist(tile);
     frozen.push(tile);                        // 最後に見たものを末尾に置く
     while (frozen.length > MAX_FREEZE) drop(frozen[0]);
@@ -951,6 +955,7 @@
       pin.className = "pinbtn";
       pin.textContent = "\u25b6\ufe0e";
       pin.title = T("pinOn");
+      if (it.p === "tw" && !location.hostname) pin.style.display = "none";  // file://では動かない
       pin.onclick = function (ev) {
         ev.preventDefault(); ev.stopPropagation();
         if (tile.dataset.mode === "live") { tile.classList.remove("pin"); drop(tile); }
