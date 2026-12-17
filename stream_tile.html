@@ -305,6 +305,7 @@
 
   var items = [];            // {p:"tw"|"yt"|"ytc", k:string}
   var chCache = {};          // ytcのキー -> {cid, uploads}
+  var vidCache = {};         // 動画ID -> {cid, name, icon, ts}
   var timer = null, lastT = "", refHash = null, units = 0, filtered = 0;
   var lastApi = 0, quotaUntil = 0;
   var failCache = {};        // 解決に失敗したキー -> {msg, ts}
@@ -469,6 +470,13 @@
   function keyState() {
     var v = el.apikey.value.trim();
     el.apikeybtn.className = "keybtn " + (!v || keyOk === false ? "none" : (keyOk ? "ok" : ""));
+  }
+
+  // キーだけで呼べて1ユニットの軽い呼び出し。色を確定させるために使う
+  function checkKey() {
+    if (!el.apikey.value.trim()) { keyOk = null; keyState(); return; }
+    api("i18nLanguages", { part: "snippet" }).then(function () { save(); },
+                                                   function () { save(); });
   }
 
   function stopped() { return Date.now() < quotaUntil; }
@@ -832,6 +840,7 @@
       a.appendChild(lab);
       tile.appendChild(a);
       if (it.p === "ytc" && chCache[it.k]) setIdent(tile, chCache[it.k].icon, chCache[it.k].name);
+      if (it.p === "yt" && vidCache[it.k]) setIdent(tile, vidCache[it.k].icon, vidCache[it.k].name);
 
       var pin = document.createElement("button");
       pin.className = "pinbtn";
@@ -1107,15 +1116,65 @@
       .forEach(function (tile) { loadInto(tile, ytcUrls(tile, t), 0, false, function () {}); });
   }
 
+  // 動画URLで登録したタイルにもチャンネル名とアイコンを付ける
+  function applyVid() {
+    allTiles().forEach(function (t) {
+      if (t.dataset.p !== "yt") return;
+      var v = vidCache[t.dataset.id];
+      if (v && (v.icon || v.name)) setIdent(t, v.icon, v.name);
+    });
+  }
+
+  function ytvPass(tiles) {
+    if (!tiles.length || !el.apikey.value.trim()) return Promise.resolve();
+    var ids = tiles.map(function (t) { return t.dataset.id; });
+    var now = Date.now(), i, chunks = [];
+    for (i = 0; i < ids.length; i += 50) chunks.push(ids.slice(i, i + 50));
+    return pool(chunks, 2, function (c) {        // 50件で1ユニット
+      return api("videos", { part: "snippet", id: c.join(",") })
+        .then(function (j) {
+          (j.items || []).forEach(function (v) {
+            var old = vidCache[v.id] || {};
+            vidCache[v.id] = { cid: v.snippet.channelId, name: v.snippet.channelTitle,
+                               icon: old.icon || "", ts: now };
+          });
+        }, function (e) { el.err.textContent = e.message; });
+    }).then(function () {
+      ids.forEach(function (id) { if (!vidCache[id]) vidCache[id] = { ts: now }; });  // 取れない動画は再取得しない
+      var need = {};
+      ids.forEach(function (id) {
+        var v = vidCache[id];
+        if (v && v.cid && !v.icon) need[v.cid] = 1;
+      });
+      var cids = Object.keys(need), cc = [], k;
+      for (k = 0; k < cids.length; k += 50) cc.push(cids.slice(k, k + 50));
+      return pool(cc, 2, function (c) {          // 50件で1ユニット
+        return api("channels", { part: "snippet", id: c.join(",") })
+          .then(function (j) {
+            (j.items || []).forEach(function (ch) {
+              var th = ch.snippet.thumbnails || {};
+              var u = (th.default || th.medium || th.high || {}).url || "";
+              Object.keys(vidCache).forEach(function (x) {
+                if (vidCache[x].cid === ch.id) vidCache[x].icon = u;
+              });
+            });
+          }, function (e) { el.err.textContent = e.message; });
+      });
+    }).then(function () { applyVid(); save(); });
+  }
+
   function refresh(force) {
     var t = Date.now();
     var all = Array.prototype.slice.call(el.wall.querySelectorAll(".tile"));
     var imgTiles = all.filter(function (x) { return x.dataset.p !== "ytc"; });
     var ytc = all.filter(function (x) { return x.dataset.p === "ytc"; });
+    var ytv = all.filter(function (x) {        // 名前とアイコンが未取得の動画タイル
+      return x.dataset.p === "yt" && !vidCache[x.dataset.id];
+    });
 
     var gap = parseInt(el.apiiv.value, 10) * 60000;
     var due = force === true || (gap > 0 && t - lastApi >= gap);
-    var runApi = due && !stopped() && !!el.apikey.value.trim() && ytc.length > 0;
+    var runApi = due && !stopped() && !!el.apikey.value.trim() && (ytc.length > 0 || ytv.length > 0);
     if (due && stopped()) {
       el.err.textContent = F("quotaStop", hhmm(quotaUntil));
       ytcMark();
@@ -1151,6 +1210,7 @@
     });
     if (!imgTiles.length) evaluate();
 
+    if (runApi) ytvPass(ytv).catch(function (e) { el.err.textContent = e.message; });
     if (runApi) ytcPass(ytc).catch(function (e) {
       el.err.textContent = e.message;
       ytcMark();
@@ -1219,8 +1279,8 @@
       localStorage.setItem(KEY, JSON.stringify({
         items: items, cols: el.cols.value, iv: el.iv.value,
         hideoff: el.hideoff.checked, detect: el.detect.checked,
-        apikey: el.apikey.value, chCache: chCache, titlefilter: el.titlefilter.value, apiiv: el.apiiv.value, failCache: failCache,
-        quotaUntil: quotaUntil, lang: el.lang.value,
+        apikey: el.apikey.value, chCache: chCache, vidCache: vidCache, titlefilter: el.titlefilter.value, apiiv: el.apiiv.value, failCache: failCache,
+        quotaUntil: quotaUntil, lang: el.lang.value, keyOk: keyOk,
         folded: document.body.classList.contains("folded"),
         hover: el.hover.checked,
         presets: presets, preset: curPreset
@@ -1241,10 +1301,18 @@
     if (o.detect !== undefined) el.detect.checked = !!o.detect;
     if (o.apikey) el.apikey.value = o.apikey;
     if (o.chCache) chCache = o.chCache;
+    if (o.vidCache) {                       // 30日を過ぎたものは捨てる
+      var lim = Date.now() - CACHE_TTL;
+      Object.keys(o.vidCache).forEach(function (k) {
+        var v = o.vidCache[k];
+        if (v && v.ts > lim) vidCache[k] = v;
+      });
+    }
     if (o.titlefilter) el.titlefilter.value = o.titlefilter;
     if (o.apiiv) el.apiiv.value = o.apiiv;
     if (o.failCache) failCache = o.failCache;
     if (o.quotaUntil) quotaUntil = o.quotaUntil;
+    if (o.apikey && typeof o.keyOk === "boolean") keyOk = o.keyOk;
     if (o.lang) el.lang.value = o.lang;
     if (o.folded) document.body.classList.add("folded");
     if (o.hover) el.hover.checked = true;
@@ -1490,7 +1558,7 @@
     el.err.textContent = T("clearedFail") + (stopped() ? F("stillStopped", hhmm(quotaUntil)) : "");
   };
   document.getElementById("clearcache").onclick = function () {
-    chCache = {}; failCache = {}; save();
+    chCache = {}; vidCache = {}; failCache = {}; save();
     el.err.textContent = T("clearedCache");
   };
   el.cols.oninput = function () { applyCols(); save(); };
@@ -1511,7 +1579,7 @@
     el.apikey.value = v.trim();
     keyOk = null;
     keyState(); save();
-    if (el.apikey.value) refresh(true);
+    if (el.apikey.value) { checkKey(); refresh(true); }
   };
   el.titlefilter.oninput = function () { ytcMark(); save(); };
   el.lang.onchange = function () { setLang(); save(); };
