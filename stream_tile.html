@@ -157,7 +157,9 @@
   .tile .tag { position: absolute; left: 4px; top: 4px; padding: 1px 5px; border-radius: 3px;
           font-size: 10px; letter-spacing: .06em; background: rgba(0,0,0,.6); color: #cfcfd6; }
   .tile.yt .tag, .tile.ytc .tag { background: rgba(190,30,30,.8); color: #fff; }
-  .tile iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1; }
+  .tile iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1;
+          pointer-events: none; }
+  .tile[data-mode="live"] iframe { pointer-events: auto; }
   .tile.pin { outline: 2px solid #6b6be0; outline-offset: -2px; }
   .tile .pinbtn { position: absolute; right: 26px; bottom: 2px; width: 20px; height: 20px;
           padding: 0; line-height: 18px; text-align: center; opacity: 0; z-index: 3; }
@@ -321,10 +323,9 @@
       show: "表示", refresh: "更新", cols: "列", autoRefresh: "自動更新",
       ivNone: "なし", iv30: "30秒", iv60: "60秒", iv180: "3分", iv600: "10分",
       hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
-      hoverPlay: "ホバーで再生", playAll: "全部再生",
+      hoverPlay: "ホバーで静止画", playAll: "全部再生",
       mapTitle: "変換結果（@ハンドル → チャンネルID）",
-      pinOn: "再生したままにする", pinOff: "再生を止める",
-      noEmbed: "file:// ではTwitchの埋め込みは動かない",
+      pinOn: "再生する", pinOff: "再生を止める",
       apiKey: "YouTube APIキー",
       apiKeyAsk: "YouTube Data API v3 のキーを貼る。空にすると無効になる",
       apiKeyTip: "クリックでキーを入力。緑は通信に成功した状態、レンガ色は未入力か失敗",
@@ -383,10 +384,9 @@
       show: "Show", refresh: "Refresh", cols: "Columns", autoRefresh: "Auto refresh",
       ivNone: "off", iv30: "30 s", iv60: "60 s", iv180: "3 min", iv600: "10 min",
       hideOff: "Hide offline", detect: "Detect by image", language: "Language",
-      hoverPlay: "Play on hover", playAll: "Play all",
+      hoverPlay: "Frame on hover", playAll: "Play all",
       mapTitle: "Resolved handles (@handle to channel ID)",
       pinOn: "Keep playing", pinOff: "Stop playing",
-      noEmbed: "Twitch embeds do not work from file://",
       apiKey: "YouTube API key",
       apiKeyAsk: "Paste your YouTube Data API v3 key. Empty disables it.",
       apiKeyTip: "Click to enter the key. Green means a call succeeded; brick means empty or failed.",
@@ -698,42 +698,86 @@
     });
   }
 
-  // ---- 埋め込み再生。ホバー中のみ、またはピン留めで継続 ----
-  var HOST = location.hostname;      // file:// では空。Twitchの埋め込みに必要
-  function embedUrl(tile) {
-    var p = tile.dataset.p, id = tile.dataset.id;
-    if (p === "tw") {
-      if (!HOST) return "";
-      return "https://player.twitch.tv/?channel=" + encodeURIComponent(id) +
-             "&parent=" + encodeURIComponent(HOST) + "&muted=true&autoplay=true";
-    }
-    var v = p === "yt" ? id : tile.dataset.vid;
-    if (v) return "https://www.youtube.com/embed/" + encodeURIComponent(v) +
-                  "?autoplay=1&mute=1&playsinline=1";
-    var c = chCache[id];               // 配信中の動画IDが未取得ならチャンネル指定で試す
-    if (c && c.cid) return "https://www.youtube.com/embed/live_stream?channel=" +
-                           encodeURIComponent(c.cid) + "&autoplay=1&mute=1&playsinline=1";
+  // ---- 埋め込み再生（YouTubeのみ）----
+  // ホバー: 1枚だけ読み込んで最初のフレームで止める。ピンと全部再生: 再生したまま
+  var YTE = "https://www.youtube.com/embed/";
+  var YTO = "https://www.youtube.com";
+  var frozen = null;                 // 静止させているタイル。保持は1枚
+
+  function embedUrl(tile, mode) {
+    if (tile.dataset.p === "tw") return "";          // Twitchは埋め込まない
+    var q = "enablejsapi=1&autoplay=1&mute=1&playsinline=1&controls=" +
+            (mode === "live" ? "1" : "0");
+    var v = tile.dataset.p === "yt" ? tile.dataset.id : tile.dataset.vid;
+    if (v) return YTE + encodeURIComponent(v) + "?" + q;
+    var c = chCache[tile.dataset.id];   // 配信中の動画IDが未取得ならチャンネル指定
+    if (c && c.cid) return YTE + "live_stream?channel=" + encodeURIComponent(c.cid) + "&" + q;
     return "";
   }
 
-  function play(tile) {
-    if (tile.querySelector("iframe")) return;
-    var u = embedUrl(tile);
-    if (!u) {
-      if (tile.dataset.p === "tw" && !HOST) el.err.textContent = T("noEmbed");
-      return;
-    }
+  function post(f, msg) {
+    try { f.contentWindow.postMessage(JSON.stringify(msg), YTO); } catch (x) {}
+  }
+
+  function mark(tile) {
+    var b = tile.querySelector(".pinbtn");
+    if (!b) return;
+    var on = tile.dataset.mode === "live";
+    b.textContent = on ? "\u23f8" : "\u25b6";
+    b.title = T(on ? "pinOff" : "pinOn");
+  }
+
+  function play(tile, mode) {
+    var cur = tile.querySelector("iframe");
+    if (cur) { if (tile.dataset.mode === mode) return; cur.remove(); }
+    var u = embedUrl(tile, mode);
+    if (!u) return;
     var f = document.createElement("iframe");
     f.src = u;
     f.allow = "autoplay; encrypted-media";
     f.referrerPolicy = "strict-origin-when-cross-origin";
+    tile.dataset.mode = mode;
     tile.insertBefore(f, tile.firstChild);
+    mark(tile);
+    if (mode !== "freeze") return;
+    f.addEventListener("load", function () { post(f, { event: "listening" }); });
+    clearTimeout(tile.pauseT);        // 再生開始を拾えない場合は時間で止める
+    tile.pauseT = setTimeout(function () { post(f, CMD_PAUSE); }, 4000);
   }
 
-  function stop(tile) {
-    if (tile.classList.contains("pin")) return;
+  var CMD_PAUSE = { event: "command", func: "pauseVideo", args: [] };
+
+  window.addEventListener("message", function (e) {
+    if (e.origin !== YTO) return;
+    var d;
+    try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+    if (!d || d.event !== "onStateChange" || Number(d.info) !== 1) return;
+    var fs = el.wall.querySelectorAll("iframe");
+    for (var i = 0; i < fs.length; i++) {
+      if (fs[i].contentWindow !== e.source) continue;
+      var tile = fs[i].parentNode;
+      if (tile && tile.dataset.mode === "freeze") {
+        post(fs[i], CMD_PAUSE);       // 最初のフレームで停止
+        clearTimeout(tile.pauseT);
+      }
+      return;
+    }
+  });
+
+  function drop(tile) {
     var f = tile.querySelector("iframe");
     if (f) f.remove();
+    clearTimeout(tile.pauseT);
+    delete tile.dataset.mode;
+    if (frozen === tile) frozen = null;
+    mark(tile);
+  }
+
+  function freeze(tile) {
+    if (tile.dataset.mode === "live") return;
+    if (frozen && frozen !== tile) drop(frozen);
+    frozen = tile;
+    play(tile, "freeze");
   }
 
   function allTiles() {
@@ -742,8 +786,8 @@
 
   function applyPlayAll() {
     allTiles().forEach(function (t) {
-      if (el.playall.checked) play(t);
-      else { t.classList.remove("pin"); stop(t); }
+      if (el.playall.checked) { if (frozen === t) frozen = null; play(t, "live"); }
+      else if (!t.classList.contains("pin")) drop(t);
     });
   }
 
@@ -793,15 +837,12 @@
       pin.title = T("pinOn");
       pin.onclick = function (ev) {
         ev.preventDefault(); ev.stopPropagation();
-        tile.classList.toggle("pin");
-        var on = tile.classList.contains("pin");
-        pin.title = T(on ? "pinOff" : "pinOn");
-        if (on) play(tile); else { tile.classList.remove("pin"); stop(tile); }
+        if (tile.dataset.mode === "live") { tile.classList.remove("pin"); drop(tile); }
+        else { tile.classList.add("pin"); if (frozen === tile) frozen = null; play(tile, "live"); }
       };
       tile.appendChild(pin);
 
-      tile.addEventListener("mouseenter", function () { if (el.hover.checked) play(tile); });
-      tile.addEventListener("mouseleave", function () { if (el.hover.checked) stop(tile); });
+      tile.addEventListener("mouseenter", function () { if (el.hover.checked) freeze(tile); });
 
       var del = document.createElement("button");
       del.className = "del";
@@ -1009,6 +1050,7 @@
       ytcMark();
       loadLive();
       dumpMap();
+      frozen = null;
       var errs = tiles.map(function (t) { return t.dataset.apierr; }).filter(Boolean);
       el.err.textContent = errs.length ? errs[0] : "";
     });
@@ -1457,9 +1499,7 @@
   };
   el.detect.onchange = function () { evaluate(); save(); };
   el.hover.onchange = function () {
-    if (!el.hover.checked) allTiles().forEach(function (t) {
-      if (!t.classList.contains("pin")) { var f = t.querySelector("iframe"); if (f) f.remove(); }
-    });
+    if (!el.hover.checked && frozen) drop(frozen);
     save();
   };
   el.playall.onchange = function () { applyPlayAll(); save(); };
