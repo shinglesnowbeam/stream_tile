@@ -713,6 +713,7 @@
   var YTO = "https://www.youtube.com";
   var frozen = [];                   // 静止させているタイル。古いものから捨てる
   var MAX_FREEZE = 30;               // 同時に保持する枚数。増やすとメモリも増える
+  var FREEZE_TTL = 60000;            // 静止画を表示しておく時間。過ぎたら扉絵に戻す
 
   function embedUrl(tile, mode) {
     if (tile.dataset.p === "tw") return "";          // Twitchは埋め込まない
@@ -766,6 +767,7 @@
     clearInterval(tile.hsT);
     clearTimeout(tile.pauseT);
     clearTimeout(tile.failT);
+    clearTimeout(tile.ageT);
   }
 
   var CMD_PAUSE = { event: "command", func: "pauseVideo", args: [] };
@@ -790,6 +792,8 @@
       f.style.opacity = "1";
       clearTimeout(tile.pauseT);                 // 絵が出てから止める
       tile.pauseT = setTimeout(function () { post(f, CMD_PAUSE); }, 700);
+      clearTimeout(tile.ageT);                   // 一定時間で扉絵に戻す
+      tile.ageT = setTimeout(function () { drop(tile); }, FREEZE_TTL);
       return;
     }
   });
