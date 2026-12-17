@@ -750,9 +750,14 @@
     tile.insertBefore(f, tile.firstChild);
     mark(tile);
     if (mode !== "freeze") return;
-    f.addEventListener("load", function () { post(f, { event: "listening" }); });
-    clearTimeout(tile.pauseT);        // 再生開始を拾えない場合は時間で止める
-    tile.pauseT = setTimeout(function () { post(f, CMD_PAUSE); }, 4000);
+    // 受付が始まる時刻が読めないので、停止するまで一定間隔で送り続ける
+    clearInterval(tile.pauseT);
+    var n = 0;
+    tile.pauseT = setInterval(function () {
+      post(f, { event: "listening", id: 1, channel: "widget" });
+      post(f, CMD_PAUSE);
+      if (++n > 24) clearInterval(tile.pauseT);
+    }, 250);
   }
 
   var CMD_PAUSE = { event: "command", func: "pauseVideo", args: [] };
@@ -761,15 +766,19 @@
     if (e.origin !== YTO) return;
     var d;
     try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x) { return; }
-    if (!d || d.event !== "onStateChange" || Number(d.info) !== 1) return;
+    if (!d) return;
+    var st = null;                    // 1:再生中 2:停止
+    if (d.event === "onStateChange") st = Number(d.info);
+    else if (d.event === "infoDelivery" && d.info && d.info.playerState !== undefined)
+      st = Number(d.info.playerState);
+    if (st !== 1 && st !== 2) return;
     var fs = el.wall.querySelectorAll("iframe");
     for (var i = 0; i < fs.length; i++) {
       if (fs[i].contentWindow !== e.source) continue;
       var tile = fs[i].parentNode;
-      if (tile && tile.dataset.mode === "freeze") {
-        post(fs[i], CMD_PAUSE);       // 最初のフレームで停止
-        clearTimeout(tile.pauseT);
-      }
+      if (!tile || tile.dataset.mode !== "freeze") return;
+      if (st === 1) post(fs[i], CMD_PAUSE);        // 最初のフレームで停止
+      else clearInterval(tile.pauseT);             // 停止を確認したら送信をやめる
       return;
     }
   });
@@ -777,7 +786,7 @@
   function drop(tile) {
     var f = tile.querySelector("iframe");
     if (f) f.remove();
-    clearTimeout(tile.pauseT);
+    clearInterval(tile.pauseT);
     delete tile.dataset.mode;
     if (frozen === tile) frozen = null;
     mark(tile);
