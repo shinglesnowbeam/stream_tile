@@ -139,8 +139,9 @@
   #err { color: #e08a8a; font-size: 12px; margin-right: auto; }
   #wall { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 6px; padding: 6px; }
   .tile { position: relative; background: #000; border: 1px solid var(--line);
-          border-radius: 4px; overflow: hidden; }
-  .media { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; }
+          border-radius: 4px; }
+  .media { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+          border-radius: 3px 3px 0 0; }
   .tagbar { position: relative; display: flex; align-items: center; gap: 4px;
           height: 22px; padding: 0 4px; background: #0b0b0d; border-top: 1px solid var(--line); }
   .chips { flex: 1; display: flex; gap: 4px; white-space: nowrap;
@@ -151,7 +152,8 @@
   .tagtoggle { font-size: 12px; padding: 0 5px; line-height: 17px; }
   .tagtoggle::after { content: " \25BE"; color: var(--sub); }
   .tagmenu { position: absolute; right: 4px; bottom: 24px; z-index: 30;
-          min-width: 160px; max-width: 260px; max-height: 50vh; overflow-y: auto; padding: 4px;
+          min-width: 160px; max-width: 260px; max-height: 50vh; overflow-y: auto;
+          overscroll-behavior: contain; padding: 4px;
           background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
           box-shadow: 0 6px 18px rgba(0,0,0,.5); }
   .tile a { display: block; width: 100%; height: 100%; }
@@ -189,6 +191,10 @@
   .tile .del { position: absolute; right: 2px; bottom: 2px; width: 20px; height: 20px;
           padding: 0; line-height: 18px; text-align: center; opacity: 0; z-index: 3; }
   .tile:hover .del { opacity: 1; }
+  .hidebtn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+          z-index: 3; opacity: 0; font-size: 12px; padding: 4px 10px;
+          background: rgba(0,0,0,.66); }
+  .tile:hover .hidebtn { opacity: 1; }
   .tile.off img { opacity: .18; }
   .tile.off .name { background: rgba(0,0,0,.85); color: #9a9aa2; }
   .tile.off .media::after { content: "OFFLINE"; position: absolute; left: 0; right: 0; top: 42%;
@@ -198,6 +204,7 @@
   body.hideoff .tile.off { display: none; }
   .tile { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .tile.drag { opacity: .35; outline: 2px solid #6b6be0; }
+  .tile.nomatch { display: none; }
   #grip { height: 16px; margin: 4px 0 -8px; display: flex;
           align-items: center; justify-content: center; cursor: pointer; }
   #grip::after { content: ""; width: 44px; height: 4px; border-radius: 2px;
@@ -240,6 +247,8 @@
       <button id="colltoggle" type="button"></button>
       <div id="collmenu" hidden></div>
     </span>
+    <input type="search" id="find" data-i18n-ph="findPh"
+           style="margin-left:2ch; width:200px">
   </div>
   <textarea id="src" spellcheck="false" data-i18n-ph="srcPh"></textarea>
   <div class="row">
@@ -328,7 +337,7 @@
   var noCors = {};
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "playall", "map", "mapbox"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "find", "playall", "map", "mapbox"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -359,10 +368,13 @@
       clearCache: "全チャンネルを再取得（1件1ユニット）",
       clearCacheTip: "保存してあるチャンネルIDの対応表を破棄して取り直す。チャンネル数と同じユニットを消費する",
       remove: "外す",
+      hideNow: "一時的に隠す", hideTip: "再読み込みか「反映」で戻る",
+      stHidden: " / 非表示{0}",
       tagBtn: "\uD83D\uDCCE", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
       tagDel: "このタグを全タイルから削除",
       fold: "入力欄をたたむ", unfold: "入力欄をひらく",
-      collection: "コレクション", presetDel: "このコレクションを削除",
+      collection: "コレクション",
+      findPh: "検索（名前・ID・タグ）", presetDel: "このコレクションを削除",
       presetSaveItem: "＋ 現在の内容を保存",
       presetNew: "（未選択）",
       presetAsk: "このセットの名前を入力（同名は上書き）",
@@ -423,10 +435,13 @@
       clearCache: "Re-resolve all channels (1 unit each)",
       clearCacheTip: "Discard the stored channel-ID table and fetch it again. Costs one unit per channel.",
       remove: "Remove",
+      hideNow: "Hide for now", hideTip: "Comes back on reload or Apply",
+      stHidden: " / {0} hidden",
       tagBtn: "\uD83D\uDCCE", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
       tagDel: "Delete this tag from every tile",
       fold: "Collapse the controls", unfold: "Expand the controls",
-      collection: "Collection", presetDel: "Delete this collection",
+      collection: "Collection",
+      findPh: "Search (name, ID or tag)", presetDel: "Delete this collection",
       presetSaveItem: "+ Save the current list",
       presetNew: "(none)",
       presetAsk: "Enter a name for this set (same name overwrites)",
@@ -847,7 +862,8 @@
   }
 
   function freeze(tile) {
-    if (tile.dataset.mode === "live") return;
+    // 埋め込めないタイル（Twitch、配信中の動画が未取得のチャンネル）は保持枠を使わない
+    if (tile.dataset.mode === "live" || !embedUrl(tile, "freeze")) return;
     unlist(tile);
     frozen.push(tile);                        // 最後に見たものを末尾に置く
     while (frozen.length > MAX_FREEZE) drop(frozen[0]);
@@ -908,6 +924,17 @@
     save(); paintTags();
   }
 
+  function applyFind() {
+    var q = (el.find.value || "").trim().toLowerCase();
+    Array.prototype.slice.call(el.wall.querySelectorAll(".tile")).forEach(function (t) {
+      if (!q) { t.classList.remove("nomatch"); return; }
+      var nm = t.querySelector(".nm2"), lab = t.querySelector(".name");
+      var hay = [t.dataset.id, nm ? nm.textContent : "", lab ? lab.textContent : "",
+                 tagsOf(tkey(t)).join(" ")].join(" ").toLowerCase();
+      t.classList.toggle("nomatch", hay.indexOf(q) < 0);
+    });
+  }
+
   function paintTags() {
     Array.prototype.slice.call(el.wall.querySelectorAll(".tile")).forEach(function (t) {
       var c = t.querySelector(".chips");
@@ -920,11 +947,14 @@
         c.appendChild(sp);
       });
     });
+    applyFind();
   }
 
   function closeTagMenus() {
     Array.prototype.slice.call(el.wall.querySelectorAll(".tagmenu"))
       .forEach(function (m) { m.hidden = true; });
+    Array.prototype.slice.call(el.wall.querySelectorAll(".tile"))
+      .forEach(function (t) { t.style.zIndex = ""; });
   }
   document.addEventListener("click", closeTagMenus);
 
@@ -957,7 +987,16 @@
     menu.appendChild(add);
   }
 
+  var hidden = {};              // 一時的に隠したタイル。保存しない
+
+  function hideTile(tile) {
+    hidden[tkey(tile)] = 1;
+    tile.style.display = "none";
+    status();
+  }
+
   function build() {
+    hidden = {};                // 作り直しで元に戻す
     frozen = [];                  // タイルを作り直すので保持も捨てる
     el.wall.textContent = "";
     items.forEach(function (it) {
@@ -1016,6 +1055,18 @@
       };
       media.appendChild(del);
 
+      if (it.p === "tw") {                           // 条件で弾けないTwitch用
+        var hb = document.createElement("button");
+        hb.className = "hidebtn";
+        hb.textContent = T("hideNow");
+        hb.title = T("hideTip");
+        hb.onclick = function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          hideTile(tile);
+        };
+        media.appendChild(hb);
+      }
+
       var bar = document.createElement("div");       // 名前の帯と同じ高さの行
       bar.className = "tagbar";
       bar.draggable = false;
@@ -1037,7 +1088,11 @@
         ev.preventDefault(); ev.stopPropagation();
         var opening = menu.hidden;
         closeTagMenus();
-        if (opening) { fillTagMenu(tile, menu); menu.hidden = false; }
+        if (opening) {
+          fillTagMenu(tile, menu);
+          menu.hidden = false;
+          tile.style.zIndex = "40";         // 隣のタイルより前に出す
+        }
       };
       bar.appendChild(tbtn);
       bar.appendChild(menu);
@@ -1046,6 +1101,7 @@
       el.wall.appendChild(tile);
     });
     paintTags();
+    applyFind();
     refresh(true);
   }
 
@@ -1440,6 +1496,7 @@
     if (noCors.tw) ng.push("twitch");
     el.status.textContent = F("stMain", items.length, offn) +
       (filtered ? F("stFiltered", filtered) : "") +
+      (Object.keys(hidden).length ? F("stHidden", Object.keys(hidden).length) : "") +
       (units ? F("stUnits", units) : "") +
       (ng.length ? F("stNoHash", ng.join(",")) : "") +
       (lastT ? F("stUpdated", lastT) : "");
@@ -1747,6 +1804,7 @@
   };
   el.detect.onchange = function () { evaluate(); save(); };
   el.playall.onchange = function () { applyPlayAll(); save(); };
+  el.find.oninput = applyFind;
   el.apikeybtn.onclick = function () {
     var v = prompt(T("apiKeyAsk"), el.apikey.value);
     if (v === null) return;
