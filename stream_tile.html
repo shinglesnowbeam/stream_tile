@@ -162,7 +162,9 @@
   .tile[data-mode="live"] iframe { pointer-events: auto; }
   .tile.pin { outline: 2px solid #6b6be0; outline-offset: -2px; }
   .tile .pinbtn { position: absolute; right: 26px; bottom: 2px; width: 20px; height: 20px;
-          padding: 0; line-height: 18px; text-align: center; opacity: 0; z-index: 3; }
+          padding: 0; line-height: 18px; text-align: center; opacity: 0; z-index: 3;
+          font-size: 11px; letter-spacing: -1px;
+          font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif; }
   .tile:hover .pinbtn { opacity: 1; }
   .tile.pin .pinbtn { opacity: 1; color: #aeaef5; }
   #mapbox { margin-top: 6px; }
@@ -723,7 +725,7 @@
     var b = tile.querySelector(".pinbtn");
     if (!b) return;
     var on = tile.dataset.mode === "live";
-    b.textContent = on ? "\u23f8" : "\u25b6";
+    b.textContent = on ? "\u275a\u275a" : "\u25b6\ufe0e";   // 絵文字字形を避ける
     b.title = T(on ? "pinOff" : "pinOn");
   }
 
@@ -833,7 +835,7 @@
 
       var pin = document.createElement("button");
       pin.className = "pinbtn";
-      pin.textContent = "\u25b6";
+      pin.textContent = "\u25b6\ufe0e";
       pin.title = T("pinOn");
       pin.onclick = function (ev) {
         ev.preventDefault(); ev.stopPropagation();
