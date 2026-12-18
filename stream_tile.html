@@ -269,7 +269,7 @@
   </div>
   <textarea id="src" spellcheck="false" data-i18n-ph="srcPh"></textarea>
   <div class="row">
-    <button id="apply" data-i18n="show" data-i18n-title="showTip">反映</button>
+    <button id="apply" data-i18n="show" data-i18n-title="showTip">入力を適用</button>
     <button id="reload" data-i18n="refresh" data-i18n-title="refreshTip">↻</button>
     <label><span data-i18n="cols">列</span>
       <input type="number" id="cols" min="1" max="8" value="4" style="width:52px"></label>
@@ -364,7 +364,7 @@
   var I18N = {
     ja: {
       srcPh: "Twitch: チャンネル名 / twitch.tv/名前 / multitwitch.tv のURL　　YouTube: @ハンドル, UC…（24文字のチャンネルID）, 動画URL　　強制指定: tw:名前 / ytc:UC…",
-      show: "反映", refresh: "\u21bb",
+      show: "入力を適用", refresh: "\u21bb",
       showTip: "テキスト欄を読み直してタイルを作り直す",
       refreshTip: "画像を取り直す。APIも1巡ぶん消費する", cols: "列", autoRefresh: "自動更新",
       ivNone: "なし", iv30: "30秒", iv60: "60秒", iv180: "3分", iv600: "10分",
@@ -433,7 +433,7 @@
     },
     en: {
       srcPh: "Twitch: name / twitch.tv/name / multitwitch.tv URL    YouTube: @handle, UC… (24-char channel ID), video URL    Force: tw:name / ytc:UC…",
-      show: "Apply", refresh: "\u21bb",
+      show: "Apply input", refresh: "\u21bb",
       showTip: "Rebuild the tiles from the text box",
       refreshTip: "Refetch the images; costs one API pass", cols: "Columns", autoRefresh: "Auto refresh",
       ivNone: "off", iv30: "30 s", iv60: "60 s", iv180: "3 min", iv600: "10 min",
@@ -913,12 +913,17 @@
     el.map.value = n ? JSON.stringify(o, null, 1) : "";
   }
 
-  // ---- タグ。タイルごとに付け外しする ----
-  var tags = {};        // "p:id" -> [タグ名]
-  var tagList = [];     // 登録済みのタグ
+  // ---- タグ。コレクションごとに持つ ----
+  var tagSets = {};     // コレクション名（未選択は空文字）-> {list:[登録タグ], map:{"p:id":[タグ名]}}
+
+  function tagScope(name) {
+    var k = name === undefined ? (curPreset || "") : (name || "");
+    if (!tagSets[k]) tagSets[k] = { list: [], map: {} };
+    return tagSets[k];
+  }
 
   function tkey(tile) { return tile.dataset.p + ":" + tile.dataset.id; }
-  function tagsOf(k) { return tags[k] || []; }
+  function tagsOf(k) { return tagScope().map[k] || []; }
   function hasTag(k, n) { return tagsOf(k).indexOf(n) >= 0; }
 
   function keepScroll(fn) {            // 操作でページが上下しないようにする
@@ -928,25 +933,27 @@
   }
 
   function toggleTag(k, n) {
-    var a = tagsOf(k).slice(), i = a.indexOf(n);
+    var sc = tagScope(), a = tagsOf(k).slice(), i = a.indexOf(n);
     if (i >= 0) a.splice(i, 1); else a.push(n);
-    if (a.length) tags[k] = a; else delete tags[k];
+    if (a.length) sc.map[k] = a; else delete sc.map[k];
     save(); keepScroll(paintTags);
   }
 
   function addTag(name, k) {
     name = (name || "").trim();
     if (!name) return;
-    if (tagList.indexOf(name) < 0) tagList.push(name);
-    if (k && !hasTag(k, name)) tags[k] = tagsOf(k).concat([name]);
+    var sc = tagScope();
+    if (sc.list.indexOf(name) < 0) sc.list.push(name);
+    if (k && !hasTag(k, name)) sc.map[k] = tagsOf(k).concat([name]);
     save(); keepScroll(paintTags);
   }
 
-  function delTag(name) {                      // 登録そのものを消す
-    tagList = tagList.filter(function (x) { return x !== name; });
-    Object.keys(tags).forEach(function (k) {
-      tags[k] = tags[k].filter(function (x) { return x !== name; });
-      if (!tags[k].length) delete tags[k];
+  function delTag(name) {                      // そのコレクションの登録を消す
+    var sc = tagScope();
+    sc.list = sc.list.filter(function (x) { return x !== name; });
+    Object.keys(sc.map).forEach(function (k) {
+      sc.map[k] = sc.map[k].filter(function (x) { return x !== name; });
+      if (!sc.map[k].length) delete sc.map[k];
     });
     save(); keepScroll(paintTags);
   }
@@ -1028,7 +1035,7 @@
   function fillTagMenu(tile, menu) {
     menu.textContent = "";
     var k = tkey(tile);
-    tagList.forEach(function (n) {
+    tagScope().list.forEach(function (n) {
       var d = document.createElement("div");
       d.className = "dditem";
       var nm = document.createElement("span");
@@ -1346,6 +1353,13 @@
       }).then(function () { return res; });
     }).then(function (res) {
       var live = {};
+      tiles.forEach(function (t) {              // 前回の配信を引きずらないよう毎回捨てる
+        if (t.dataset.apierr) return;           // 取得できなかったタイルはそのまま
+        delete t.dataset.vid;
+        delete t.dataset.title;
+        delete t.dataset.thumb;
+        delete t.dataset.kind;
+      });
       res.forEach(function (j) {
         (j.items || []).forEach(function (v) {
           if (v.snippet.liveBroadcastContent !== "live") return;
@@ -1581,7 +1595,7 @@
       localStorage.setItem(KEY, JSON.stringify({
         items: items, cols: el.cols.value, iv: el.iv.value,
         hideoff: el.hideoff.checked, detect: el.detect.checked,
-        apikey: el.apikey.value, chCache: chCache, vidCache: vidCache, tags: tags, tagList: tagList, titlefilter: el.titlefilter.value, apiiv: el.apiiv.value, failCache: failCache,
+        apikey: el.apikey.value, chCache: chCache, vidCache: vidCache, tagSets: tagSets, titlefilter: el.titlefilter.value, apiiv: el.apiiv.value, failCache: failCache,
         quotaUntil: quotaUntil, lang: el.lang.value, keyOk: keyOk,
         folded: document.body.classList.contains("folded"),
        
@@ -1620,8 +1634,12 @@
     if (Array.isArray(o.presets)) presets = o.presets;
     if (Array.isArray(o.finds))
       finds = o.finds.filter(function (x) { return typeof x === "string"; }).slice(0, FIND_MAX);
-    if (o.tags && typeof o.tags === "object") tags = o.tags;
-    if (Array.isArray(o.tagList)) tagList = o.tagList;
+    if (o.tagSets && typeof o.tagSets === "object") tagSets = o.tagSets;
+    else if (o.tags || o.tagList) {                  // 旧形式は現在のコレクションの分として移す
+      var sc0 = tagScope(o.preset || "");
+      if (o.tags && typeof o.tags === "object") sc0.map = o.tags;
+      if (Array.isArray(o.tagList)) sc0.list = o.tagList;
+    }
     fillPresets(o.preset || "");
   }
 
@@ -1667,7 +1685,7 @@
       items: items, cols: el.cols.value, iv: el.iv.value,
       hideoff: el.hideoff.checked, detect: el.detect.checked,
       titlefilter: el.titlefilter.value, apiiv: el.apiiv.value,
-      chCache: chCache, presets: presets, tags: tags, tagList: tagList
+      chCache: chCache, presets: presets, tagSets: tagSets
     };
     if (el.withkey.checked && el.apikey.value.trim()) {
       if (!hasCrypto()) {
@@ -1758,17 +1776,25 @@
       });
       fillPresets("");
     }
-    if (o.tags) {                                        // 鍵ごとに文字列の配列だけ残す
-      var t2 = plain(o.tags), t3 = {};
-      Object.keys(t2).forEach(function (k) {
-        if (!Array.isArray(t2[k])) return;
-        var a = t2[k].filter(function (x) { return typeof x === "string"; });
-        if (a.length) t3[k] = a;
+    var strs = function (a) {
+      return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }) : [];
+    };
+    var scope1 = function (v) {                          // 1コレクション分を検査して作り直す
+      var m = plain(v && v.map), out = {};
+      Object.keys(m).forEach(function (k) {
+        var a = strs(m[k]);
+        if (a.length) out[k] = a;
       });
-      tags = t3;
+      return { list: strs(v && v.list), map: out };
+    };
+    if (o.tagSets) {
+      var ts = plain(o.tagSets), got = {};
+      Object.keys(ts).forEach(function (k) { got[k] = scope1(ts[k]); });
+      tagSets = got;
+    } else if (o.tags || o.tagList) {                    // 旧形式
+      tagSets = {};
+      tagSets[o.preset || ""] = scope1({ list: o.tagList, map: o.tags });
     }
-    if (Array.isArray(o.tagList))
-      tagList = o.tagList.filter(function (x) { return typeof x === "string"; });
     if (o.chCache) {
       var cc = plain(o.chCache);
       Object.keys(cc).forEach(function (k) {
@@ -1846,6 +1872,10 @@
     var body = { name: name, items: items, titlefilter: el.titlefilter.value };
     if (hit) presets[presets.indexOf(hit)] = body;
     else presets.push(body);
+    if (!tagSets[name]) {                      // 保存前のタグをそのコレクションに引き継ぐ
+      var from = tagScope();
+      tagSets[name] = { list: from.list.slice(), map: JSON.parse(JSON.stringify(from.map)) };
+    }
     fillPresets(name); save();
     el.err.textContent = F("presetSaved", name, items.length);
   }
@@ -1853,6 +1883,7 @@
   function delPreset(name) {
     if (!name) return;
     presets = presets.filter(function (p) { return p.name !== name; });
+    delete tagSets[name];                      // そのコレクションのタグも消す
     fillPresets(""); save();
     el.err.textContent = F("presetDeleted", name);
   }
