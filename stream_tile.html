@@ -1376,9 +1376,11 @@
       }).then(function () { return res; });
     }).then(function (res) {
       var live = {};
-      if (res.length || !vidFail) {             // 動画情報が全滅した巡回では触らない
+      // 全タイルが失敗した巡回（通信断・割り当て超過）だけは前回の状態を保つ。
+      // 一部のタイルだけが失敗した場合は、確認できていない以上は配信中として残さない。
+      var allErr = tiles.every(function (t) { return !!t.dataset.apierr; });
+      if (!allErr && (res.length || !vidFail)) {
         tiles.forEach(function (t) {            // 前回の配信を引きずらないよう毎回捨てる
-          if (t.dataset.apierr) return;         // チャンネル解決に失敗したものはそのまま
           delete t.dataset.vid;
           delete t.dataset.title;
           delete t.dataset.thumb;
