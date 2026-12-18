@@ -394,9 +394,12 @@
       collection: "コレクション",
       findPh: "検索（名前・ID・タグ）",
       findDel: "この履歴を消す", presetDel: "このコレクションを削除",
-      presetSaveItem: "＋ 現在の内容を保存",
+      presetOver: "上書き保存：{0}",
+      presetSaveItem: "＋ 別名で保存",
       presetNew: "（未選択）",
-      presetAsk: "このセットの名前を入力（同名は上書き）",
+      presetAsk: "新しいコレクションの名前を入力",
+      presetDupAsk: "同じ名前のコレクションがある。上書きするか",
+      presetDirty: "未保存の変更あり",
       presetSaved: "セット「{0}」を保存した（{1}件）",
       presetDeleted: "セット「{0}」を削除した",
       presetLoaded: "セット「{0}」を読み込んだ（{1}件）",
@@ -463,9 +466,12 @@
       collection: "Collection",
       findPh: "Search (name, ID or tag)",
       findDel: "Delete this entry", presetDel: "Delete this collection",
-      presetSaveItem: "+ Save the current list",
+      presetOver: "Overwrite: {0}",
+      presetSaveItem: "+ Save as new",
       presetNew: "(none)",
-      presetAsk: "Enter a name for this set (same name overwrites)",
+      presetAsk: "Name for the new collection",
+      presetDupAsk: "A collection with that name exists. Overwrite?",
+      presetDirty: "unsaved changes",
       presetSaved: "Saved the set \"{0}\" ({1} items)",
       presetDeleted: "Deleted the set \"{0}\"",
       presetLoaded: "Loaded the set \"{0}\" ({1} items)",
@@ -1177,6 +1183,7 @@
     });
     paintTags();
     applyFind();
+    fillPresets();               // 「*」の有無を更新する
     refresh(true);
   }
 
@@ -1819,9 +1826,22 @@
   var presets = [];
   var curPreset = "";          // 選択中の名前。保存用の項目を選んでも書き換えない
 
+  function presetOf(name) {
+    var hit = null;
+    presets.forEach(function (p) { if (p.name === name) hit = p; });
+    return hit;
+  }
+
+  function dirty() {                       // 選択中のコレクションと現在の内容が違うか
+    var p = presetOf(curPreset);
+    if (!p) return false;
+    return toText(p.items || []) !== toText(items) ||
+           (p.titlefilter || "") !== el.titlefilter.value;
+  }
+
   function fillPresets(sel) {
     if (sel !== undefined) curPreset = sel || "";
-    el.colltoggle.textContent = curPreset || T("presetNew");
+    el.colltoggle.textContent = (curPreset || T("presetNew")) + (dirty() ? " *" : "");
     var m = el.collmenu;
     m.textContent = "";
 
@@ -1852,6 +1872,11 @@
         function () { loadPreset(p.name); },
         function () { delPreset(p.name); });
     });
+    if (curPreset && presetOf(curPreset)) {
+      var o = row(F("presetOver", curPreset), dirty() ? T("presetDirty") : "",
+        function () { savePreset(curPreset); }, null);
+      o.className += " ddfoot";
+    }
     var f = row(T("presetSaveItem"), "", function () { savePreset(); }, null);
     f.className += " ddfoot";
   }
@@ -1862,13 +1887,16 @@
   }
   function closeColl() { el.collmenu.hidden = true; }
 
-  function savePreset() {
-    var name = prompt(T("presetAsk"), curPreset || "");
-    if (name === null) return;
-    name = name.trim();
-    if (!name) return;
-    var hit = null;
-    presets.forEach(function (p) { if (p.name === name) hit = p; });
+  function savePreset(over) {
+    var name = over;
+    if (!name) {                                  // 別名で保存
+      name = prompt(T("presetAsk"), "");
+      if (name === null) return;
+      name = name.trim();
+      if (!name) return;
+      if (presetOf(name) && !confirm(T("presetDupAsk"))) return;
+    }
+    var hit = presetOf(name);
     var body = { name: name, items: items, titlefilter: el.titlefilter.value };
     if (hit) presets[presets.indexOf(hit)] = body;
     else presets.push(body);
