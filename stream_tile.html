@@ -1351,8 +1351,10 @@
       });
       return Promise.resolve();
     }
-    var map = {};   // videoId -> tile
+    var map = {};        // videoId -> tile
+    var vidFail = false; // 動画情報の取得が全滅したか
     return pool(tiles, 5, function (tile) {
+      delete tile.dataset.apierr;        // 今回の結果で判断する
       return resolveChannel(tile.dataset.id)
         .then(function (v) {
           setIdent(tile, v.icon, v.name);
@@ -1369,17 +1371,20 @@
       var res = [];
       return pool(chunks, 2, function (c) {
         return api("videos", { part: "snippet,liveStreamingDetails", id: c.join(",") })
-          .then(function (j) { res.push(j); }, function (e) { msgRaw(e.message); });
+          .then(function (j) { res.push(j); },
+                function (e) { vidFail = true; msgRaw(e.message); });
       }).then(function () { return res; });
     }).then(function (res) {
       var live = {};
-      tiles.forEach(function (t) {              // 前回の配信を引きずらないよう毎回捨てる
-        if (t.dataset.apierr) return;           // 取得できなかったタイルはそのまま
-        delete t.dataset.vid;
-        delete t.dataset.title;
-        delete t.dataset.thumb;
-        delete t.dataset.kind;
-      });
+      if (res.length || !vidFail) {             // 動画情報が全滅した巡回では触らない
+        tiles.forEach(function (t) {            // 前回の配信を引きずらないよう毎回捨てる
+          if (t.dataset.apierr) return;         // チャンネル解決に失敗したものはそのまま
+          delete t.dataset.vid;
+          delete t.dataset.title;
+          delete t.dataset.thumb;
+          delete t.dataset.kind;
+        });
+      }
       res.forEach(function (j) {
         (j.items || []).forEach(function (v) {
           if (v.snippet.liveBroadcastContent !== "live") return;
@@ -2049,6 +2054,8 @@
   document.body.classList.toggle("hideoff", el.hideoff.checked);
   setTimer();
   if (items.length) build();
+  // 脚注はこのスクリプトより後ろにあるため、解析完了後にもう一度当てる
+  document.addEventListener("DOMContentLoaded", applyLang);
 })();
 </script>
 <footer id="notice">
