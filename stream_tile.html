@@ -149,6 +149,9 @@
   .dditem .ct { color: var(--sub); font-size: 11px; }
   .dditem .x { padding: 0 4px; color: var(--sub); border-radius: 3px; }
   .dditem .x:hover { color: #fff; background: #4a4a55; }
+  .dditem .mv { padding: 0 3px; font-size: 10px; line-height: 1; color: var(--sub); border-radius: 3px; }
+  .dditem .mv:hover { color: #fff; background: #4a4a55; }
+  .dditem .mv.end { opacity: .25; pointer-events: none; }
   .ddfoot { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
   #status { color: var(--sub); margin-left: auto; font-variant-numeric: tabular-nums; }
   #err { color: #e08a8a; font-size: 12px; margin-right: auto; }
@@ -163,7 +166,9 @@
           overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: 0 0 auto; font-size: 11px; color: #cfcfd6; background: #23232a;
-          border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; line-height: 15px; }
+          border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; line-height: 15px;
+          cursor: pointer; }
+  .chip:hover { background: #33333c; color: #fff; }
   .tagtoggle { font-size: 12px; padding: 0 5px; line-height: 17px; }
   .tagtoggle::after { content: " \25BE"; color: var(--sub); }
   .tagmenu { position: absolute; right: 4px; bottom: 24px; z-index: 30;
@@ -192,6 +197,11 @@
   .tile iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1;
           pointer-events: none; }
   .tile[data-mode="live"] iframe { pointer-events: auto; }
+  /* 静止画モードのときだけ、中央にこの枠で再生する当たり判定を出す */
+  .tile .playzone { display: none; position: absolute; left: 50%; top: 50%;
+          transform: translate(-50%, -50%); width: 30%; height: 30%;
+          min-width: 48px; min-height: 34px; z-index: 2; cursor: pointer; }
+  .tile[data-mode="freeze"] .playzone { display: block; }
   .tile.pin { outline: 2px solid #6b6be0; outline-offset: -2px; }
   .tile[data-p="tw"] .pinbtn { display: none; }   /* Twitchは埋め込まないので出さない */
   .tile .pinbtn { position: absolute; right: 26px; bottom: 2px; width: 20px; height: 20px;
@@ -390,6 +400,8 @@
       stHidden: " / 非表示{0}",
       tagBtn: "\uD83D\uDCD1", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
       tagDel: "このタグを全タイルから削除",
+      tagUp: "上へ", tagDown: "下へ", playHere: "この枠で再生",
+      tagRename: "タグ名を変更", tagRenameAsk: "新しいタグ名",
       fold: "入力欄をたたむ", unfold: "入力欄をひらく",
       collection: "コレクション",
       findPh: "検索（名前・ID・タグ）",
@@ -462,6 +474,8 @@
       stHidden: " / {0} hidden",
       tagBtn: "\uD83D\uDCD1", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
       tagDel: "Delete this tag from every tile",
+      tagUp: "Move up", tagDown: "Move down", playHere: "Play here",
+      tagRename: "Rename tag", tagRenameAsk: "New tag name",
       fold: "Collapse the controls", unfold: "Expand the controls",
       collection: "Collection",
       findPh: "Search (name, ID or tag)",
@@ -967,6 +981,27 @@
     save(); keepScroll(paintTags);
   }
 
+  function renameTag(o, n) {                   // 登録名を変える。全タイルの割当も追従する
+    n = (n || "").trim();
+    var sc = tagScope();
+    if (!n || n === o || sc.list.indexOf(o) < 0) return;
+    var uniq = function (a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); };
+    sc.list = uniq(sc.list.map(function (x) { return x === o ? n : x; }));
+    Object.keys(sc.map).forEach(function (k) {
+      var a = uniq(sc.map[k].map(function (x) { return x === o ? n : x; }));
+      if (a.length) sc.map[k] = a; else delete sc.map[k];
+    });
+    save(); closeTagMenus(); keepScroll(paintTags);
+  }
+
+  function moveTag(n, d) {                     // 登録順を1つ動かす
+    var sc = tagScope(), i = sc.list.indexOf(n), j = i + d;
+    if (i < 0 || j < 0 || j >= sc.list.length) return;
+    sc.list.splice(i, 1);
+    sc.list.splice(j, 0, n);
+    save();
+  }
+
   function delTag(name) {                      // そのコレクションの登録を消す
     var sc = tagScope();
     sc.list = sc.list.filter(function (x) { return x !== name; });
@@ -1019,14 +1054,17 @@
   function openFind() { fillFinds(); }
   function closeFind() { el.findmenu.hidden = true; }
 
+  // 空白・読点区切りでAND。全ての語を含むタイルだけを残す
   function applyFind() {
     var q = (el.find.value || "").trim().toLowerCase();
+    var terms = q ? q.split(/[\s,\u3001]+/).filter(Boolean) : [];
     Array.prototype.slice.call(el.wall.querySelectorAll(".tile")).forEach(function (t) {
-      if (!q) { t.classList.remove("nomatch"); return; }
+      if (!terms.length) { t.classList.remove("nomatch"); return; }
       var nm = t.querySelector(".nm2"), lab = t.querySelector(".name");
       var hay = [t.dataset.id, nm ? nm.textContent : "", lab ? lab.textContent : "",
                  tagsOf(tkey(t)).join(" ")].join(" ").toLowerCase();
-      t.classList.toggle("nomatch", hay.indexOf(q) < 0);
+      var ok = terms.every(function (w) { return hay.indexOf(w) >= 0; });
+      t.classList.toggle("nomatch", !ok);
     });
   }
 
@@ -1039,6 +1077,12 @@
         var sp = document.createElement("span");
         sp.className = "chip";
         sp.textContent = n;
+        sp.title = T("tagRename");
+        sp.onclick = function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var v = prompt(T("tagRenameAsk"), n);
+          if (v !== null) renameTag(n, v);
+        };
         c.appendChild(sp);
       });
     });
@@ -1061,6 +1105,14 @@
       nm.className = "nm";
       nm.textContent = (hasTag(k, n) ? "\u2713 " : "") + n;
       d.appendChild(nm);
+      var ln = tagScope().list;
+      [[-1, "\u25b2", "tagUp", 0], [1, "\u25bc", "tagDown", ln.length - 1]].forEach(function (o) {
+        var b = document.createElement("span");
+        b.className = "mv" + (ln.indexOf(n) === o[3] ? " end" : "");
+        b.textContent = o[1]; b.title = T(o[2]);
+        b.onclick = function (e) { e.stopPropagation(); moveTag(n, o[0]); fillTagMenu(tile, menu); };
+        d.appendChild(b);
+      });
       var x = document.createElement("span");
       x.className = "x"; x.textContent = "\u00d7"; x.title = T("tagDel");
       x.onclick = function (e) { e.stopPropagation(); delTag(n); fillTagMenu(tile, menu); };
@@ -1133,6 +1185,17 @@
         else { tile.classList.add("pin"); unlist(tile); play(tile, "live"); }
       };
       media.appendChild(pin);
+
+      if (it.p !== "tw") {                  // 静止画の中央を押したらこの枠で再生する
+        var pz = document.createElement("div");
+        pz.className = "playzone";
+        pz.title = T("playHere");
+        pz.onclick = function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          play(tile, "live");
+        };
+        media.appendChild(pz);
+      }
 
       tile.addEventListener("mouseenter", function () { freeze(tile); });   // 常時有効
 
