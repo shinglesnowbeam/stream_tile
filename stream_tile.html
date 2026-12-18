@@ -155,14 +155,15 @@
   .ddfoot { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
   #status { color: var(--sub); margin-left: auto; font-variant-numeric: tabular-nums; }
   #err { color: #e08a8a; font-size: 12px; margin-right: auto; }
-  #wall { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 6px; padding: 6px; }
+  /* minmax(0,1fr) にしないと、タグの文字数で列幅が広がり段違いになる */
+  #wall { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 6px; padding: 6px; }
   .tile { position: relative; background: #000; border: 1px solid var(--line);
           border-radius: 4px; }
   .media { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
           border-radius: 3px 3px 0 0; }
   .tagbar { position: relative; display: flex; align-items: center; gap: 4px;
           height: 22px; padding: 0 4px; background: #0b0b0d; border-top: 1px solid var(--line); }
-  .chips { flex: 1; display: flex; gap: 4px; white-space: nowrap;
+  .chips { flex: 1; min-width: 0; display: flex; gap: 4px; white-space: nowrap;
           overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: 0 0 auto; font-size: 11px; color: #cfcfd6; background: #23232a;
@@ -247,7 +248,7 @@
   /* 狭い画面向け。列数の設定より優先する */
   @media (max-width: 760px) {
     header { position: static; }
-    #wall { grid-template-columns: repeat(2, 1fr) !important; }
+    #wall { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     #status { margin-left: 0; width: 100%; }
     textarea { height: 72px; }
     .row { gap: 6px; }
@@ -255,7 +256,7 @@
     #titlefilter { width: 150px !important; }
   }
   @media (max-width: 430px) {
-    #wall { grid-template-columns: 1fr !important; }
+    #wall { grid-template-columns: minmax(0, 1fr) !important; }
   }
   /* ホバーのない端末では、外すボタンを常に出す */
   @media (hover: none) {
@@ -1054,7 +1055,7 @@
   function openFind() { fillFinds(); }
   function closeFind() { el.findmenu.hidden = true; }
 
-  // 空白・読点区切りでAND。全ての語を含むタイルだけを残す
+  // 空白・読点区切りでOR。いずれかの語を含むタイルを残す
   function applyFind() {
     var q = (el.find.value || "").trim().toLowerCase();
     var terms = q ? q.split(/[\s,\u3001]+/).filter(Boolean) : [];
@@ -1063,7 +1064,7 @@
       var nm = t.querySelector(".nm2"), lab = t.querySelector(".name");
       var hay = [t.dataset.id, nm ? nm.textContent : "", lab ? lab.textContent : "",
                  tagsOf(tkey(t)).join(" ")].join(" ").toLowerCase();
-      var ok = terms.every(function (w) { return hay.indexOf(w) >= 0; });
+      var ok = terms.some(function (w) { return hay.indexOf(w) >= 0; });
       t.classList.toggle("nomatch", !ok);
     });
   }
