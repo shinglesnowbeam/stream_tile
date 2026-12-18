@@ -147,7 +147,7 @@
   .dditem:hover { background: #2f2f37; }
   .dditem .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dditem .ct { color: var(--sub); font-size: 11px; }
-  .dditem .x { padding: 0 4px; color: var(--sub); border-radius: 3px; }
+  .dditem .x { padding: 0 4px; margin-left: 4px; color: var(--sub); border-radius: 3px; }
   .dditem .x:hover { color: #fff; background: #4a4a55; }
   .dditem .mv { padding: 0 3px; font-size: 10px; line-height: 1; color: var(--sub); border-radius: 3px; }
   .dditem .mv:hover { color: #fff; background: #4a4a55; }
@@ -1101,18 +1101,20 @@
     tagScope().list.forEach(function (n) {
       var d = document.createElement("div");
       d.className = "dditem";
+      var ln = tagScope().list, at = ln.indexOf(n);
+      var mv = function (dir, ch, tip, edge) {    // 名前の左右に置く。押し間違いを避ける配置
+        var b = document.createElement("span");
+        b.className = "mv" + (at === edge ? " end" : "");
+        b.textContent = ch; b.title = T(tip);
+        b.onclick = function (e) { e.stopPropagation(); moveTag(n, dir); fillTagMenu(tile, menu); };
+        d.appendChild(b);
+      };
+      mv(-1, "\u25b3", "tagUp", 0);
       var nm = document.createElement("span");
       nm.className = "nm";
       nm.textContent = (hasTag(k, n) ? "\u2713 " : "") + n;
       d.appendChild(nm);
-      var ln = tagScope().list;
-      [[-1, "\u25b2", "tagUp", 0], [1, "\u25bc", "tagDown", ln.length - 1]].forEach(function (o) {
-        var b = document.createElement("span");
-        b.className = "mv" + (ln.indexOf(n) === o[3] ? " end" : "");
-        b.textContent = o[1]; b.title = T(o[2]);
-        b.onclick = function (e) { e.stopPropagation(); moveTag(n, o[0]); fillTagMenu(tile, menu); };
-        d.appendChild(b);
-      });
+      mv(1, "\u25bd", "tagDown", ln.length - 1);
       var x = document.createElement("span");
       x.className = "x"; x.textContent = "\u00d7"; x.title = T("tagDel");
       x.onclick = function (e) { e.stopPropagation(); delTag(n); fillTagMenu(tile, menu); };
