@@ -195,6 +195,7 @@
   .tile .tag { position: absolute; left: 4px; top: 4px; padding: 1px 5px; border-radius: 3px;
           font-size: 10px; letter-spacing: .06em; background: rgba(0,0,0,.6); color: #cfcfd6; }
   .tile.yt .tag, .tile.ytc .tag { background: rgba(190,30,30,.8); color: #fff; }
+  .tile.tw .tag { background: rgba(145,70,255,.8); color: #fff; }   /* Twitch Purple #9146FF */
   .tile iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1;
           pointer-events: none; }
   .tile[data-mode="live"] iframe { pointer-events: auto; }
@@ -282,6 +283,8 @@
   <div class="row">
     <button id="apply" data-i18n="show" data-i18n-title="showTip">入力を適用</button>
     <button id="reload" data-i18n="refresh" data-i18n-title="refreshTip">↻</button>
+    <button id="sorttag" data-i18n="sortTag" data-i18n-title="sortTagTip">タグ順</button>
+    <button id="unsort" data-i18n="sortUndo" data-i18n-title="sortUndoTip" hidden>並びを戻す</button>
     <label><span data-i18n="cols">列</span>
       <input type="number" id="cols" min="1" max="8" value="4" style="width:52px"></label>
     <label><span data-i18n="autoRefresh">自動更新</span>
@@ -365,7 +368,7 @@
   var noCors = {};
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "find", "findmenu", "playall", "map", "mapbox"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "find", "findmenu", "playall", "map", "mapbox", "sorttag", "unsort"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -402,6 +405,8 @@
       tagBtn: "\uD83D\uDCD1", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
       tagDel: "このタグを全タイルから削除",
       tagUp: "上へ", tagDown: "下へ", playHere: "この枠で再生",
+      sortTag: "タグ順", sortTagTip: "先頭のタグの登録順に並べ替える。タグ無しは末尾",
+      sortUndo: "並びを戻す", sortUndoTip: "並べ替える直前の順序に戻す",
       tagRename: "タグ名を変更", tagRenameAsk: "新しいタグ名",
       fold: "入力欄をたたむ", unfold: "入力欄をひらく",
       collection: "コレクション",
@@ -476,6 +481,8 @@
       tagBtn: "\uD83D\uDCD1", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
       tagDel: "Delete this tag from every tile",
       tagUp: "Move up", tagDown: "Move down", playHere: "Play here",
+      sortTag: "Sort by tag", sortTagTip: "Order tiles by the first tag's place in the tag list; untagged last",
+      sortUndo: "Undo sort", sortUndoTip: "Restore the order from just before the sort",
       tagRename: "Rename tag", tagRenameAsk: "New tag name",
       fold: "Collapse the controls", unfold: "Expand the controls",
       collection: "Collection",
@@ -993,6 +1000,49 @@
       if (a.length) sc.map[k] = a; else delete sc.map[k];
     });
     save(); closeTagMenus(); keepScroll(paintTags);
+  }
+
+  var preSort = null;                        // 並べ替え直前の順序を1つだけ保持する
+
+  function sortByTag() {
+    var ln = tagScope().list, rank = {};
+    ln.forEach(function (n, i) { rank[n] = i; });
+    var tiles = Array.prototype.slice.call(el.wall.querySelectorAll(".tile"));
+    if (!tiles.length) return;
+    var pos = {};
+    tiles.forEach(function (t, i) { pos[tkey(t)] = i; });   // 同順位は今の並びを保つ
+    var rankOf = function (t) {
+      var a = tagsOf(tkey(t));
+      for (var i = 0; i < a.length; i++) {                  // 先頭のタグを優先する
+        if (rank[a[i]] !== undefined) return rank[a[i]];
+      }
+      return ln.length;                                     // タグ無しは末尾
+    };
+    preSort = items.slice();
+    tiles.sort(function (a, b) {
+      var d = rankOf(a) - rankOf(b);
+      return d !== 0 ? d : pos[tkey(a)] - pos[tkey(b)];
+    });
+    keepScroll(function () {
+      tiles.forEach(function (t) { el.wall.appendChild(t); });
+    });
+    syncOrder();
+    el.unsort.hidden = false;
+  }
+
+  function undoSort() {
+    if (!preSort) return;
+    var byKey = {};
+    Array.prototype.slice.call(el.wall.querySelectorAll(".tile")).forEach(function (t) { byKey[tkey(t)] = t; });
+    keepScroll(function () {
+      preSort.forEach(function (it) {
+        var t = byKey[it.p + ":" + it.k];
+        if (t) el.wall.appendChild(t);
+      });
+    });
+    preSort = null;
+    el.unsort.hidden = true;
+    syncOrder();
   }
 
   function moveTag(n, d) {                     // 登録順を1つ動かす
@@ -2060,6 +2110,8 @@
   el.detect.onchange = function () { evaluate(); save(); };
   el.playall.onchange = function () { applyPlayAll(); save(); };
   el.find.oninput = function () { applyFind(); fillFinds(); };
+  el.sorttag.onclick = function () { sortByTag(); };
+  el.unsort.onclick = function () { undoSort(); };
   el.find.onfocus = openFind;
   el.find.onkeydown = function (e) {
     if (e.key === "Enter") { addFind(el.find.value); closeFind(); }
