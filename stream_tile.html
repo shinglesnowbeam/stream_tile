@@ -425,7 +425,7 @@
       placeholderImg: "既定画像", loadFail: "読み込み失敗", cover: "扉絵", noKey: "APIキー未入力",
       stMain: "{0}件 / オフライン{1}", stFiltered: " / 条件外{0}", stUnits: " / APIユニット{0}",
       stNoHash: " / 画像比較不可 {0}", stUpdated: " / 更新 {0}",
-      costMain: "YouTube {0}ch / 1巡 {1}＋{2}＝{3}ユニット",
+      costMain: "YouTube チャンネル{0}件＋動画{1}件 / 1巡 {2}ユニット",
       costDay: " / {0}分間隔なら1日 {1}×{2}＝{3}（上限10,000）", costManual: " / 手動のみ",
       quotaStop: "割り当て超過でAPI停止中。回復 {0}",
       quotaHit: "割り当て超過。回復は {0} まで待つ（太平洋時間の深夜）",
@@ -502,7 +502,7 @@
       noKey: "no API key",
       stMain: "{0} items / {1} offline", stFiltered: " / {0} filtered", stUnits: " / {0} API units",
       stNoHash: " / no image compare: {0}", stUpdated: " / updated {0}",
-      costMain: "YouTube {0} ch / {1}+{2}={3} units per pass",
+      costMain: "YouTube: {0} channels + {1} videos / {2} units per pass",
       costDay: " / every {0} min: {1}×{2}={3} per day (limit 10,000)", costManual: " / manual only",
       quotaStop: "API paused, quota exceeded. Recovers {0}",
       quotaHit: "Quota exceeded. Wait until {0} (midnight Pacific Time)",
@@ -1583,6 +1583,12 @@
     });
   }
 
+  function vidTile(id) {
+    var ts = el.wall.querySelectorAll('.tile[data-p="yt"]');
+    for (var i = 0; i < ts.length; i++) if (ts[i].dataset.id === id) return ts[i];
+    return null;
+  }
+
   function ytvPass(tiles) {
     if (!tiles.length || !el.apikey.value.trim()) return Promise.resolve();
     var ids = tiles.map(function (t) { return t.dataset.id; });
@@ -1591,10 +1597,21 @@
     return pool(chunks, 2, function (c) {        // 50件で1ユニット
       return api("videos", { part: "snippet", id: c.join(",") })
         .then(function (j) {
+          var seen = {};
           (j.items || []).forEach(function (v) {
             var old = vidCache[v.id] || {};
             vidCache[v.id] = { cid: v.snippet.channelId, name: v.snippet.channelTitle,
                                icon: old.icon || "", ts: now };
+            seen[v.id] = 1;
+            var tile = vidTile(v.id);
+            if (!tile) return;
+            tile.dataset.ytlive = v.snippet.liveBroadcastContent === "live" ? "1" : "0";
+            tile.dataset.title = v.snippet.title;
+          });
+          c.forEach(function (id) {                 // 応答に無い＝削除・非公開
+            if (seen[id]) return;
+            var tile = vidTile(id);
+            if (tile) tile.dataset.ytlive = "0";
           });
         }, function (e) { msgRaw(e.message); });
     }).then(function () {
@@ -1618,7 +1635,7 @@
             });
           }, function (e) { msgRaw(e.message); });
       });
-    }).then(function () { applyVid(); save(); });
+    }).then(function () { applyVid(); evaluate(); save(); });
   }
 
   function refresh(force) {
@@ -1626,9 +1643,7 @@
     var all = Array.prototype.slice.call(el.wall.querySelectorAll(".tile"));
     var imgTiles = all.filter(function (x) { return x.dataset.p !== "ytc"; });
     var ytc = all.filter(function (x) { return x.dataset.p === "ytc"; });
-    var ytv = all.filter(function (x) {        // 名前とアイコンが未取得の動画タイル
-      return x.dataset.p === "yt" && !vidCache[x.dataset.id];
-    });
+    var ytv = all.filter(function (x) { return x.dataset.p === "yt"; });
 
     var gap = parseInt(el.apiiv.value, 10) * 60000;
     var due = force === true || (gap > 0 && t - lastApi >= gap);
@@ -1694,7 +1709,14 @@
 
     tiles.forEach(function (tile) {
       var off = false, why = "";
-      if (tile.dataset.err === "1") { off = true; why = T("loadFail"); }
+      if (tile.dataset.p === "yt" && tile.dataset.ytlive === "0") {
+        off = true; why = T("noStream");        // 配信が終わった動画
+      }
+      else if (tile.dataset.p === "yt" && tile.dataset.ytlive === "1" &&
+               !titleOK(tile.dataset.title)) {
+        off = true; why = T("filteredOut");
+      }
+      else if (tile.dataset.err === "1") { off = true; why = T("loadFail"); }
       else if (el.detect.checked && tile.dataset.hash && dup[tile.dataset.hash]) { off = true; why = T("placeholderImg"); }
       tile.classList.toggle("off", off);
       tile.title = tile.dataset.id + " / " +
@@ -1707,11 +1729,12 @@
 
   function estimate() {
     var n = items.filter(function (x) { return x.p === "ytc"; }).length;
-    if (!n) { el.cost.textContent = ""; return; }
-    var per = n + Math.ceil(n * PER_CH / 50);
+    var v = items.filter(function (x) { return x.p === "yt"; }).length;
+    if (!n && !v) { el.cost.textContent = ""; return; }
+    var per = n + Math.ceil(n * PER_CH / 50) + Math.ceil(v / 50);   // 動画は50件で1ユニット
     var gap = parseInt(el.apiiv.value, 10);
     var day = gap > 0 ? Math.round(per * (1440 / gap)) : 0;
-    el.cost.textContent = F("costMain", n, n, Math.ceil(n * PER_CH / 50), per) +
+    el.cost.textContent = F("costMain", n, v, per) +
       (gap > 0 ? F("costDay", gap, per, Math.round(1440 / gap), day) : T("costManual"));
   }
 
