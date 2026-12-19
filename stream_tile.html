@@ -152,6 +152,10 @@
   .dditem .mv { padding: 0 3px; font-size: 10px; line-height: 1; color: var(--sub); border-radius: 3px; }
   .dditem .mv:hover { color: #fff; background: #4a4a55; }
   .dditem .mv.end { opacity: .25; pointer-events: none; }
+  /* タグメニュー：△を左端、▽を×の手前に固定幅で置き、名前はその間で中央揃え */
+  .tagmenu .dditem .nm { text-align: center; position: relative; padding: 0 16px; }
+  .tagmenu .dditem .nm.on::before { content: "\2713"; position: absolute; left: 0; }   /* ✓は名前の中央揃えに含めない */
+  .tagmenu .dditem .mv { flex: none; width: 14px; text-align: center; }
   .ddfoot { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
   #status { color: var(--sub); margin-left: auto; font-variant-numeric: tabular-nums; }
   #err { color: #e08a8a; font-size: 12px; margin-right: auto; }
@@ -170,10 +174,17 @@
           border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; line-height: 15px;
           cursor: pointer; }
   .chip:hover { background: #33333c; color: #fff; }
+  /* 一時的に隠したタイルのID。タイル列の直下に1列で並べ、押すと戻す（画面に固定しない） */
+  #hiddenbar { display: flex; gap: 4px; align-items: center;
+          padding: 0 6px 6px;
+          white-space: nowrap; overflow-x: auto; font-size: 12px; }
+  #hiddenbar[hidden] { display: none; }
+  #hiddenbar .hlabel { color: var(--sub); flex: none; }
+  #hiddenbar button { flex: none; font-size: 12px; padding: 0 6px; line-height: 18px; }
   .tagtoggle { font-size: 12px; padding: 0 5px; line-height: 17px; }
   .tagtoggle::after { content: " \25BE"; color: var(--sub); }
   .tagmenu { position: absolute; right: 4px; bottom: 24px; z-index: 30;
-          min-width: 160px; max-width: 260px; max-height: 50vh; overflow-y: auto;
+          min-width: 160px; max-width: 260px; max-height: 50vh; overflow-y: auto;   /* 高さと向きは開くときに placeTagMenu で決める */
           overscroll-behavior: contain; padding: 4px;
           background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
           box-shadow: 0 6px 18px rgba(0,0,0,.5); }
@@ -212,6 +223,10 @@
           font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif; }
   .tile:hover .pinbtn { opacity: 1; }
   .tile.pin .pinbtn { opacity: 1; color: #aeaef5; }
+  /* 一時停止の記号は文字だと2本の棒がくっつくため、枠線で描いて間を空ける */
+  .tile .pinbtn.playing::before { content: ""; display: inline-block; width: 10px; height: 10px;
+          box-sizing: border-box; border-left: 3px solid currentColor; border-right: 3px solid currentColor;
+          vertical-align: middle; position: relative; top: -1px; }
   #mapbox { margin-top: 6px; }
   #mapbox summary { color: var(--sub); cursor: pointer; font-size: 12px; }
   #map { width: 100%; margin-top: 4px; }
@@ -263,6 +278,8 @@
   @media (hover: none) {
     .tile { cursor: default; }
     .tile .del { opacity: .85; width: 26px; height: 26px; line-height: 24px; }
+    /* 指で押すため、外すボタンと同じ大きさにする */
+    .tile .pinbtn { opacity: .85; width: 26px; height: 26px; line-height: 24px; right: 32px; }
   }
 </style>
 </head>
@@ -298,7 +315,7 @@
     </label>
     <label><input type="checkbox" id="hideoff"> <span data-i18n="hideOff">オフラインを隠す</span></label>
     <label><input type="checkbox" id="detect" checked> <span data-i18n="detect">画像比較で判定</span></label>
-    <label><input type="checkbox" id="playall"> <span data-i18n="playAll">全部再生</span></label>
+    <label><input type="checkbox" id="playall"> <span data-i18n="playAll">YT窓全て再生</span></label>
     <label><span data-i18n="language">言語</span>
       <select id="lang">
         <option value="auto">Auto</option>
@@ -343,6 +360,7 @@
   <div id="grip" role="button" tabindex="0" aria-expanded="true" title=""></div>
 </header>
 <div id="wall"></div>
+<div id="hiddenbar" hidden></div>
 
 <script>
 (function () {
@@ -369,7 +387,7 @@
   var noCors = {};
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "find", "findmenu", "playall", "map", "mapbox", "sorttag", "unsort", "withtags"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "find", "findmenu", "playall", "map", "mapbox", "sorttag", "unsort", "withtags", "hiddenbar"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -384,7 +402,7 @@
       refreshTip: "画像を取り直す。APIも1巡ぶん消費する", cols: "列", autoRefresh: "自動更新",
       ivNone: "なし", iv30: "30秒", iv60: "60秒", iv180: "3分", iv600: "10分",
       hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
-      playAll: "全部再生",
+      playAll: "YT窓全て再生",
       mapTitle: "変換結果（@ハンドル → チャンネルID）",
       pinOn: "再生する", pinOff: "再生を止める",
       apiKey: "YouTube APIキー",
@@ -400,7 +418,8 @@
       clearCache: "全チャンネルを再取得（1件1ユニット）",
       clearCacheTip: "保存してあるチャンネルIDの対応表を破棄して取り直す。チャンネル数と同じユニットを消費する",
       remove: "外す",
-      hideNow: "一時的に隠す", hideTip: "再読み込みか「反映」で戻る",
+      hideNow: "一時的に隠す", hideTip: "画面下の一覧で押すか、再読み込み・入力の適用で戻る",
+      hiddenLabel: "隠したタイル", unhideTip: "押すと元の位置に戻す",
       keyOver: "入力済みのAPIキーをファイルの内容で上書きするか",
       stHidden: " / 非表示{0}",
       tagBtn: "\uD83D\uDCD1", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
@@ -474,7 +493,7 @@
       refreshTip: "Refetch the images; costs one API pass", cols: "Columns", autoRefresh: "Auto refresh",
       ivNone: "off", iv30: "30 s", iv60: "60 s", iv180: "3 min", iv600: "10 min",
       hideOff: "Hide offline", detect: "Detect by image", language: "Language",
-      playAll: "Play all",
+      playAll: "Play all YT",
       mapTitle: "Resolved handles (@handle to channel ID)",
       pinOn: "Keep playing", pinOff: "Stop playing",
       apiKey: "YouTube API key",
@@ -490,7 +509,8 @@
       clearCache: "Re-resolve all channels (1 unit each)",
       clearCacheTip: "Discard the stored channel-ID table and fetch it again. Costs one unit per channel.",
       remove: "Remove",
-      hideNow: "Hide for now", hideTip: "Comes back on reload or Apply",
+      hideNow: "Hide for now", hideTip: "Click it in the bar at the bottom, or reload / Apply input, to bring it back",
+      hiddenLabel: "Hidden", unhideTip: "Click to bring it back",
       keyOver: "Overwrite the API key already entered?",
       stHidden: " / {0} hidden",
       tagBtn: "\uD83D\uDCD1", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
@@ -591,6 +611,7 @@
     n = document.querySelectorAll("[data-i18n-html]");
     for (i = 0; i < n.length; i++) n[i].innerHTML = T(n[i].getAttribute("data-i18n-html"));
     if (lastMsg) el.err.textContent = F.apply(null, lastMsg);
+    if (hidden) paintHidden();        // 隠したタイル一覧の見出しも訳し直す
   }
 
   var keyOk = null;            // null:未確認 true:通信成功 false:失敗
@@ -862,7 +883,8 @@
     var b = tile.querySelector(".pinbtn");
     if (!b) return;
     var on = tile.dataset.mode === "live";
-    b.textContent = on ? "\u275a\u275a" : "\u25b6\ufe0e";   // 絵文字字形を避ける
+    b.textContent = on ? "" : "\u25b6\ufe0e";   // 絵文字字形を避ける。停止記号はCSSで描く
+    b.classList.toggle("playing", on);
     b.title = T(on ? "pinOff" : "pinOn");
   }
 
@@ -1175,6 +1197,18 @@
       .forEach(function (t) { t.style.zIndex = ""; });
   }
 
+  // 上に開くと画面上端で切れる場合がある。上下の空きを測り、広い側へ開いて高さを収める
+  function placeTagMenu(bar, menu) {
+    var r = bar.getBoundingClientRect(), M = 8;
+    var up = r.bottom - 24 - M;                       // 上に開いたときの最大高さ（bottom: 24px 基準）
+    var down = window.innerHeight - r.bottom - M;     // 下に開いたときの最大高さ
+    var need = menu.scrollHeight;
+    var goUp = up >= need || up >= down;
+    menu.style.top = goUp ? "" : "100%";
+    menu.style.bottom = goUp ? "" : "auto";
+    menu.style.maxHeight = Math.max(120, goUp ? up : down) + "px";
+  }
+
   function fillTagMenu(tile, menu) {
     menu.textContent = "";
     var k = tkey(tile);
@@ -1192,7 +1226,8 @@
       mv(-1, "\u25b3", "tagUp", 0);
       var nm = document.createElement("span");
       nm.className = "nm";
-      nm.textContent = (hasTag(k, n) ? "\u2713 " : "") + n;
+      nm.textContent = n;
+      if (hasTag(k, n)) nm.classList.add("on");
       d.appendChild(nm);
       mv(1, "\u25bd", "tagDown", ln.length - 1);
       var x = document.createElement("span");
@@ -1217,13 +1252,43 @@
   var hidden = {};              // 一時的に隠したタイル。保存しない
 
   function hideTile(tile) {
-    hidden[tkey(tile)] = 1;
+    hidden[tkey(tile)] = tile;  // 隠した順に並ぶ
     tile.style.display = "none";
+    paintHidden();
     status();
+  }
+
+  function unhideTile(k) {
+    var tile = hidden[k];
+    if (!tile) return;
+    delete hidden[k];
+    tile.style.display = "";
+    paintHidden();
+    status();
+  }
+
+  function paintHidden() {
+    var bar = el.hiddenbar, ks = Object.keys(hidden);
+    bar.textContent = "";
+    bar.hidden = !ks.length;
+    if (!ks.length) return;
+    var lab = document.createElement("span");
+    lab.className = "hlabel";
+    lab.textContent = T("hiddenLabel");
+    bar.appendChild(lab);
+    ks.forEach(function (k) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = hidden[k].dataset.id;
+      b.title = T("unhideTip");
+      b.onclick = function () { unhideTile(k); };
+      bar.appendChild(b);
+    });
   }
 
   function build() {
     hidden = {};                // 作り直しで元に戻す
+    paintHidden();
     frozen = [];                  // タイルを作り直すので保持も捨てる
     el.wall.textContent = "";
     items.forEach(function (it) {
@@ -1274,6 +1339,7 @@
         pz.title = T("playHere");
         pz.onclick = function (ev) {
           ev.preventDefault(); ev.stopPropagation();
+          tile.classList.add("pin"); unlist(tile);    // 右下から再生した場合と同じ扱いにする
           play(tile, "live");
         };
         media.appendChild(pz);
@@ -1331,6 +1397,7 @@
           fillTagMenu(tile, menu);
           menu.hidden = false;
           tile.style.zIndex = "40";         // 隣のタイルより前に出す
+          placeTagMenu(bar, menu);
         }
       };
       bar.appendChild(tbtn);
