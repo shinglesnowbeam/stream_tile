@@ -333,6 +333,7 @@
     <button id="import" data-i18n="importBtn">インポート</button>
     <input type="file" id="file" accept="application/json,.json" style="display:none">
     <label><input type="checkbox" id="withkey"> <span data-i18n="withKey">書き出しにAPIキーを含める（パスフレーズで暗号化）</span></label>
+    <label data-i18n-title="withTagsTip" title="タグは人に付けるラベルのため、平文では書き出さない。含める場合は必ず暗号化する"><input type="checkbox" id="withtags"> <span data-i18n="withTags">書き出しにタグを含める（パスフレーズで暗号化）</span></label>
   </div>
   <div class="row"><span id="cost" style="color:#8e8e96;font-size:12px"></span></div>
   <details id="mapbox">
@@ -368,7 +369,7 @@
   var noCors = {};
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "find", "findmenu", "playall", "map", "mapbox", "sorttag", "unsort"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "find", "findmenu", "playall", "map", "mapbox", "sorttag", "unsort", "withtags"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -437,6 +438,20 @@
       encFail: "暗号化に失敗: {0}",
       exportedEnc: "設定を書き出した（APIキーは暗号化して同梱）",
       exportedPlain: "設定を書き出した（APIキーは含めない）",
+      withTags: "書き出しにタグを含める（パスフレーズで暗号化）",
+      withTagsTip: "タグは人に付けるラベルのため、平文では書き出さない。含める場合は必ず暗号化する",
+      exp00: "設定を書き出した（APIキー・タグは含めない）",
+      exp10: "設定を書き出した（APIキーは暗号化して同梱、タグは含めない）",
+      exp01: "設定を書き出した（タグは暗号化して同梱、APIキーは含めない）",
+      exp11: "設定を書き出した（APIキー・タグとも暗号化して同梱）",
+      noCryptoTags: "この環境では暗号化できない（crypto.subtleが使えない）ためタグを含めずに書き出す",
+      noCryptoBoth: "この環境では暗号化できない（crypto.subtleが使えない）ためAPIキーとタグを含めずに書き出す",
+      decBothOk: "APIキーとタグを復号した", decBothFail: "パスフレーズが違う。APIキーとタグ以外は読み込み済み。手元のタグは残した",
+      passImportAll: "パスフレーズ。空欄ならAPIキーとタグを読み込まない",
+      passImportTags: "タグのパスフレーズ。空欄ならタグを読み込まない",
+      tagEnc: " / タグは暗号化されている",
+      tagNoCrypto: " / 暗号化タグは復号できない（crypto.subtleが使えない）",
+      tagDecOk: "タグを復号した", tagDecFail: "パスフレーズが違う。タグは読み込まず、手元のタグを残した",
       impBadJson: "読み込み失敗: JSONとして解釈できない",
       impNotOurs: "読み込み失敗: このツールの設定ファイルではない",
       impFileFail: "読み込み失敗: ファイルを開けない",
@@ -514,6 +529,20 @@
       encFail: "Encryption failed: {0}",
       exportedEnc: "Settings exported (API key encrypted)",
       exportedPlain: "Settings exported (API key not included)",
+      withTags: "Include tags in export (encrypted with a passphrase)",
+      withTagsTip: "Tags are labels put on people, so they are never exported in plain text. Including them always encrypts them.",
+      exp00: "Settings exported (API key and tags not included)",
+      exp10: "Settings exported (API key encrypted; tags not included)",
+      exp01: "Settings exported (tags encrypted; API key not included)",
+      exp11: "Settings exported (API key and tags encrypted)",
+      noCryptoTags: "This environment cannot encrypt (crypto.subtle unavailable); exporting without tags",
+      noCryptoBoth: "This environment cannot encrypt (crypto.subtle unavailable); exporting without the API key and tags",
+      decBothOk: "API key and tags decrypted", decBothFail: "Wrong passphrase. Everything except the API key and tags was imported; your current tags were kept.",
+      passImportAll: "Passphrase. Leave empty to skip the API key and tags.",
+      passImportTags: "Passphrase for the tags. Leave empty to skip the tags.",
+      tagEnc: " / tags are encrypted",
+      tagNoCrypto: " / cannot decrypt the tags (crypto.subtle unavailable)",
+      tagDecOk: "Tags decrypted", tagDecFail: "Wrong passphrase. Tags were not imported; your current tags were kept.",
       impBadJson: "Import failed: not valid JSON",
       impNotOurs: "Import failed: not a settings file for this tool",
       impFileFail: "Import failed: cannot read the file",
@@ -1851,18 +1880,26 @@
       items: items, cols: el.cols.value, iv: el.iv.value,
       hideoff: el.hideoff.checked, detect: el.detect.checked,
       titlefilter: el.titlefilter.value, apiiv: el.apiiv.value,
-      chCache: chCache, presets: presets, tagSets: tagSets
+      chCache: chCache, presets: presets
     };
-    if (el.withkey.checked && el.apikey.value.trim()) {
-      if (!hasCrypto()) {
-        msg("noCrypto");
-      } else {
-        var pass = prompt(T("passExport"));
-        if (pass === null) { msg("exportAbort"); return; }
-        if (!pass) { msg("passEmpty"); return; }
-        try { o.apikeyEnc = await encKey(el.apikey.value, pass); }
-        catch (e) { msg("encFail", e.message); return; }
+    // タグは人に付けるラベルなので、平文では決して書き出さない。含めるのは暗号化できたときだけ
+    var wantKey = el.withkey.checked && !!el.apikey.value.trim();
+    var wantTags = el.withtags.checked && Object.keys(tagSets).some(function (k) {
+      return tagSets[k].list.length || Object.keys(tagSets[k].map).length;
+    });
+    if ((wantKey || wantTags) && !hasCrypto()) {
+      msg(wantKey && wantTags ? "noCryptoBoth" : wantKey ? "noCrypto" : "noCryptoTags");
+      wantKey = wantTags = false;
+    }
+    if (wantKey || wantTags) {
+      var pass = prompt(T("passExport"));
+      if (pass === null) { msg("exportAbort"); return; }
+      if (!pass) { msg("passEmpty"); return; }
+      try {
+        if (wantKey) o.apikeyEnc = await encKey(el.apikey.value, pass);
+        if (wantTags) o.tagSetsEnc = await encKey(JSON.stringify(tagSets), pass);
       }
+      catch (e) { msg("encFail", e.message); return; }
     }
     var blob = new Blob([JSON.stringify(o, null, 1)], { type: "application/json" });
     var a = document.createElement("a");
@@ -1872,7 +1909,7 @@
       z(d.getHours()) + z(d.getMinutes()) + ".json";
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    msg(o.apikeyEnc ? "exportedEnc" : "exportedPlain");
+    msg("exp" + (o.apikeyEnc ? 1 : 0) + (o.tagSetsEnc ? 1 : 0));
   }
 
   function plain(o) {                     // 継承汚染を避けて自前の対応表にする
@@ -1919,22 +1956,14 @@
         keyOk = null; keyState();
         keyNote = T("keyPlain");
       }
-    } else if (o.apikeyEnc) {
-      keyNote = T("keyEnc");
-      if (!hasCrypto()) {
-        keyNote = T("keyNoCrypto");
-      } else {
-        var pass = prompt(T("passImport"));
-        if (pass) {
-          decKey(o.apikeyEnc, pass).then(function (plain) {
-            el.apikey.value = plain;
-            save();
-            msg("decOk");
-          }, function () {
-            msg("decFail");
-          });
-        }
-      }
+    }
+    var encTags = o.tagSetsEnc && typeof o.tagSetsEnc === "object" ? o.tagSetsEnc : null;
+    var encKeyObj = !(typeof o.apikey === "string" && o.apikey) && o.apikeyEnc ? o.apikeyEnc : null;
+    var pass = "";
+    if (encKeyObj) keyNote = T(hasCrypto() ? "keyEnc" : "keyNoCrypto");
+    if (encTags) keyNote += T(hasCrypto() ? "tagEnc" : "tagNoCrypto");
+    if ((encKeyObj || encTags) && hasCrypto()) {     // 1つのパスフレーズで両方を解く
+      pass = prompt(T(encKeyObj && encTags ? "passImportAll" : encKeyObj ? "passImport" : "passImportTags")) || "";
     }
     if (Array.isArray(o.presets)) {
       presets = o.presets.filter(function (x) {
@@ -1953,7 +1982,14 @@
       });
       return { list: strs(v && v.list), map: out };
     };
-    if (o.tagSets) {
+    var takeTags = function (raw) {
+      var ts = plain(raw), got = {};
+      Object.keys(ts).forEach(function (k) { got[k] = scope1(ts[k]); });
+      tagSets = got;
+    };
+    if (encTags) {
+      // 暗号化タグは復号できた場合だけ差し替える。失敗・空欄なら手元のタグを残す
+    } else if (o.tagSets) {                              // 旧形式の平文（自分の古い書き出しの読み込み用）
       var ts = plain(o.tagSets), got = {};
       Object.keys(ts).forEach(function (k) { got[k] = scope1(ts[k]); });
       tagSets = got;
@@ -1979,6 +2015,25 @@
     setTimer();
     save(); estimate(); build();
     msg("impOk", items.length, keyNote);
+    if (pass && (encKeyObj || encTags)) {
+      var kOk = null, tOk = null;                        // null は対象外
+      var pk = encKeyObj ? decKey(encKeyObj, pass).then(function (plain) {
+        el.apikey.value = plain;
+        keyOk = null; keyState();
+        kOk = true;
+      }, function () { kOk = false; }) : Promise.resolve();
+      var pt = encTags ? decKey(encTags, pass).then(function (txt) {
+        takeTags(JSON.parse(txt));
+        keepScroll(paintTags);
+        tOk = true;
+      }).catch(function () { tOk = false; }) : Promise.resolve();
+      Promise.all([pk, pt]).then(function () {
+        save();
+        if (kOk !== null && tOk !== null) msg(kOk && tOk ? "decBothOk" : !kOk && !tOk ? "decBothFail" : kOk ? "tagDecFail" : "decFail");
+        else if (kOk !== null) msg(kOk ? "decOk" : "decFail");
+        else msg(tOk ? "tagDecOk" : "tagDecFail");
+      });
+    }
   }
 
   // ---- チャンネルのセット。件数の上限なし ----
