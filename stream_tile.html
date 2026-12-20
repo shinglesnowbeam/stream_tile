@@ -104,7 +104,7 @@
   default-src 'none';
   script-src 'unsafe-inline';
   style-src 'unsafe-inline';
-  img-src https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
+  img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
   connect-src https://www.googleapis.com;
   frame-src https://www.youtube.com;
@@ -128,6 +128,10 @@
   button:hover { background: #35353d; }
   label { color: var(--sub); display: flex; gap: 4px; align-items: center; }
   .row.end { justify-content: flex-end; }
+  /* 入力欄を書き換えて未適用のとき、適用ボタンを目立たせる */
+  #apply.pending { background: #3a5fb8; border-color: #6d8fe0; color: #fff; }
+  .srcnote { color: #f0c36a; font-size: 12px; }
+  .srcnote[hidden] { display: none; }
   .keybtn.none { color: #e8b4a4; border-color: #8c4a38; background: #3a2420; }
   .keybtn.ok { color: #a6e3c2; border-color: #2f6b50; background: #1d3a2d; }
   .dd { position: relative; display: inline-block; }
@@ -281,12 +285,91 @@
     /* 指で押すため、外すボタンと同じ大きさにする */
     .tile .pinbtn { opacity: .85; width: 26px; height: 26px; line-height: 24px; right: 32px; }
   }
+  /* ---- 「すべて」（名簿）画面。タイルの壁とは別に、明るいグレーで描く ---- */
+  body.rosteropen { overflow: hidden; }
+  #roster { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
+          --rbg: #d8d8d8; --rpanel: #e8e8ea; --rline: #b0b0b6; --rfg: #1c1c1f; --rsub: #55555c;
+          background: var(--rbg); color: var(--rfg); }
+  #roster[hidden] { display: none; }
+  #roster button, #roster input { background: #f4f4f6; color: var(--rfg); border: 1px solid var(--rline); }
+  #roster button:hover { background: #ffffff; }
+  #roster .rhead { display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+          border-bottom: 1px solid var(--rline); background: var(--rpanel); }
+  #roster .rhead h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  #roster .rhead .rcount { color: var(--rsub); }
+  #roster .rhead .rclose { margin-left: auto; font-size: 16px; line-height: 1; padding: 4px 10px; }
+  /* 開いた直後は人をタイルで並べる。押すと詳細に切り替わる */
+  #roster .rbody { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #roster .rlist { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #roster.detail .rlist { display: none; }
+  #roster:not(.detail) .rdetail { display: none; }
+  #roster .rtools { display: flex; gap: 6px; padding: 10px 12px; }
+  #roster .rtools input { flex: 0 1 360px; min-width: 0; }
+  #roster .rtools button { white-space: nowrap; }
+  #roster .rul { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 16px;
+          display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-content: start; }
+  #roster .rrow { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px 10px;
+          border-radius: 6px; cursor: pointer; background: var(--rpanel); border: 1px solid var(--rline); min-width: 0; }
+  #roster .rrow:hover { background: #ffffff; }
+  #roster .rrow.sel { border-color: #3a6fd8; }
+  #roster .rrow .ricon { width: 56px; height: 56px; font-size: 22px; }
+  #roster .rrow .rnm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  #roster .rrow .rpf { display: flex; gap: 4px; }
+  #roster .rrow .rpf span { font-size: 10px; font-weight: 700; padding: 0 4px; border-radius: 3px; color: #fff; }
+  #roster .rrow .rpf .tw { background: #9146ff; }
+  #roster .rrow .rpf .yt { background: #d43a3a; }
+  #roster .ricon { width: 28px; height: 28px; border-radius: 50%; flex: none; object-fit: cover;
+          background: #a8a8b0; color: #fff; display: inline-flex; align-items: center; justify-content: center;
+          font-size: 13px; font-weight: 600; }
+  #roster .ricon.big { width: 64px; height: 64px; font-size: 26px; }
+  /* アイコンの差し替え。押す・落とす・貼り付けで画像を入れる */
+  #roster .riconbox { position: relative; flex: none; width: 64px; height: 64px; border-radius: 50%; cursor: pointer; }
+  #roster .riconbox .rover { position: absolute; inset: 0; border-radius: 50%; display: flex; align-items: center;
+          justify-content: center; background: rgba(0,0,0,.45); color: #fff; font-size: 11px; opacity: 0; transition: opacity .12s; }
+  #roster .riconbox:hover .rover, #roster .riconbox.drop .rover { opacity: 1; }
+  #roster .riconbox.drop { outline: 2px dashed #3a6fd8; outline-offset: 3px; }
+  #roster .riconcol { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+  #roster .riconcol .rclr { font-size: 11px; color: var(--rsub); cursor: pointer; background: none; border: none; padding: 0; }
+  #roster .riconcol .rclr:hover { text-decoration: underline; background: none; }
+  #roster .rdetail { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px; }
+  #roster .rempty { color: var(--rsub); padding: 24px; }
+  #roster .rtop { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  #roster .rtop input.rname { font-size: 16px; padding: 5px 8px; width: min(420px, 100%); }
+  #roster .rsec { margin-bottom: 16px; }
+  #roster .rsec h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--rsub); }
+  #roster .rchips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #roster .rchip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 8px;
+          border-radius: 4px; border: 1px solid var(--rline); background: #fafafa; }
+  #roster .rchip .pf { font-size: 10px; font-weight: 700; padding: 0 4px; border-radius: 3px; color: #fff; }
+  #roster .rchip .pf.tw { background: #9146ff; }
+  #roster .rchip .pf.yt { background: #d43a3a; }
+  #roster .rchip a { color: var(--rfg); text-decoration: none; }
+  #roster .rchip a:hover { text-decoration: underline; }
+  #roster .rchip.ev { background: #dde7f7; border-color: #7a96c8; border-radius: 12px; }   /* 参加イベント。タグと見分ける */
+  #roster .rchip .x { cursor: pointer; color: var(--rsub); padding: 0 4px; border-radius: 3px; }
+  #roster .rchip .x:hover { background: #c4c4ca; color: #000; }
+  #roster .radd { display: flex; gap: 6px; margin-top: 8px; }
+  #roster .radd input { width: min(420px, 100%); }
+  #roster .rnote { color: var(--rsub); font-size: 11px; margin-top: 4px; }
+  #roster .rdel { margin-top: 24px; color: #8a2a1a; }
+  #roster .rback { display: inline-block; margin-bottom: 12px; }
+  #roster .dd { position: relative; display: inline-block; }
+  #roster .rmenu { position: absolute; left: 0; top: 100%; z-index: 5; margin-top: 2px; min-width: 200px;
+          max-height: 50vh; overflow-y: auto; background: #f4f4f6; border: 1px solid var(--rline);
+          border-radius: 4px; padding: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  #roster .rmenu[hidden] { display: none; }
+  #roster .rmenu .dditem:hover { background: #dcdce2; }
+  #roster .rmenu .ddfoot { border-top: 1px solid var(--rline); }
+  .dditem.ddall { border-bottom: 1px solid var(--line); font-weight: 600; }
+  @media (max-width: 430px) {
+    #roster .rul { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); padding: 0 8px 12px; }
+  }
 </style>
 </head>
 <body>
 <header>
   <div class="row" style="margin-top:0">
-    <span data-i18n="collection">コレクション</span>
+    <span data-i18n="event">リスト</span>
     <span class="dd">
       <button id="colltoggle" type="button"></button>
       <div id="collmenu" hidden></div>
@@ -299,6 +382,7 @@
   <textarea id="src" spellcheck="false" data-i18n-ph="srcPh"></textarea>
   <div class="row">
     <button id="apply" data-i18n="show" data-i18n-title="showTip">入力を適用</button>
+    <span id="srcnote" class="srcnote" data-i18n="srcPending" hidden>入力欄の変更は未適用</span>
     <button id="reload" data-i18n="refresh" data-i18n-title="refreshTip">↻</button>
     <button id="sorttag" data-i18n="sortTag" data-i18n-title="sortTagTip">タグ順</button>
     <button id="unsort" data-i18n="sortUndo" data-i18n-title="sortUndoTip" hidden>並びを戻す</button>
@@ -361,6 +445,7 @@
 </header>
 <div id="wall"></div>
 <div id="hiddenbar" hidden></div>
+<div id="roster" hidden></div>
 
 <script>
 (function () {
@@ -387,7 +472,7 @@
   var noCors = {};
 
   var el = {};
-  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "find", "findmenu", "playall", "map", "mapbox", "sorttag", "unsort", "withtags", "hiddenbar"].forEach(function (id) {
+  ["src", "wall", "cols", "iv", "hideoff", "detect", "status", "apikey", "apikeybtn", "err", "titlefilter", "apiiv", "cost", "withkey", "file", "lang", "grip", "colltoggle", "collmenu", "find", "findmenu", "playall", "map", "mapbox", "sorttag", "unsort", "withtags", "hiddenbar", "roster", "srcnote"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -429,18 +514,30 @@
       sortUndo: "並びを戻す", sortUndoTip: "並べ替える直前の順序に戻す",
       tagRename: "タグ名を変更", tagRenameAsk: "新しいタグ名",
       fold: "入力欄をたたむ", unfold: "入力欄をひらく",
-      collection: "コレクション",
+      event: "リスト",
+      srcPending: "入力欄の変更は未適用",
+      switchAsk: "「{0}」に保存していない変更がある。破棄して切り替えるか",
+      allLabel: "すべて", rosterCount: "{0}人", rosterSearch: "名前・IDで絞り込み", rosterClose: "閉じる（Esc）",
+      rosterBack: "\u2190 一覧へ", rosterAdd: "\uff0b 追加", rosterNew: "新しい人", rosterEmpty: "左の一覧から選ぶ",
+      nameLabel: "名前", srcLabel: "配信先", srcAddPh: "URL・@ハンドル・チャンネルID・Twitch IDを入力してEnter",
+      srcNote: "追加した配信先は、この人が入っている全リストにも入る", srcDelTip: "この配信先を外す（全リストからも外す）",
+      srcMoved: "{0} は別の人に登録されていたため、こちらへ移した",
+      evLabel: "入っているリスト", evAdd: "\uff0b リスト", evNew: "\uff0b 新しいリスト", evNone: "どのリストにも入っていない",
+      evDelTip: "このリストから外す", evNewAsk: "新しいリストの名前を入力",
+      iconSet: "画像を変更", iconTip: "クリックで選ぶ／画像をドロップ／Ctrl+V で貼り付け", iconClr: "画像を外す",
+      iconBad: "画像として読めなかった",
+      rosterDel: "この人を「すべて」から削除", rosterDelAsk: "「{0}」を「すべて」と全リストから削除するか",
       findPh: "検索（名前・ID・タグ）",
-      findDel: "この履歴を消す", presetDel: "このコレクションを削除",
+      findDel: "この履歴を消す", presetDel: "このリストを削除",
       presetOver: "上書き保存：{0}",
       presetSaveItem: "＋ 別名で保存",
       presetNew: "（未選択）",
-      presetAsk: "新しいコレクションの名前を入力",
-      presetDupAsk: "同じ名前のコレクションがある。上書きするか",
+      presetAsk: "新しいリストの名前を入力",
+      presetDupAsk: "同じ名前のリストがある。上書きするか",
       presetDirty: "未保存の変更あり",
-      presetSaved: "セット「{0}」を保存した（{1}件）",
-      presetDeleted: "セット「{0}」を削除した",
-      presetLoaded: "セット「{0}」を読み込んだ（{1}件）",
+      presetSaved: "リスト「{0}」を保存した（{1}件）",
+      presetDeleted: "リスト「{0}」を削除した",
+      presetLoaded: "リスト「{0}」を読み込んだ（{1}件）",
       live: "配信中", liveFrame: "_live画像", noStream: "配信なし", apiStopped: "API停止中", filteredOut: "条件外",
       placeholderImg: "既定画像", loadFail: "読み込み失敗", cover: "扉絵", noKey: "APIキー未入力",
       stMain: "{0}件 / オフライン{1}", stFiltered: " / 条件外{0}", stUnits: " / APIユニット{0}",
@@ -520,18 +617,30 @@
       sortUndo: "Undo sort", sortUndoTip: "Restore the order from just before the sort",
       tagRename: "Rename tag", tagRenameAsk: "New tag name",
       fold: "Collapse the controls", unfold: "Expand the controls",
-      collection: "Collection",
+      event: "List",
+      srcPending: "Text box changes not applied yet",
+      switchAsk: "\"{0}\" has unsaved changes. Discard them and switch?",
+      allLabel: "All", rosterCount: "{0} people", rosterSearch: "Filter by name or ID", rosterClose: "Close (Esc)",
+      rosterBack: "\u2190 List", rosterAdd: "+ Add", rosterNew: "New person", rosterEmpty: "Pick someone on the left",
+      nameLabel: "Name", srcLabel: "Channels", srcAddPh: "Paste a URL, @handle, channel ID or Twitch ID and press Enter",
+      srcNote: "A channel added here is also added to every list this person is in", srcDelTip: "Remove this channel (also from every list)",
+      srcMoved: "{0} belonged to someone else and was moved here",
+      evLabel: "In lists", evAdd: "+ List", evNew: "+ New list", evNone: "Not in any list",
+      evDelTip: "Remove from this list", evNewAsk: "Name for the new list",
+      iconSet: "Change", iconTip: "Click to choose, drop an image, or paste with Ctrl+V", iconClr: "Remove image",
+      iconBad: "Could not read that as an image",
+      rosterDel: "Delete this person", rosterDelAsk: "Delete \"{0}\" from All and from every list?",
       findPh: "Search (name, ID or tag)",
-      findDel: "Delete this entry", presetDel: "Delete this collection",
+      findDel: "Delete this entry", presetDel: "Delete this list",
       presetOver: "Overwrite: {0}",
       presetSaveItem: "+ Save as new",
       presetNew: "(none)",
-      presetAsk: "Name for the new collection",
-      presetDupAsk: "A collection with that name exists. Overwrite?",
+      presetAsk: "Name for the new list",
+      presetDupAsk: "A list with that name exists. Overwrite?",
       presetDirty: "unsaved changes",
-      presetSaved: "Saved the set \"{0}\" ({1} items)",
-      presetDeleted: "Deleted the set \"{0}\"",
-      presetLoaded: "Loaded the set \"{0}\" ({1} items)",
+      presetSaved: "Saved the list \"{0}\" ({1} items)",
+      presetDeleted: "Deleted the list \"{0}\"",
+      presetLoaded: "Loaded the list \"{0}\" ({1} items)",
       live: "live", liveFrame: "_live image", noStream: "not live", apiStopped: "API paused", filteredOut: "filtered out",
       placeholderImg: "placeholder image", loadFail: "load failed", cover: "cover image",
       noKey: "no API key",
@@ -1114,25 +1223,32 @@
     save(); keepScroll(paintTags);
   }
 
-  var finds = [];                 // 検索履歴。新しいものが先頭
+  // 検索履歴。コレクションごとに持つ（未選択は空文字）。新しいものが先頭
+  var findSets = {};
   var FIND_MAX = 20;
+
+  function findList() { return findSets[curPreset || ""] || []; }
+  function setFindList(a) {
+    var k = curPreset || "";
+    if (a.length) findSets[k] = a; else delete findSets[k];
+  }
 
   function addFind(q) {
     q = (q || "").trim();
     if (!q) return;
-    finds = [q].concat(finds.filter(function (x) { return x !== q; })).slice(0, FIND_MAX);
+    setFindList([q].concat(findList().filter(function (x) { return x !== q; })).slice(0, FIND_MAX));
     save();
   }
 
   function delFind(q) {
-    finds = finds.filter(function (x) { return x !== q; });
+    setFindList(findList().filter(function (x) { return x !== q; }));
     save(); fillFinds();
   }
 
   function fillFinds() {
     var m = el.findmenu, q = (el.find.value || "").trim().toLowerCase();
     m.textContent = "";
-    var list = finds.filter(function (x) { return !q || x.toLowerCase().indexOf(q) >= 0; });
+    var list = findList().filter(function (x) { return !q || x.toLowerCase().indexOf(q) >= 0; });
     if (!list.length) { m.hidden = true; return; }
     list.forEach(function (x) {
       var d = document.createElement("div");
@@ -1861,7 +1977,7 @@
         quotaUntil: quotaUntil, lang: el.lang.value, keyOk: keyOk,
         folded: document.body.classList.contains("folded"),
        
-        presets: presets, preset: curPreset, finds: finds
+        presets: presets, preset: curPreset, findSets: findSets, roster: roster
       }));
     } catch (e) {}
   }
@@ -1894,8 +2010,25 @@
     if (o.lang) el.lang.value = o.lang;
     if (o.folded) document.body.classList.add("folded");
     if (Array.isArray(o.presets)) presets = o.presets;
-    if (Array.isArray(o.finds))
-      finds = o.finds.filter(function (x) { return typeof x === "string"; }).slice(0, FIND_MAX);
+    if (Array.isArray(o.roster)) roster = o.roster.filter(function (x) {
+      return x && typeof x.id === "string" && typeof x.name === "string" && Array.isArray(x.srcs);
+    });
+    roster.forEach(function (x) {               // 手で入れた画像は data:image のみ受け付ける
+      if (x.icon !== undefined && !(typeof x.icon === "string" && /^data:image\/(webp|jpeg|png);base64,/.test(x.icon))) delete x.icon;
+    });
+    var strList = function (a) {
+      return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }).slice(0, FIND_MAX) : [];
+    };
+    if (o.findSets && typeof o.findSets === "object") {
+      Object.keys(o.findSets).forEach(function (k) {
+        if (k === "__proto__" || k === "constructor" || k === "prototype") return;
+        var a = strList(o.findSets[k]);
+        if (a.length) findSets[k] = a;
+      });
+    } else if (Array.isArray(o.finds)) {             // 旧形式は保存時に選んでいたコレクションの分として移す
+      var a0 = strList(o.finds);
+      if (a0.length) findSets[o.preset || ""] = a0;
+    }
     if (o.tagSets && typeof o.tagSets === "object") tagSets = o.tagSets;
     else if (o.tags || o.tagList) {                  // 旧形式は現在のコレクションの分として移す
       var sc0 = tagScope(o.preset || "");
@@ -2113,10 +2246,25 @@
     return hit;
   }
 
-  function dirty() {                       // 選択中のコレクションと現在の内容が違うか
+  // 入力欄を書き換えたが「入力を適用」を押していない状態
+  function srcPending() { return toText(parse(el.src.value)) !== toText(items); }
+  function markPending() {
+    var on = srcPending();
+    document.getElementById("apply").classList.toggle("pending", on);
+    el.srcnote.hidden = !on;
+    el.colltoggle.textContent = (curPreset || T("presetNew")) + (dirty() ? " *" : "");
+  }
+  function applySrc() {
+    items = parse(el.src.value);
+    el.src.value = toText(items);
+    save(); estimate(); build();
+    markPending();
+  }
+
+  function dirty() {                       // 選択中のリストと現在の内容（未適用の入力を含む）が違うか
     var p = presetOf(curPreset);
     if (!p) return false;
-    return toText(p.items || []) !== toText(items) ||
+    return srcPending() || toText(p.items || []) !== toText(items) ||
            (p.titlefilter || "") !== el.titlefilter.value;
   }
 
@@ -2148,6 +2296,8 @@
       return d;
     };
 
+    var all = row(T("allLabel"), roster.length ? F("rosterCount", roster.length) : "", function () { openRoster(); }, null);
+    all.className += " ddall";
     presets.forEach(function (p) {
       row(p.name, (p.items || []).length + "",
         function () { loadPreset(p.name); },
@@ -2169,6 +2319,7 @@
   function closeColl() { el.collmenu.hidden = true; }
 
   function savePreset(over) {
+    if (srcPending()) applySrc();                  // 未適用の入力も含めて保存する
     var name = over;
     if (!name) {                                  // 別名で保存
       name = prompt(T("presetAsk"), "");
@@ -2185,6 +2336,7 @@
       var from = tagScope();
       tagSets[name] = { list: from.list.slice(), map: JSON.parse(JSON.stringify(from.map)) };
     }
+    if (!findSets[name] && findList().length) findSets[name] = findList().slice();   // 検索履歴も引き継ぐ
     fillPresets(name); save();
     msg("presetSaved", name, items.length);
   }
@@ -2193,12 +2345,14 @@
     if (!name) return;
     presets = presets.filter(function (p) { return p.name !== name; });
     delete tagSets[name];                      // そのコレクションのタグも消す
+    delete findSets[name];                     // 検索履歴も消す
     fillPresets(""); save();
     msg("presetDeleted", name);
   }
 
   function loadPreset(name) {
     if (!name) return;
+    if (name !== curPreset && dirty() && !confirm(F("switchAsk", curPreset))) return;   // 未保存の変更を黙って捨てない
     var hit = null;
     presets.forEach(function (p) { if (p.name === name) hit = p; });
     if (!hit) return;
@@ -2210,6 +2364,384 @@
     msg("presetLoaded", name, items.length);
   }
 
+  // ---- 「すべて」（名簿）。1人＝名前＋配信先の配列。イベントは配信先のキーの並びを持つ ----
+  var roster = [];
+  var rSel = null, rDirty = false, rQuery = "", rScroll = 0;
+
+  function rid() { return "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function srcKeys(pr) { return pr.srcs.map(key); }
+  function groupOf(it) {                     // 同じYouTubeチャンネルを指すものは1人にまとめる
+    if (it.p === "ytc" && chCache[it.k] && chCache[it.k].cid) return "yt:" + chCache[it.k].cid;
+    if (it.p === "yt" && vidCache[it.k] && vidCache[it.k].cid) return "yt:" + vidCache[it.k].cid;
+    return key(it);
+  }
+  function srcName(it) {
+    if (it.p === "ytc" && chCache[it.k] && chCache[it.k].name) return chCache[it.k].name;
+    if (it.p === "yt" && vidCache[it.k] && vidCache[it.k].name) return vidCache[it.k].name;
+    return it.k;
+  }
+  function personIcon(pr) {
+    if (pr.icon) return pr.icon;               // 手で入れた画像を優先する
+    for (var i = 0; i < pr.srcs.length; i++) {
+      var it = pr.srcs[i];
+      var c = it.p === "ytc" ? chCache[it.k] : it.p === "yt" ? vidCache[it.k] : null;
+      if (c && c.icon) return c.icon;
+    }
+    return "";
+  }
+  function ownerOf(k) {
+    for (var i = 0; i < roster.length; i++) if (srcKeys(roster[i]).indexOf(k) >= 0) return roster[i];
+    return null;
+  }
+
+  // 既存の一覧とイベントにあって名簿に無い配信先を、名簿に足す
+  function syncRoster() {
+    var seen = {}, byGroup = {};
+    roster.forEach(function (pr) {
+      pr.srcs.forEach(function (it) { seen[key(it)] = 1; byGroup[groupOf(it)] = pr; });
+    });
+    var all = items.slice();
+    presets.forEach(function (p) { all = all.concat(p.items || []); });
+    var added = 0;
+    all.forEach(function (it) {
+      if (!it || seen[key(it)]) return;
+      seen[key(it)] = 1;
+      var g = groupOf(it), pr = byGroup[g];
+      if (!pr) {
+        pr = { id: rid(), name: srcName(it), srcs: [] };
+        roster.push(pr); byGroup[g] = pr; added++;
+      }
+      pr.srcs.push({ p: it.p, k: it.k });
+      if (pr.name === pr.srcs[0].k && srcName(it) !== it.k) pr.name = srcName(it);
+    });
+    if (added) save();
+  }
+
+  function eventsOf(pr) {
+    var ks = srcKeys(pr);
+    return presets.filter(function (p) {
+      return (p.items || []).some(function (it) { return ks.indexOf(key(it)) >= 0; });
+    });
+  }
+
+  // イベントの並びへの追加と削除。表示中のイベントなら現在の一覧にも同じ操作をする
+  function addKeys(list, srcs) {
+    var have = list.map(key);
+    srcs.forEach(function (it) { if (have.indexOf(key(it)) < 0) list.push({ p: it.p, k: it.k }); });
+  }
+  function dropKeys(list, ks) { return list.filter(function (it) { return ks.indexOf(key(it)) < 0; }); }
+  function touchCurrent(name, fn) {
+    if (name !== curPreset) return;
+    items = fn(items);
+    el.src.value = toText(items);
+    rDirty = true;
+  }
+  function addToEvent(pr, name) {
+    var p = presetOf(name);
+    if (!p) { p = { name: name, items: [], titlefilter: "" }; presets.push(p); }
+    addKeys(p.items, pr.srcs);
+    touchCurrent(name, function (l) { addKeys(l, pr.srcs); return l; });
+    save(); fillPresets(); paintRoster();
+  }
+  function removeFromEvent(pr, name) {
+    var p = presetOf(name), ks = srcKeys(pr);
+    if (p) p.items = dropKeys(p.items, ks);
+    touchCurrent(name, function (l) { return dropKeys(l, ks); });
+    save(); fillPresets(); paintRoster();
+  }
+  function addSrc(pr, text) {
+    var got = parse(text || "");
+    if (!got.length) return;
+    var evs = eventsOf(pr);
+    got.forEach(function (it) {
+      var k = key(it), other = ownerOf(k);
+      if (other === pr) return;
+      if (other) {                                // 別の人に付いていたら、こちらへ移す
+        other.srcs = other.srcs.filter(function (x) { return key(x) !== k; });
+        msg("srcMoved", it.k);
+        if (!other.srcs.length) roster = roster.filter(function (x) { return x !== other; });   // 空になった人は消す
+      }
+      pr.srcs.push({ p: it.p, k: it.k });
+      evs.forEach(function (p) {
+        addKeys(p.items, [it]);
+        touchCurrent(p.name, function (l) { addKeys(l, [it]); return l; });
+      });
+    });
+    if (pr.name === T("rosterNew") && pr.srcs.length) pr.name = srcName(pr.srcs[0]);
+    save(); fillPresets(); paintRoster();
+  }
+  function delSrc(pr, it) {
+    var k = key(it);
+    pr.srcs = pr.srcs.filter(function (x) { return key(x) !== k; });
+    presets.forEach(function (p) {
+      p.items = dropKeys(p.items || [], [k]);
+      touchCurrent(p.name, function (l) { return dropKeys(l, [k]); });
+    });
+    save(); fillPresets(); paintRoster();
+  }
+  function delPerson(pr) {
+    if (!confirm(F("rosterDelAsk", pr.name))) return;
+    var ks = srcKeys(pr);
+    presets.forEach(function (p) {
+      p.items = dropKeys(p.items || [], ks);
+      touchCurrent(p.name, function (l) { return dropKeys(l, ks); });
+    });
+    roster = roster.filter(function (x) { return x !== pr; });
+    rSel = null;
+    el.roster.classList.remove("detail");
+    save(); fillPresets(); paintRoster();
+  }
+
+  function srcUrl(it) {
+    if (it.p === "tw") return "https://www.twitch.tv/" + it.k;
+    if (it.p === "yt") return "https://www.youtube.com/watch?v=" + it.k;
+    if (it.k.charAt(0) === "@") return "https://www.youtube.com/" + it.k;
+    if (it.k.indexOf("u/") === 0) return "https://www.youtube.com/user/" + it.k.slice(2);
+    return "https://www.youtube.com/channel/" + it.k;
+  }
+
+  function iconEl(pr, big) {
+    var u = personIcon(pr), e;
+    var letter = function () {
+      var x = document.createElement("span");
+      x.textContent = (pr.name || "?").charAt(0).toUpperCase();
+      x.className = "ricon" + (big ? " big" : "");
+      return x;
+    };
+    if (!u) return letter();
+    e = document.createElement("img"); e.src = u; e.alt = ""; e.referrerPolicy = "no-referrer";
+    e.className = "ricon" + (big ? " big" : "");
+    e.onerror = function () { if (e.parentNode) e.parentNode.replaceChild(letter(), e); };   // 読めないときは頭文字
+    return e;
+  }
+
+  function mk(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // 画像を96px四方に切り抜いて縮める。保存は localStorage なので小さく持つ
+  var ICON_PX = 96;
+  function setIconFrom(pr, file) {
+    if (!file || !/^image\//.test(file.type)) { msg("iconBad"); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var s0 = Math.min(img.naturalWidth, img.naturalHeight);
+        if (!s0) { msg("iconBad"); return; }
+        var cv = document.createElement("canvas");
+        cv.width = cv.height = ICON_PX;
+        var g = cv.getContext("2d");
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, ICON_PX, ICON_PX);   // 透過部分は白で埋める
+        g.imageSmoothingQuality = "high";
+        g.drawImage(img, (img.naturalWidth - s0) / 2, (img.naturalHeight - s0) / 2, s0, s0, 0, 0, ICON_PX, ICON_PX);
+        var u = cv.toDataURL("image/webp", 0.85);
+        if (u.indexOf("data:image/webp") !== 0) u = cv.toDataURL("image/jpeg", 0.85);   // WebP を作れない環境
+        pr.icon = u;
+        save(); paintRoster();
+      };
+      img.onerror = function () { msg("iconBad"); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+  document.addEventListener("paste", function (e) {
+    if (el.roster.hidden || !rSel || !e.clipboardData) return;
+    var its = e.clipboardData.items || [];
+    for (var i = 0; i < its.length; i++) {
+      if (its[i].kind === "file" && /^image\//.test(its[i].type)) {   // 画像のときだけ横取りする。文字の貼り付けはそのまま
+        e.preventDefault();
+        setIconFrom(rSel, its[i].getAsFile());
+        return;
+      }
+    }
+  });
+
+  function closeRosterMenus() {
+    var open = el.roster.querySelectorAll(".rmenu:not([hidden])");
+    Array.prototype.forEach.call(open, function (m) { m.hidden = true; });
+    return open.length > 0;
+  }
+
+  function openRoster() {
+    syncRoster();
+    rDirty = false;
+    if (rSel && roster.indexOf(rSel) < 0) rSel = null;
+    el.roster.classList.remove("detail");      // タイルの一覧から始める
+    el.roster.hidden = false;
+    document.body.classList.add("rosteropen");
+    paintRoster();
+    var q = el.roster.querySelector(".rtools input");
+    if (q) q.focus();
+  }
+  function closeRoster() {
+    el.roster.hidden = true;
+    document.body.classList.remove("rosteropen");
+    if (rDirty) { save(); estimate(); build(); }
+    rDirty = false;
+  }
+
+  function paintRoster() {
+    var R = el.roster;
+    R.textContent = "";
+    var head = mk("div", "rhead");
+    head.appendChild(mk("h2", "", T("allLabel")));
+    head.appendChild(mk("span", "rcount", F("rosterCount", roster.length)));
+    var cl = mk("button", "rclose", "\u00d7"); cl.type = "button"; cl.title = T("rosterClose");
+    cl.onclick = closeRoster;
+    head.appendChild(cl);
+    R.appendChild(head);
+
+    var body = mk("div", "rbody");
+    // 左：一覧
+    var list = mk("div", "rlist"), tools = mk("div", "rtools");
+    var q = mk("input"); q.type = "search"; q.placeholder = T("rosterSearch"); q.value = rQuery;
+    var ul = mk("div", "rul");
+    var fillList = function () {
+      ul.textContent = "";
+      var w = rQuery.trim().toLowerCase();
+      roster.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "ja"); })
+        .forEach(function (pr) {
+          if (w && (pr.name + " " + srcKeys(pr).join(" ")).toLowerCase().indexOf(w) < 0) return;
+          var row = mk("div", "rrow" + (pr === rSel ? " sel" : ""));
+          row.appendChild(iconEl(pr));
+          row.appendChild(mk("span", "rnm", pr.name));
+          var pf = {}, box = mk("span", "rpf");
+          pr.srcs.forEach(function (it) { pf[it.p === "tw" ? "tw" : "yt"] = 1; });
+          Object.keys(pf).sort().forEach(function (k) { box.appendChild(mk("span", k, k.toUpperCase())); });
+          row.appendChild(box);
+          row.onclick = function () { rScroll = ul.scrollTop; rSel = pr; R.classList.add("detail"); paintRoster(); };
+          ul.appendChild(row);
+        });
+    };
+    q.oninput = function () { rQuery = q.value; fillList(); };
+    var add = mk("button", "", T("rosterAdd")); add.type = "button";
+    add.onclick = function () {
+      var pr = { id: rid(), name: T("rosterNew"), srcs: [] };
+      roster.push(pr); rSel = pr; R.classList.add("detail"); save(); paintRoster();
+      var s = R.querySelector(".radd input"); if (s) s.focus();
+    };
+    tools.appendChild(q); tools.appendChild(add);
+    list.appendChild(tools); list.appendChild(ul);
+    fillList();
+
+    // 右：詳細
+    var det = mk("div", "rdetail");
+    var back = mk("button", "rback", T("rosterBack")); back.type = "button";
+    back.onclick = function () { R.classList.remove("detail"); paintRoster(); };
+    det.appendChild(back);
+    var pr = rSel;
+    if (!pr) det.appendChild(mk("div", "rempty", T("rosterEmpty")));
+    else {
+      var top = mk("div", "rtop");
+      var col = mk("div", "riconcol"), box = mk("div", "riconbox");
+      box.title = T("iconTip");
+      box.appendChild(iconEl(pr, true));
+      box.appendChild(mk("span", "rover", T("iconSet")));
+      var fi = mk("input"); fi.type = "file"; fi.accept = "image/*"; fi.hidden = true;
+      fi.onchange = function () { if (fi.files && fi.files[0]) setIconFrom(pr, fi.files[0]); };
+      box.onclick = function () { fi.click(); };
+      box.ondragover = function (e) { e.preventDefault(); box.classList.add("drop"); };
+      box.ondragleave = function () { box.classList.remove("drop"); };
+      box.ondrop = function (e) {
+        e.preventDefault(); box.classList.remove("drop");
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) setIconFrom(pr, f);
+      };
+      col.appendChild(box); col.appendChild(fi);
+      if (pr.icon) {
+        var clr = mk("button", "rclr", T("iconClr")); clr.type = "button";
+        clr.onclick = function () { delete pr.icon; save(); paintRoster(); };
+        col.appendChild(clr);
+      }
+      top.appendChild(col);
+      var nm = mk("input", "rname"); nm.value = pr.name; nm.setAttribute("aria-label", T("nameLabel"));
+      nm.onchange = function () {
+        var v = nm.value.trim();
+        if (v) { pr.name = v; save(); fillList(); }
+      };
+      top.appendChild(nm);
+      det.appendChild(top);
+
+      var s1 = mk("div", "rsec");
+      s1.appendChild(mk("h3", "", T("srcLabel")));
+      var c1 = mk("div", "rchips");
+      pr.srcs.forEach(function (it) {
+        var ch = mk("span", "rchip");
+        ch.appendChild(mk("span", "pf " + (it.p === "tw" ? "tw" : "yt"), it.p === "tw" ? "TW" : "YT"));
+        var a = mk("a", "", it.k + (it.p === "yt" ? " \u25b6" : ""));
+        a.href = srcUrl(it); a.target = "_blank"; a.rel = "noopener noreferrer";
+        ch.appendChild(a);
+        var x = mk("span", "x", "\u00d7"); x.title = T("srcDelTip");
+        x.onclick = function () { delSrc(pr, it); };
+        ch.appendChild(x);
+        c1.appendChild(ch);
+      });
+      s1.appendChild(c1);
+      var ad = mk("div", "radd"), inp = mk("input");
+      inp.placeholder = T("srcAddPh");
+      inp.onkeydown = function (e) {
+        if (e.key === "Enter") { e.preventDefault(); addSrc(pr, inp.value); var n = el.roster.querySelector(".radd input"); if (n) n.focus(); }
+      };
+      ad.appendChild(inp);
+      s1.appendChild(ad);
+      s1.appendChild(mk("div", "rnote", T("srcNote")));
+      det.appendChild(s1);
+
+      var s2 = mk("div", "rsec");
+      s2.appendChild(mk("h3", "", T("evLabel")));
+      var c2 = mk("div", "rchips"), evs = eventsOf(pr);
+      if (!evs.length) c2.appendChild(mk("span", "rnote", T("evNone")));
+      evs.forEach(function (p) {
+        var ch = mk("span", "rchip ev");
+        ch.appendChild(mk("span", "", p.name));
+        var x = mk("span", "x", "\u00d7"); x.title = T("evDelTip");
+        x.onclick = function () { removeFromEvent(pr, p.name); };
+        ch.appendChild(x);
+        c2.appendChild(ch);
+      });
+      var dd = mk("span", "dd"), eb = mk("button", "", T("evAdd")), menu = mk("div", "rmenu");
+      eb.type = "button"; menu.hidden = true;
+      eb.onclick = function (e) {
+        e.stopPropagation();
+        var opening = menu.hidden;
+        closeRosterMenus();
+        if (!opening) return;
+        menu.textContent = "";
+        presets.forEach(function (p) {
+          if (evs.indexOf(p) >= 0) return;
+          var it = mk("div", "dditem"); it.appendChild(mk("span", "nm", p.name));
+          it.onclick = function () { addToEvent(pr, p.name); };
+          menu.appendChild(it);
+        });
+        var nw = mk("div", "dditem ddfoot", T("evNew"));
+        nw.onclick = function () {
+          var n = (prompt(T("evNewAsk"), "") || "").trim();
+          if (n) addToEvent(pr, n);
+        };
+        menu.appendChild(nw);
+        menu.hidden = false;
+      };
+      dd.appendChild(eb); dd.appendChild(menu);
+      c2.appendChild(dd);
+      s2.appendChild(c2);
+      det.appendChild(s2);
+
+      var del = mk("button", "rdel", T("rosterDel")); del.type = "button";
+      del.onclick = function () { delPerson(pr); };
+      det.appendChild(del);
+    }
+    body.appendChild(list); body.appendChild(det);
+    R.appendChild(body);
+    if (!R.classList.contains("detail")) ul.scrollTop = rScroll;   // 詳細から戻ったら元の位置へ
+  }
+  el.roster.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest(".dd")) closeRosterMenus();
+  });
+
   function applyFold() {
     var f = document.body.classList.contains("folded");
     el.grip.title = T(f ? "unfold" : "fold");
@@ -2220,11 +2752,8 @@
     document.documentElement.style.setProperty("--cols", el.cols.value || 4);
   }
 
-  document.getElementById("apply").onclick = function () {
-    items = parse(el.src.value);
-    el.src.value = toText(items);
-    save(); estimate(); build();
-  };
+  document.getElementById("apply").onclick = applySrc;
+  el.src.addEventListener("input", markPending);
   document.getElementById("reload").onclick = function () { refresh(true); };
   document.getElementById("export").onclick = exportSettings;
   document.getElementById("import").onclick = function () { el.file.click(); };
@@ -2284,7 +2813,14 @@
     if (!t.closest || !t.closest(".tagbar")) closeTagMenus();
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { closeColl(); closeFind(); closeTagMenus(); }
+    if (e.key === "Escape") {
+      if (!el.roster.hidden) {                  // メニュー → 詳細 → 画面、の順に閉じる
+        if (closeRosterMenus()) return;
+        if (el.roster.classList.contains("detail")) { el.roster.classList.remove("detail"); paintRoster(); return; }
+        closeRoster(); return;
+      }
+      closeColl(); closeFind(); closeTagMenus();
+    }
   });
   el.grip.onclick = function () {
     document.body.classList.toggle("folded");
