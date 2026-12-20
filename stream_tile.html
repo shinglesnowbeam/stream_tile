@@ -185,8 +185,7 @@
   #hiddenbar[hidden] { display: none; }
   #hiddenbar .hlabel { color: var(--sub); flex: none; }
   #hiddenbar button { flex: none; font-size: 12px; padding: 0 6px; line-height: 18px; }
-  .tagtoggle { font-size: 12px; padding: 0 5px; line-height: 17px; }
-  .tagtoggle::after { content: " \25BE"; color: var(--sub); }
+  .tagtoggle { font-size: 16px; padding: 0 6px; line-height: 17px; }
   .tagmenu { position: absolute; right: 4px; bottom: 24px; z-index: 30;
           min-width: 160px; max-width: 260px; max-height: 50vh; overflow-y: auto;   /* 高さと向きは開くときに placeTagMenu で決める */
           overscroll-behavior: contain; padding: 4px;
@@ -350,6 +349,11 @@
   #roster .rchip .x:hover { background: #c4c4ca; color: #000; }
   #roster .radd { display: flex; gap: 6px; margin-top: 8px; }
   #roster .radd input { width: min(420px, 100%); }
+  #roster .rcand { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+  #roster .rcand .rnote { width: 100%; margin: 0; }
+  #roster .rchip.cand { cursor: pointer; font: inherit; border-style: dashed; }
+  #roster .rchip.cand .plus { font-weight: 700; margin-left: 2px; }
+  #roster .rchip.cand img, #roster .rchip.cand .ricon { width: 18px; height: 18px; font-size: 10px; }
   #roster .rnote { color: var(--rsub); font-size: 11px; margin-top: 4px; }
   #roster .rdel { margin-top: 24px; color: #8a2a1a; }
   #roster .rback { display: inline-block; margin-bottom: 12px; }
@@ -507,7 +511,7 @@
       hiddenLabel: "隠したタイル", unhideTip: "押すと元の位置に戻す",
       keyOver: "入力済みのAPIキーをファイルの内容で上書きするか",
       stHidden: " / 非表示{0}",
-      tagBtn: "\uD83D\uDCD1", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
+      tagBtn: "\uff0b", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
       tagDel: "このタグを全タイルから削除",
       tagUp: "上へ", tagDown: "下へ", playHere: "この枠で再生",
       sortTag: "タグ順", sortTagTip: "先頭のタグの登録順に並べ替える。タグ無しは末尾",
@@ -519,6 +523,7 @@
       switchAsk: "「{0}」に保存していない変更がある。破棄して切り替えるか",
       allLabel: "すべて", rosterCount: "{0}人", rosterSearch: "名前・IDで絞り込み", rosterClose: "閉じる（Esc）",
       rosterBack: "\u2190 一覧へ", rosterAdd: "\uff0b 追加", rosterNew: "新しい人", rosterEmpty: "左の一覧から選ぶ",
+      candTw: "Twitch候補（IDやハンドルが3文字以上一致）", candYt: "YouTube候補（IDやハンドルが3文字以上一致。押すとそちらへまとめる）", candTip: "一致：{0}",
       nameLabel: "名前", srcLabel: "配信先", srcAddPh: "URL・@ハンドル・チャンネルID・Twitch IDを入力してEnter",
       srcNote: "追加した配信先は、この人が入っている全リストにも入る", srcDelTip: "この配信先を外す（全リストからも外す）",
       srcMoved: "{0} は別の人に登録されていたため、こちらへ移した",
@@ -610,7 +615,7 @@
       hiddenLabel: "Hidden", unhideTip: "Click to bring it back",
       keyOver: "Overwrite the API key already entered?",
       stHidden: " / {0} hidden",
-      tagBtn: "\uD83D\uDCD1", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
+      tagBtn: "\uff0b", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
       tagDel: "Delete this tag from every tile",
       tagUp: "Move up", tagDown: "Move down", playHere: "Play here",
       sortTag: "Sort by tag", sortTagTip: "Order tiles by the first tag's place in the tag list; untagged last",
@@ -622,6 +627,7 @@
       switchAsk: "\"{0}\" has unsaved changes. Discard them and switch?",
       allLabel: "All", rosterCount: "{0} people", rosterSearch: "Filter by name or ID", rosterClose: "Close (Esc)",
       rosterBack: "\u2190 List", rosterAdd: "+ Add", rosterNew: "New person", rosterEmpty: "Pick someone on the left",
+      candTw: "Twitch suggestions (3+ matching characters in ID or handle)", candYt: "YouTube suggestions (3+ matching characters; click to merge into it)", candTip: "Match: {0}",
       nameLabel: "Name", srcLabel: "Channels", srcAddPh: "Paste a URL, @handle, channel ID or Twitch ID and press Enter",
       srcNote: "A channel added here is also added to every list this person is in", srcDelTip: "Remove this channel (also from every list)",
       srcMoved: "{0} belonged to someone else and was moved here",
@@ -1582,7 +1588,8 @@
   var CACHE_TTL = 30 * 24 * 3600 * 1000;   // APIデータの保存は30日まで
   function resolveChannel(k) {
     var c = chCache[k];
-    if (c && c.uploads && c.ts && Date.now() - c.ts < CACHE_TTL) return Promise.resolve(c);
+    if (c && c.uploads && c.ts && Date.now() - c.ts < CACHE_TTL &&
+        (c.handle !== undefined || !CID.test(k))) return Promise.resolve(c);   // UC…で登録した分はハンドル未取得なら1回だけ取り直す
     if (c) delete chCache[k];
     var f = failCache[k];
     if (f && Date.now() - f.ts < FAIL_TTL) return Promise.reject(new Error(f.msg + T("retryNote")));
@@ -1605,6 +1612,7 @@
       var ic = th.default || th.medium || th.high;
       var v = { cid: c.id, uploads: c.contentDetails.relatedPlaylists.uploads,
                 icon: ic ? ic.url : "", name: c.snippet ? c.snippet.title : "",
+                handle: (c.snippet && c.snippet.customUrl) || "",   // @ハンドル。名寄せ候補に使う
                 ts: Date.now() };
       chCache[k] = v; save();
       return v;
@@ -1842,7 +1850,7 @@
               var th = ch.snippet.thumbnails || {};
               var u = (th.default || th.medium || th.high || {}).url || "";
               Object.keys(vidCache).forEach(function (x) {
-                if (vidCache[x].cid === ch.id) vidCache[x].icon = u;
+                if (vidCache[x].cid === ch.id) { vidCache[x].icon = u; vidCache[x].handle = ch.snippet.customUrl || ""; }
               });
             });
           }, function (e) { msgRaw(e.message); });
@@ -2394,6 +2402,58 @@
     return null;
   }
 
+  // 名寄せ候補：IDやハンドルが3文字以上続けて一致する相手を、一致の長い順に出す
+  var CAND_MIN = 3, CAND_MAX = 8;
+  function normId(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function hasYT(pr) { return pr.srcs.some(function (it) { return it.p !== "tw"; }); }
+  function hasTW(pr) { return pr.srcs.some(function (it) { return it.p === "tw"; }); }
+  function idWords(pr) {
+    var w = [pr.name];
+    pr.srcs.forEach(function (it) {
+      var c = it.p === "ytc" ? chCache[it.k] : it.p === "yt" ? vidCache[it.k] : null;
+      w.push(srcName(it));                       // チャンネル名
+      if (c && c.handle) w.push(c.handle);       // 取得済みの @ハンドル（UC…で登録した人にも効く）
+      if (it.p === "ytc" && !CID.test(it.k)) w.push(it.k.replace(/^@|^u\//, ""));   // 動画IDやUC…は比べても意味がない
+    });
+    var out = [];
+    w.forEach(function (x) { x = normId(x); if (x.length >= CAND_MIN && out.indexOf(x) < 0) out.push(x); });
+    return out;
+  }
+  function lcs(a, b) {                       // 最長の共通部分文字列
+    var best = "", prev = new Array(b.length + 1).fill(0);
+    for (var i = 1; i <= a.length; i++) {
+      var cur = new Array(b.length + 1).fill(0);
+      for (var j = 1; j <= b.length; j++) {
+        if (a[i - 1] === b[j - 1]) {
+          cur[j] = prev[j - 1] + 1;
+          if (cur[j] > best.length) best = a.slice(i - cur[j], i);
+        }
+      }
+      prev = cur;
+    }
+    return best;
+  }
+  function candidates(pr) {
+    var yt = hasYT(pr);
+    if (!yt && !hasTW(pr)) return [];
+    var mine = idWords(pr), out = [];
+    if (!mine.length) return [];
+    roster.forEach(function (o) {
+      if (o === pr) return;
+      if (yt ? (hasYT(o) || !hasTW(o)) : (!hasYT(o) || hasTW(o))) return;   // YouTubeの人にはTwitchだけの人、Twitchだけの人にはTwitchの無いYouTubeの人
+      var hit = "";
+      idWords(o).forEach(function (a) { mine.forEach(function (b) { var c = lcs(a, b); if (c.length > hit.length) hit = c; }); });
+      if (hit.length >= CAND_MIN) out.push({ pr: o, hit: hit });
+    });
+    out.sort(function (a, b) { return b.hit.length - a.hit.length || a.pr.name.localeCompare(b.pr.name, "ja"); });
+    return out.slice(0, CAND_MAX);
+  }
+  function mergeInto(dst, from) {            // from の配信先を dst へ移す（from は空になって消える）
+    addSrc(dst, toText(from.srcs.map(function (it) {
+      return it.p === "tw" ? { p: "tw", k: "tw:" + it.k } : it;
+    })).replace(/tw:tw:/g, "tw:"));
+  }
+
   // 既存の一覧とイベントにあって名簿に無い配信先を、名簿に足す
   function syncRoster() {
     var seen = {}, byGroup = {};
@@ -2457,15 +2517,16 @@
       var k = key(it), other = ownerOf(k);
       if (other === pr) return;
       if (other) {                                // 別の人に付いていたら、こちらへ移す
+        eventsOf(other).forEach(function (p) { if (evs.indexOf(p) < 0) evs.push(p); });   // 相手のリストも引き継ぐ
         other.srcs = other.srcs.filter(function (x) { return key(x) !== k; });
         msg("srcMoved", it.k);
         if (!other.srcs.length) roster = roster.filter(function (x) { return x !== other; });   // 空になった人は消す
       }
       pr.srcs.push({ p: it.p, k: it.k });
-      evs.forEach(function (p) {
-        addKeys(p.items, [it]);
-        touchCurrent(p.name, function (l) { addKeys(l, [it]); return l; });
-      });
+    });
+    evs.forEach(function (p) {                    // まとめた後の全配信先を、両者のリストすべてに入れる
+      addKeys(p.items, pr.srcs);
+      touchCurrent(p.name, function (l) { addKeys(l, pr.srcs); return l; });
     });
     if (pr.name === T("rosterNew") && pr.srcs.length) pr.name = srcName(pr.srcs[0]);
     save(); fillPresets(); paintRoster();
@@ -2689,6 +2750,24 @@
       ad.appendChild(inp);
       s1.appendChild(ad);
       s1.appendChild(mk("div", "rnote", T("srcNote")));
+      var cands = candidates(pr);
+      if (cands.length) {
+        var cw = mk("div", "rcand");
+        cw.appendChild(mk("span", "rnote", T(hasYT(pr) ? "candTw" : "candYt")));
+        cands.forEach(function (c) {
+          var b = mk("button", "rchip cand"); b.type = "button";
+          b.title = F("candTip", c.hit);
+          b.appendChild(iconEl(c.pr));
+          b.appendChild(mk("span", "", c.pr.name + (c.pr.name === c.pr.srcs[0].k ? "" : " (" + c.pr.srcs.map(function (x) { return x.k; }).join(", ") + ")")));
+          b.appendChild(mk("span", "plus", "\uff0b"));
+          b.onclick = function () {
+            if (hasYT(pr)) mergeInto(pr, c.pr);            // YouTubeの人にTwitchを寄せる
+            else { var keep = c.pr; mergeInto(keep, pr); rSel = keep; paintRoster(); }
+          };
+          cw.appendChild(b);
+        });
+        s1.appendChild(cw);
+      }
       det.appendChild(s1);
 
       var s2 = mk("div", "rsec");
