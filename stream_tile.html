@@ -199,6 +199,9 @@
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tile .ident { position: absolute; left: 5px; bottom: 5px; right: 5px;
           display: flex; align-items: center; gap: 6px; pointer-events: none; }
+  .tile .name, .tile .ident .nm2, .tile .ident .avt { cursor: pointer; }
+  .tile .ident .nm2, .tile .ident .avt { pointer-events: auto; }
+  .tile .name:hover, .tile .ident .nm2:hover { text-decoration: underline; }
   .tile .ident .avt { width: 28px; height: 28px; flex: none;
           border-radius: 50%; border: 1px solid rgba(255,255,255,.4);
           background: #000; object-fit: cover; }
@@ -239,7 +242,7 @@
   .hidebtn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
           z-index: 4; opacity: 0; font-size: 12px; padding: 4px 10px; white-space: nowrap;
           color: #fff; background: rgba(0,0,0,.72); border: 1px solid #5a5a66; }
-  .tile[data-p="tw"]:hover .hidebtn, .hidebtn:focus { opacity: 1; }
+  .tile[data-p="tw"]:hover .hidebtn, .hidebtn:focus-visible, .hidebtn.armed { opacity: 1; }
   .tile.off img { opacity: .18; }
   .tile.off .name { background: rgba(0,0,0,.85); color: #9a9aa2; }
   .tile.off .media::after { content: "OFFLINE"; position: absolute; left: 0; right: 0; top: 42%;
@@ -258,7 +261,7 @@
   #grip:focus { outline: none; }
   body.folded header > textarea,
   body.folded header > details,
-  body.folded header > .row { display: none; }
+  body.folded header > .row:not(.keep) { display: none; }   /* リストと検索の行は畳んでも残す */
   #notice { padding: 10px 12px 24px; color: #8e8e96; font-size: 11px; line-height: 1.7;
             border-top: 1px solid var(--line); margin-top: 12px; }
   #notice a { color: #9a9ad8; }
@@ -295,6 +298,12 @@
   #roster .rhead { display: flex; align-items: center; gap: 10px; padding: 8px 12px;
           border-bottom: 1px solid var(--rline); background: var(--rpanel); }
   #roster .rhead h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  #roster .rswbtn { font-size: 15px; font-weight: 600; padding: 4px 10px; min-width: 120px; text-align: left; }
+  #roster .rswbtn::after { content: " \25BE"; color: var(--rsub); font-weight: normal; }
+  #roster .swmenu { min-width: 240px; }
+  #roster .swmenu .dditem { display: flex; gap: 12px; }
+  #roster .swmenu .dditem .ct { margin-left: auto; color: var(--rsub); }
+  #roster .swmenu .dditem.on { font-weight: 700; border-bottom: 1px solid var(--rline); }
   #roster .rhead .rcount { color: var(--rsub); }
   #roster .rhead .rclose { margin-left: auto; font-size: 16px; line-height: 1; padding: 4px 10px; }
   /* 開いた直後は人をタイルで並べる。押すと詳細に切り替わる */
@@ -342,6 +351,11 @@
   #roster .rchip .pf { font-size: 10px; font-weight: 700; padding: 0 4px; border-radius: 3px; color: #fff; }
   #roster .rchip .pf.tw { background: #9146ff; }
   #roster .rchip .pf.yt { background: #d43a3a; }
+  #roster .rchip .rank { border: 0; background: none; padding: 0 2px; font-size: 15px; line-height: 1; cursor: pointer; color: #777; }
+  #roster .rchip .rank.main { color: #c88a00; cursor: default; }
+  #roster .rchip[draggable="true"] { cursor: grab; }
+  #roster .rchip.drag { opacity: .4; }
+  #roster .rchip.over { outline: 2px solid #3b6fd8; }
   #roster .rchip a { color: var(--rfg); text-decoration: none; }
   #roster .rchip a:hover { text-decoration: underline; }
   #roster .rchip.ev { background: #dde7f7; border-color: #7a96c8; border-radius: 12px; }   /* 参加イベント。タグと見分ける */
@@ -355,6 +369,9 @@
   #roster .rchip.cand .plus { font-weight: 700; margin-left: 2px; }
   #roster .rchip.cand img, #roster .rchip.cand .ricon { width: 18px; height: 18px; font-size: 10px; }
   #roster .rnote { color: var(--rsub); font-size: 11px; margin-top: 4px; }
+  #roster .rmemo { display: block; width: min(600px, 100%); min-width: 200px; max-width: 100%; height: 80px; min-height: 40px;
+          resize: both; box-sizing: border-box; padding: 6px 8px; font: inherit; line-height: 1.5;
+          color: #1c1c1f; background: #fafafa; border: 1px solid var(--rline); border-radius: 4px; }
   #roster .rdel { margin-top: 24px; color: #8a2a1a; }
   #roster .rback { display: inline-block; margin-bottom: 12px; }
   #roster .dd { position: relative; display: inline-block; }
@@ -362,6 +379,13 @@
           max-height: 50vh; overflow-y: auto; background: #f4f4f6; border: 1px solid var(--rline);
           border-radius: 4px; padding: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
   #roster .rmenu[hidden] { display: none; }
+  #roster .namedd { position: relative; display: block; width: min(420px, 100%); }
+  #roster .namedd input.rname { width: 100%; box-sizing: border-box; }
+  #roster .namemenu { min-width: 100%; max-height: 50vh; overflow-y: auto; }
+  #roster .namemenu .dditem { display: flex; align-items: center; gap: 8px; }
+  #roster .namemenu .dditem .ricon { width: 22px; height: 22px; font-size: 11px; flex: none; }
+  #roster .namemenu .dditem .ct { margin-left: auto; color: #666; font-size: 11px; white-space: nowrap; }
+  #roster .namemenu .dditem.sel { background: #dcdce2; }
   #roster .rmenu .dditem:hover { background: #dcdce2; }
   #roster .rmenu .ddfoot { border-top: 1px solid var(--rline); }
   .dditem.ddall { border-bottom: 1px solid var(--line); font-weight: 600; }
@@ -372,7 +396,7 @@
 </head>
 <body>
 <header>
-  <div class="row" style="margin-top:0">
+  <div class="row keep" style="margin-top:0">
     <span data-i18n="event">リスト</span>
     <span class="dd">
       <button id="colltoggle" type="button"></button>
@@ -438,7 +462,7 @@
     <button id="import" data-i18n="importBtn">インポート</button>
     <input type="file" id="file" accept="application/json,.json" style="display:none">
     <label><input type="checkbox" id="withkey"> <span data-i18n="withKey">書き出しにAPIキーを含める（パスフレーズで暗号化）</span></label>
-    <label data-i18n-title="withTagsTip" title="タグは人に付けるラベルのため、平文では書き出さない。含める場合は必ず暗号化する"><input type="checkbox" id="withtags"> <span data-i18n="withTags">書き出しにタグを含める（パスフレーズで暗号化）</span></label>
+    <label data-i18n-title="withTagsTip" title="タグとメモは人に付けるラベルや記述のため、平文では書き出さない。含める場合は必ず暗号化する"><input type="checkbox" id="withtags"> <span data-i18n="withTags">書き出しにタグ・メモを含める（パスフレーズで暗号化）</span></label>
   </div>
   <div class="row"><span id="cost" style="color:#8e8e96;font-size:12px"></span></div>
   <details id="mapbox">
@@ -523,7 +547,7 @@
       switchAsk: "「{0}」に保存していない変更がある。破棄して切り替えるか",
       allLabel: "すべて", rosterCount: "{0}人", rosterSearch: "名前・IDで絞り込み", rosterClose: "閉じる（Esc）",
       rosterBack: "\u2190 一覧へ", rosterAdd: "\uff0b 追加", rosterNew: "新しい人", rosterEmpty: "左の一覧から選ぶ",
-      candTw: "Twitch候補（IDやハンドルが3文字以上一致）", candYt: "YouTube候補（IDやハンドルが3文字以上一致。押すとそちらへまとめる）", candTip: "一致：{0}",
+      candTw: "Twitch候補（名前・ID・ハンドルが3文字以上一致）", candYt: "YouTube候補（名前・ID・ハンドルが3文字以上一致。押すとそちらへまとめる）", candTip: "一致：{0}",
       nameLabel: "名前", srcLabel: "配信先", srcAddPh: "URL・@ハンドル・チャンネルID・Twitch IDを入力してEnter",
       srcNote: "追加した配信先は、この人が入っている全リストにも入る", srcDelTip: "この配信先を外す（全リストからも外す）",
       srcMoved: "{0} は別の人に登録されていたため、こちらへ移した",
@@ -531,6 +555,7 @@
       evDelTip: "このリストから外す", evNewAsk: "新しいリストの名前を入力",
       iconSet: "画像を変更", iconTip: "クリックで選ぶ／画像をドロップ／Ctrl+V で貼り付け", iconClr: "画像を外す",
       iconBad: "画像として読めなかった",
+      toPerson: "「すべて」でこの人を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", memoLabel: "メモ", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）",
       rosterDel: "この人を「すべて」から削除", rosterDelAsk: "「{0}」を「すべて」と全リストから削除するか",
       findPh: "検索（名前・ID・タグ）",
       findDel: "この履歴を消す", presetDel: "このリストを削除",
@@ -559,20 +584,20 @@
       encFail: "暗号化に失敗: {0}",
       exportedEnc: "設定を書き出した（APIキーは暗号化して同梱）",
       exportedPlain: "設定を書き出した（APIキーは含めない）",
-      withTags: "書き出しにタグを含める（パスフレーズで暗号化）",
-      withTagsTip: "タグは人に付けるラベルのため、平文では書き出さない。含める場合は必ず暗号化する",
-      exp00: "設定を書き出した（APIキー・タグは含めない）",
-      exp10: "設定を書き出した（APIキーは暗号化して同梱、タグは含めない）",
-      exp01: "設定を書き出した（タグは暗号化して同梱、APIキーは含めない）",
-      exp11: "設定を書き出した（APIキー・タグとも暗号化して同梱）",
-      noCryptoTags: "この環境では暗号化できない（crypto.subtleが使えない）ためタグを含めずに書き出す",
-      noCryptoBoth: "この環境では暗号化できない（crypto.subtleが使えない）ためAPIキーとタグを含めずに書き出す",
-      decBothOk: "APIキーとタグを復号した", decBothFail: "パスフレーズが違う。APIキーとタグ以外は読み込み済み。手元のタグは残した",
-      passImportAll: "パスフレーズ。空欄ならAPIキーとタグを読み込まない",
-      passImportTags: "タグのパスフレーズ。空欄ならタグを読み込まない",
-      tagEnc: " / タグは暗号化されている",
-      tagNoCrypto: " / 暗号化タグは復号できない（crypto.subtleが使えない）",
-      tagDecOk: "タグを復号した", tagDecFail: "パスフレーズが違う。タグは読み込まず、手元のタグを残した",
+      withTags: "書き出しにタグ・メモを含める（パスフレーズで暗号化）",
+      withTagsTip: "タグとメモは人に付けるラベルや記述のため、平文では書き出さない。含める場合は必ず暗号化する",
+      exp00: "設定を書き出した（APIキー・タグ・メモは含めない）",
+      exp10: "設定を書き出した（APIキーは暗号化して同梱、タグ・メモは含めない）",
+      exp01: "設定を書き出した（タグ・メモは暗号化して同梱、APIキーは含めない）",
+      exp11: "設定を書き出した（APIキー・タグ・メモとも暗号化して同梱）",
+      noCryptoTags: "この環境では暗号化できない（crypto.subtleが使えない）ためタグ・メモを含めずに書き出す",
+      noCryptoBoth: "この環境では暗号化できない（crypto.subtleが使えない）ためAPIキーとタグ・メモを含めずに書き出す",
+      decBothOk: "APIキーとタグ・メモを復号した", decBothFail: "パスフレーズが違う。APIキーとタグ・メモ以外は読み込み済み。手元のタグ・メモは残した",
+      passImportAll: "パスフレーズ。空欄ならAPIキーとタグ・メモを読み込まない",
+      passImportTags: "タグ・メモのパスフレーズ。空欄ならタグ・メモを読み込まない",
+      tagEnc: " / タグ・メモは暗号化されている",
+      tagNoCrypto: " / 暗号化されたタグ・メモは復号できない（crypto.subtleが使えない）",
+      tagDecOk: "タグ・メモを復号した", tagDecFail: "パスフレーズが違う。タグ・メモは読み込まず、手元のタグ・メモを残した",
       impBadJson: "読み込み失敗: JSONとして解釈できない",
       impNotOurs: "読み込み失敗: このツールの設定ファイルではない",
       impFileFail: "読み込み失敗: ファイルを開けない",
@@ -635,6 +660,7 @@
       evDelTip: "Remove from this list", evNewAsk: "Name for the new list",
       iconSet: "Change", iconTip: "Click to choose, drop an image, or paste with Ctrl+V", iconClr: "Remove image",
       iconBad: "Could not read that as an image",
+      toPerson: "Open this person in All", noVids: "No public videos", moreErr: " (+{0} more)", icAll: "Icons: all", icApi: "Icon from the API", icOwn: "Pasted icon", icNone: "No icon", icTip: "Filter by where the icon comes from", memoLabel: "Memo", rankMain: "Main", rankSub: "Sub {0}. Click to make it the main (drag to reorder)",
       rosterDel: "Delete this person", rosterDelAsk: "Delete \"{0}\" from All and from every list?",
       findPh: "Search (name, ID or tag)",
       findDel: "Delete this entry", presetDel: "Delete this list",
@@ -664,20 +690,20 @@
       encFail: "Encryption failed: {0}",
       exportedEnc: "Settings exported (API key encrypted)",
       exportedPlain: "Settings exported (API key not included)",
-      withTags: "Include tags in export (encrypted with a passphrase)",
-      withTagsTip: "Tags are labels put on people, so they are never exported in plain text. Including them always encrypts them.",
-      exp00: "Settings exported (API key and tags not included)",
-      exp10: "Settings exported (API key encrypted; tags not included)",
-      exp01: "Settings exported (tags encrypted; API key not included)",
-      exp11: "Settings exported (API key and tags encrypted)",
-      noCryptoTags: "This environment cannot encrypt (crypto.subtle unavailable); exporting without tags",
-      noCryptoBoth: "This environment cannot encrypt (crypto.subtle unavailable); exporting without the API key and tags",
-      decBothOk: "API key and tags decrypted", decBothFail: "Wrong passphrase. Everything except the API key and tags was imported; your current tags were kept.",
-      passImportAll: "Passphrase. Leave empty to skip the API key and tags.",
-      passImportTags: "Passphrase for the tags. Leave empty to skip the tags.",
-      tagEnc: " / tags are encrypted",
-      tagNoCrypto: " / cannot decrypt the tags (crypto.subtle unavailable)",
-      tagDecOk: "Tags decrypted", tagDecFail: "Wrong passphrase. Tags were not imported; your current tags were kept.",
+      withTags: "Include tags and memos in export (encrypted with a passphrase)",
+      withTagsTip: "Tags and memos are labels and notes about people, so they are never exported in plain text. Including them always encrypts them.",
+      exp00: "Settings exported (API key, tags and memos not included)",
+      exp10: "Settings exported (API key encrypted; tags and memos not included)",
+      exp01: "Settings exported (tags and memos encrypted; API key not included)",
+      exp11: "Settings exported (API key, tags and memos encrypted)",
+      noCryptoTags: "This environment cannot encrypt (crypto.subtle unavailable); exporting without tags and memos",
+      noCryptoBoth: "This environment cannot encrypt (crypto.subtle unavailable); exporting without the API key, tags and memos",
+      decBothOk: "API key, tags and memos decrypted", decBothFail: "Wrong passphrase. Everything except the API key, tags and memos was imported; your current tags and memos were kept.",
+      passImportAll: "Passphrase. Leave empty to skip the API key, tags and memos.",
+      passImportTags: "Passphrase for the tags and memos. Leave empty to skip the tags and memos.",
+      tagEnc: " / tags and memos are encrypted",
+      tagNoCrypto: " / cannot decrypt the tags and memos (crypto.subtle unavailable)",
+      tagDecOk: "Tags and memos decrypted", tagDecFail: "Wrong passphrase. Tags and memos were not imported; your current ones were kept.",
       impBadJson: "Import failed: not valid JSON",
       impNotOurs: "Import failed: not a settings file for this tool",
       impFileFail: "Import failed: cannot read the file",
@@ -1373,6 +1399,12 @@
 
   var hidden = {};              // 一時的に隠したタイル。保存しない
 
+  function disarmHide() {
+    Array.prototype.forEach.call(document.querySelectorAll(".hidebtn.armed"), function (b) { b.classList.remove("armed"); });
+  }
+  document.addEventListener("pointerdown", function (e) {      // ほかの場所に触れたら引っ込める
+    if (!e.target.closest || !e.target.closest(".hidebtn")) disarmHide();
+  }, true);
   function hideTile(tile) {
     hidden[tkey(tile)] = tile;  // 隠した順に並ぶ
     tile.style.display = "none";
@@ -1425,7 +1457,12 @@
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       a.draggable = false;
-      a.addEventListener("click", function (e) { if (dragged) e.preventDefault(); });
+      a.addEventListener("click", function (e) {
+        if (dragged) { e.preventDefault(); return; }
+        if (e.target.closest && e.target.closest(".name, .ident .nm2, .ident .avt")) {   // 名前の帯は「すべて」のその人を開く
+          e.preventDefault(); openPerson(it);
+        }
+      });
       a.appendChild(Object.assign(document.createElement("img"), { alt: it.k, referrerPolicy: "no-referrer" }));
 
       var tag = document.createElement("div");
@@ -1436,6 +1473,7 @@
       var lab = document.createElement("div");
       lab.className = "name";
       lab.textContent = label(it);
+      lab.title = T("toPerson");
       a.appendChild(lab);
       var media = document.createElement("div");
       media.className = "media";
@@ -1486,8 +1524,17 @@
         hb.className = "hidebtn";
         hb.textContent = T("hideNow");
         hb.title = T("hideTip");
+        var hbTouch = false, hbTimer = 0;
+        hb.addEventListener("pointerdown", function (ev) { hbTouch = ev.pointerType !== "mouse"; });
         hb.onclick = function (ev) {
           ev.preventDefault(); ev.stopPropagation();
+          if (hbTouch && !hb.classList.contains("armed")) {   // タッチは1回目で出すだけ。出ている状態でもう一度押すと隠す
+            disarmHide();
+            hb.classList.add("armed");
+            hbTimer = setTimeout(function () { hb.classList.remove("armed"); }, 4000);
+            return;
+          }
+          clearTimeout(hbTimer);
           hideTile(tile);
         };
         media.appendChild(hb);
@@ -1528,6 +1575,7 @@
 
       el.wall.appendChild(tile);
     });
+    applyPersonIdents();
     paintTags();
     applyFind();
     fillPresets();               // 「*」の有無を更新する
@@ -1691,6 +1739,7 @@
     var vidFail = false; // 動画情報の取得が全滅したか
     return pool(tiles, 5, function (tile) {
       delete tile.dataset.apierr;        // 今回の結果で判断する
+      delete tile.dataset.novids;
       return resolveChannel(tile.dataset.id)
         .then(function (v) {
           setIdent(tile, v.icon, v.name);
@@ -1699,7 +1748,11 @@
         .then(function (j) {
           (j.items || []).forEach(function (x) { map[x.contentDetails.videoId] = tile; });
         })
-        .catch(function (e) { tile.dataset.apierr = e.message; });
+        .catch(function (e) {
+          // 投稿が1本も無いチャンネルは投稿一覧が存在せず404になる。エラーではなく「配信なし」として扱う
+          if (/playlistId parameter cannot be found|playlistNotFound/i.test(e.message)) { tile.dataset.novids = "1"; return; }
+          tile.dataset.apierr = e.message;
+        });
     }).then(function () {
       var ids = Object.keys(map);
       var chunks = [];
@@ -1741,7 +1794,8 @@
       loadLive();
       dumpMap();
       var errs = tiles.map(function (t) { return t.dataset.apierr; }).filter(Boolean);
-      msgRaw(errs.length ? errs[0] : "");
+      var et = tiles.filter(function (t) { return t.dataset.apierr; });
+      msgRaw(et.length ? et[0].dataset.id + ": " + et[0].dataset.apierr + (et.length > 1 ? F("moreErr", et.length - 1) : "") : "");   // どのチャンネルかを添える
     });
   }
 
@@ -1768,13 +1822,14 @@
       .forEach(function (tile) {
         tile.classList.remove("pend");
         var ok = !!tile.dataset.vid;
-        var why = ok ? T("live") : (tile.dataset.apierr || (stopped() ? T("apiStopped") : T("noStream")));
+        var why = ok ? T("live") : (tile.dataset.apierr || (tile.dataset.novids ? T("noVids") : stopped() ? T("apiStopped") : T("noStream")));
         if (ok && !titleOK(tile.dataset.title)) { ok = false; why = T("filteredOut"); filtered++; }
         tile.classList.toggle("off", !ok);
         tile.title = tile.dataset.id + " / " + why +
           (ok && tile.dataset.kind ? " / " + T(tile.dataset.kind) : "") +
           (tile.dataset.title ? " / " + tile.dataset.title : "");
       });
+    applyPersonIdents();                         // YouTube側のアイコンが取れたらTwitch側にも出す
     status();
   }
 
@@ -1792,6 +1847,18 @@
     Array.prototype.slice.call(el.wall.querySelectorAll(".tile"))
       .filter(function (x) { return x.dataset.p === "ytc" && x.dataset.vid; })
       .forEach(function (tile) { loadInto(tile, ytcUrls(tile, t), 0, false, function () {}); });
+  }
+
+  // Twitchのタイルに「すべて」の名前と、手で貼ったアイコンを付ける
+  function applyPersonIdents() {
+    allTiles().forEach(function (t) {
+      if (t.dataset.p !== "tw") return;
+      var pr = ownerOf("tw:" + t.dataset.id);
+      var icon = pr && pr.icon ? pr.icon : "";   // YouTube APIのアイコンはTwitchの配信に付けない（出どころの混同を避ける）。手で貼った画像だけ
+      var name = pr && pr.name !== t.dataset.id ? pr.name : "";
+      if (icon || name) setIdent(t, icon, name || t.dataset.id);
+      else setIdent(t, "", "");
+    });
   }
 
   // 動画URLで登録したタイルにもチャンネル名とアイコンを付ける
@@ -2022,6 +2089,7 @@
       return x && typeof x.id === "string" && typeof x.name === "string" && Array.isArray(x.srcs);
     });
     roster.forEach(function (x) {               // 手で入れた画像は data:image のみ受け付ける
+      if (x.memo !== undefined && typeof x.memo !== "string") delete x.memo;
       if (x.icon !== undefined && !(typeof x.icon === "string" && /^data:image\/(webp|jpeg|png);base64,/.test(x.icon))) delete x.icon;
     });
     var strList = function (a) {
@@ -2081,6 +2149,81 @@
     return new TextDecoder().decode(pt);
   }
 
+  // 書き出したメモを戻す。配信先のどれかが一致する人に付け、居なければ人を作る
+  function takeMemos(arr) {
+    if (!Array.isArray(arr)) return;
+    syncRoster();
+    arr.forEach(function (m) {
+      if (!m || typeof m.memo !== "string" || !m.memo.trim() || !Array.isArray(m.keys)) return;
+      var srcs = [];
+      m.keys.forEach(function (k) {
+        var mm = typeof k === "string" && k.match(/^(tw|ytc|yt):(.{1,200})$/);
+        if (mm) srcs.push({ p: mm[1], k: mm[2] });
+      });
+      if (!srcs.length) return;
+      var pr = null;
+      srcs.forEach(function (it) { if (!pr) pr = ownerOf(key(it)); });
+      if (!pr) {
+        pr = { id: rid(), name: typeof m.name === "string" && m.name.trim() ? m.name.slice(0, 100) : srcs[0].k, srcs: srcs };
+        roster.push(pr);
+      }
+      pr.memo = m.memo.slice(0, 20000);
+    });
+    save();
+    if (!el.roster.hidden) paintRoster();
+  }
+
+  // 書き出した「すべて」を手元に足す。手で直した名前・アイコン・メモは上書きしない
+  function takeRoster(arr) {
+    if (!Array.isArray(arr)) return;
+    syncRoster();
+    var isDefault = function (pr) {
+      return !pr.icon && !pr.memo && pr.srcs.some(function (it) { return pr.name === it.k || pr.name === srcName(it); });
+    };
+    arr.forEach(function (m) {
+      if (!m || !Array.isArray(m.srcs)) return;
+      var srcs = [], seen = {};
+      m.srcs.forEach(function (it) {
+        if (!it || (it.p !== "tw" && it.p !== "ytc" && it.p !== "yt") || typeof it.k !== "string" || !it.k || it.k.length > 200) return;
+        if (seen[key(it)]) return;
+        seen[key(it)] = 1; srcs.push({ p: it.p, k: it.k });
+      });
+      if (!srcs.length) return;
+      var name = typeof m.name === "string" && m.name.trim() ? m.name.trim().slice(0, 100) : srcs[0].k;
+      var icon = typeof m.icon === "string" && /^data:image\/(webp|jpeg|png);base64,/.test(m.icon) && m.icon.length < 200000 ? m.icon : "";
+      var pr = null, hits = [];
+      srcs.forEach(function (it) { var o = ownerOf(key(it)); if (o && hits.indexOf(o) < 0) hits.push(o); });
+      hits.forEach(function (o) { if (!pr && !isDefault(o)) pr = o; });   // 手を付けた人がいれば、その人に寄せる
+      if (!pr) pr = hits[0] || null;
+      if (!pr) {
+        pr = { id: rid(), name: name, srcs: srcs };
+        if (icon) pr.icon = icon;
+        roster.push(pr);
+        return;
+      }
+      var fresh = isDefault(pr);
+      srcs.forEach(function (it) {                 // 足りない配信先を寄せる。別の人に付いていれば移す
+        var k = key(it), other = ownerOf(k);
+        if (other === pr) return;
+        if (other) {
+          other.srcs = other.srcs.filter(function (x) { return key(x) !== k; });
+          if (!other.srcs.length) {
+            if (other.memo) pr.memo = pr.memo ? pr.memo + "\n" + other.memo : other.memo;
+            if (!pr.icon && other.icon) pr.icon = other.icon;
+            roster = roster.filter(function (x) { return x !== other; });
+          }
+        }
+        pr.srcs.push({ p: it.p, k: it.k });
+      });
+      if (fresh) {                                 // 手を付けていない人は、書き出し側の名前と順位に合わせる
+        pr.name = name;
+        var rest = pr.srcs.filter(function (x) { return !seen[key(x)]; });
+        pr.srcs = srcs.concat(rest);
+      }
+      if (!pr.icon && icon) pr.icon = icon;
+    });
+  }
+
   // ---- 設定の書き出しと読み込み ----
   async function exportSettings() {
     var o = {
@@ -2088,13 +2231,22 @@
       items: items, cols: el.cols.value, iv: el.iv.value,
       hideoff: el.hideoff.checked, detect: el.detect.checked,
       titlefilter: el.titlefilter.value, apiiv: el.apiiv.value,
-      chCache: chCache, presets: presets
+      chCache: chCache, presets: presets,
+      roster: roster.map(function (pr) {         // 「すべて」：名前・配信先の組み合わせと順位・アイコン。メモはここに入れない
+        var r = { name: pr.name, srcs: pr.srcs.map(function (it) { return { p: it.p, k: it.k }; }) };
+        if (pr.icon) r.icon = pr.icon;
+        return r;
+      })
     };
     // タグは人に付けるラベルなので、平文では決して書き出さない。含めるのは暗号化できたときだけ
     var wantKey = el.withkey.checked && !!el.apikey.value.trim();
-    var wantTags = el.withtags.checked && Object.keys(tagSets).some(function (k) {
+    var hasTags = Object.keys(tagSets).some(function (k) {
       return tagSets[k].list.length || Object.keys(tagSets[k].map).length;
     });
+    var memos = roster.filter(function (pr) { return pr.memo; }).map(function (pr) {
+      return { keys: srcKeys(pr), name: pr.name, memo: pr.memo };     // メモもタグと同じく暗号化したときだけ含める
+    });
+    var wantTags = el.withtags.checked && (hasTags || memos.length > 0);
     if ((wantKey || wantTags) && !hasCrypto()) {
       msg(wantKey && wantTags ? "noCryptoBoth" : wantKey ? "noCrypto" : "noCryptoTags");
       wantKey = wantTags = false;
@@ -2105,7 +2257,8 @@
       if (!pass) { msg("passEmpty"); return; }
       try {
         if (wantKey) o.apikeyEnc = await encKey(el.apikey.value, pass);
-        if (wantTags) o.tagSetsEnc = await encKey(JSON.stringify(tagSets), pass);
+        if (wantTags && hasTags) o.tagSetsEnc = await encKey(JSON.stringify(tagSets), pass);
+        if (wantTags && memos.length) o.memosEnc = await encKey(JSON.stringify(memos), pass);
       }
       catch (e) { msg("encFail", e.message); return; }
     }
@@ -2117,7 +2270,7 @@
       z(d.getHours()) + z(d.getMinutes()) + ".json";
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    msg("exp" + (o.apikeyEnc ? 1 : 0) + (o.tagSetsEnc ? 1 : 0));
+    msg("exp" + (o.apikeyEnc ? 1 : 0) + (o.tagSetsEnc || o.memosEnc ? 1 : 0));
   }
 
   function plain(o) {                     // 継承汚染を避けて自前の対応表にする
@@ -2166,12 +2319,14 @@
       }
     }
     var encTags = o.tagSetsEnc && typeof o.tagSetsEnc === "object" ? o.tagSetsEnc : null;
+    var encMemo = o.memosEnc && typeof o.memosEnc === "object" ? o.memosEnc : null;
+    var encSec = encTags || encMemo;                     // タグとメモはまとめて1つの扱い
     var encKeyObj = !(typeof o.apikey === "string" && o.apikey) && o.apikeyEnc ? o.apikeyEnc : null;
     var pass = "";
     if (encKeyObj) keyNote = T(hasCrypto() ? "keyEnc" : "keyNoCrypto");
-    if (encTags) keyNote += T(hasCrypto() ? "tagEnc" : "tagNoCrypto");
-    if ((encKeyObj || encTags) && hasCrypto()) {     // 1つのパスフレーズで両方を解く
-      pass = prompt(T(encKeyObj && encTags ? "passImportAll" : encKeyObj ? "passImport" : "passImportTags")) || "";
+    if (encSec) keyNote += T(hasCrypto() ? "tagEnc" : "tagNoCrypto");
+    if ((encKeyObj || encSec) && hasCrypto()) {     // 1つのパスフレーズで両方を解く
+      pass = prompt(T(encKeyObj && encSec ? "passImportAll" : encKeyObj ? "passImport" : "passImportTags")) || "";
     }
     if (Array.isArray(o.presets)) {
       presets = o.presets.filter(function (x) {
@@ -2195,7 +2350,7 @@
       Object.keys(ts).forEach(function (k) { got[k] = scope1(ts[k]); });
       tagSets = got;
     };
-    if (encTags) {
+    if (encSec) {
       // 暗号化タグは復号できた場合だけ差し替える。失敗・空欄なら手元のタグを残す
     } else if (o.tagSets) {                              // 旧形式の平文（自分の古い書き出しの読み込み用）
       var ts = plain(o.tagSets), got = {};
@@ -2215,24 +2370,30 @@
         var e2 = { cid: v.cid, uploads: v.uploads, ts: Date.now() };
         if (typeof v.icon === "string" && v.icon.indexOf("https://") === 0) e2.icon = v.icon;
         if (typeof v.name === "string") e2.name = v.name.slice(0, 100);
+        if (typeof v.handle === "string" && /^@?[^\s<>"]{0,100}$/.test(v.handle)) e2.handle = v.handle;
         chCache[k] = e2;
       });
     }
+    if (Array.isArray(o.roster)) takeRoster(o.roster);
     applyCols();
     document.body.classList.toggle("hideoff", el.hideoff.checked);
     setTimer();
     save(); estimate(); build();
     msg("impOk", items.length, keyNote);
-    if (pass && (encKeyObj || encTags)) {
+    if (pass && (encKeyObj || encSec)) {
       var kOk = null, tOk = null;                        // null は対象外
       var pk = encKeyObj ? decKey(encKeyObj, pass).then(function (plain) {
         el.apikey.value = plain;
         keyOk = null; keyState();
         kOk = true;
       }, function () { kOk = false; }) : Promise.resolve();
-      var pt = encTags ? decKey(encTags, pass).then(function (txt) {
-        takeTags(JSON.parse(txt));
-        keepScroll(paintTags);
+      var tagTxt = null, memoTxt = null;                 // 両方解けてから差し替える
+      var pt = encSec ? Promise.all([
+        encTags ? decKey(encTags, pass).then(function (t) { tagTxt = JSON.parse(t); }) : null,
+        encMemo ? decKey(encMemo, pass).then(function (t) { memoTxt = JSON.parse(t); }) : null
+      ]).then(function () {
+        if (tagTxt) { takeTags(tagTxt); keepScroll(paintTags); }
+        if (memoTxt) takeMemos(memoTxt);
         tOk = true;
       }).catch(function () { tOk = false; }) : Promise.resolve();
       Promise.all([pk, pt]).then(function () {
@@ -2374,7 +2535,8 @@
 
   // ---- 「すべて」（名簿）。1人＝名前＋配信先の配列。イベントは配信先のキーの並びを持つ ----
   var roster = [];
-  var rSel = null, rDirty = false, rQuery = "", rScroll = 0;
+  var rSel = null, rDirty = false, rQuery = "", rScroll = 0, rIconF = "";
+  function iconKind(pr) { return pr.icon ? "own" : personIcon(pr) ? "api" : "none"; }   // 手で貼った／APIで取った／無し
 
   function rid() { return "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function srcKeys(pr) { return pr.srcs.map(key); }
@@ -2404,7 +2566,13 @@
 
   // 名寄せ候補：IDやハンドルが3文字以上続けて一致する相手を、一致の長い順に出す
   var CAND_MIN = 3, CAND_MAX = 8;
-  function normId(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  var NOISE = /channel|official|チャンネル|ちゃんねる|公式|ch$/g;   // どの人にも付きがちな語は比べない
+  function normId(s) {
+    return String(s || "").normalize("NFKC").toLowerCase()
+      .replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })   // カタカナはひらがなに寄せる
+      .replace(/[^\p{L}\p{N}]/gu, "")          // 記号と空白を落とす（日本語の文字は残す）
+      .replace(NOISE, "");
+  }
   function hasYT(pr) { return pr.srcs.some(function (it) { return it.p !== "tw"; }); }
   function hasTW(pr) { return pr.srcs.some(function (it) { return it.p === "tw"; }); }
   function idWords(pr) {
@@ -2435,7 +2603,7 @@
   }
   function candidates(pr) {
     var yt = hasYT(pr);
-    if (!yt && !hasTW(pr)) return [];
+    if (yt === hasTW(pr)) return [];             // 両方そろった人（またはどちらも無い人）には出さない
     var mine = idWords(pr), out = [];
     if (!mine.length) return [];
     roster.forEach(function (o) {
@@ -2520,7 +2688,10 @@
         eventsOf(other).forEach(function (p) { if (evs.indexOf(p) < 0) evs.push(p); });   // 相手のリストも引き継ぐ
         other.srcs = other.srcs.filter(function (x) { return key(x) !== k; });
         msg("srcMoved", it.k);
-        if (!other.srcs.length) roster = roster.filter(function (x) { return x !== other; });   // 空になった人は消す
+        if (!other.srcs.length) {                 // 空になった人は消す。メモは残す側へ足す
+          if (other.memo) pr.memo = pr.memo ? pr.memo + "\n" + other.memo : other.memo;
+          roster = roster.filter(function (x) { return x !== other; });
+        }
       }
       pr.srcs.push({ p: it.p, k: it.k });
     });
@@ -2638,10 +2809,21 @@
     var q = el.roster.querySelector(".rtools input");
     if (q) q.focus();
   }
+  function openPerson(it) {                  // タイルの名前から「すべて」のその人へ
+    syncRoster();
+    var pr = ownerOf(key(it));
+    if (!pr) return;
+    rDirty = false; rSel = pr;
+    el.roster.classList.add("detail");
+    el.roster.hidden = false;
+    document.body.classList.add("rosteropen");
+    paintRoster();
+  }
   function closeRoster() {
     el.roster.hidden = true;
     document.body.classList.remove("rosteropen");
     if (rDirty) { save(); estimate(); build(); }
+    else applyPersonIdents();                    // 名前やアイコンの変更をタイルにも反映する
     rDirty = false;
   }
 
@@ -2649,7 +2831,35 @@
     var R = el.roster;
     R.textContent = "";
     var head = mk("div", "rhead");
-    head.appendChild(mk("h2", "", T("allLabel")));
+    // 画面の切り替え：本体の「リスト」メニューと同じ並び。リストを選ぶと閉じてそのリストへ
+    var sw = mk("span", "dd rswitch"), swb = mk("button", "rswbtn", T("allLabel")), swm = mk("div", "rmenu swmenu");
+    swb.type = "button"; swm.hidden = true;
+    swb.onclick = function (e) {
+      e.stopPropagation();
+      var opening = swm.hidden;
+      closeRosterMenus();
+      if (!opening) return;
+      swm.textContent = "";
+      var cur = mk("div", "dditem ddall on");
+      cur.appendChild(mk("span", "nm", T("allLabel")));
+      cur.appendChild(mk("span", "ct", F("rosterCount", roster.length)));
+      cur.onclick = function () { swm.hidden = true; };
+      swm.appendChild(cur);
+      presets.forEach(function (p) {
+        var d = mk("div", "dditem");
+        d.appendChild(mk("span", "nm", p.name));
+        d.appendChild(mk("span", "ct", (p.items || []).length + ""));
+        d.onclick = function () {
+          swm.hidden = true;
+          closeRoster();
+          if (p.name !== curPreset) loadPreset(p.name);
+        };
+        swm.appendChild(d);
+      });
+      swm.hidden = false;
+    };
+    sw.appendChild(swb); sw.appendChild(swm);
+    head.appendChild(sw);
     head.appendChild(mk("span", "rcount", F("rosterCount", roster.length)));
     var cl = mk("button", "rclose", "\u00d7"); cl.type = "button"; cl.title = T("rosterClose");
     cl.onclick = closeRoster;
@@ -2667,6 +2877,7 @@
       roster.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "ja"); })
         .forEach(function (pr) {
           if (w && (pr.name + " " + srcKeys(pr).join(" ")).toLowerCase().indexOf(w) < 0) return;
+          if (rIconF && iconKind(pr) !== rIconF) return;
           var row = mk("div", "rrow" + (pr === rSel ? " sel" : ""));
           row.appendChild(iconEl(pr));
           row.appendChild(mk("span", "rnm", pr.name));
@@ -2685,7 +2896,15 @@
       roster.push(pr); rSel = pr; R.classList.add("detail"); save(); paintRoster();
       var s = R.querySelector(".radd input"); if (s) s.focus();
     };
-    tools.appendChild(q); tools.appendChild(add);
+    var icf = mk("select", "ricf");
+    [["", "icAll"], ["api", "icApi"], ["own", "icOwn"], ["none", "icNone"]].forEach(function (o) {
+      var n = roster.filter(function (pr) { return !o[0] || iconKind(pr) === o[0]; }).length;
+      var op = mk("option", "", T(o[1]) + " (" + n + ")"); op.value = o[0];
+      icf.appendChild(op);
+    });
+    icf.value = rIconF; icf.title = T("icTip");
+    icf.onchange = function () { rIconF = icf.value; fillList(); };
+    tools.appendChild(q); tools.appendChild(icf); tools.appendChild(add);
     list.appendChild(tools); list.appendChild(ul);
     fillList();
 
@@ -2722,16 +2941,87 @@
       var nm = mk("input", "rname"); nm.value = pr.name; nm.setAttribute("aria-label", T("nameLabel"));
       nm.onchange = function () {
         var v = nm.value.trim();
-        if (v) { pr.name = v; save(); fillList(); }
+        if (v && v !== pr.name) { pr.name = v; save(); paintRoster(); }   // 名前も候補探しの手がかりにする
       };
-      top.appendChild(nm);
+      // 名前の入力補完：打った文字を含む相手（YouTubeの人にはTwitchだけの人、その逆）を出し、選ぶとまとめる
+      var nwrap = mk("span", "dd namedd"), nlist = mk("div", "rmenu namemenu"), nsel = -1, nhits = [];
+      nlist.hidden = true;
+      var pickName = function (o) {
+        nlist.hidden = true;
+        if (hasYT(pr)) mergeInto(pr, o);
+        else { mergeInto(o, pr); rSel = o; paintRoster(); }
+      };
+      var fillNames = function () {
+        var q = normId(nm.value);
+        nlist.textContent = ""; nsel = -1; nhits = [];
+        if (!q || q === normId(pr.name) || (hasYT(pr) && hasTW(pr))) { nlist.hidden = true; return; }   // 両方そろった人には出さない
+        var yt = hasYT(pr);
+        roster.forEach(function (o) {
+          if (o === pr) return;
+          if (yt ? (hasYT(o) || !hasTW(o)) : (!hasYT(o) || hasTW(o))) return;
+          var ws = [o.name];
+          o.srcs.forEach(function (it) {
+            var c = it.p === "ytc" ? chCache[it.k] : it.p === "yt" ? vidCache[it.k] : null;
+            ws.push(srcName(it)); if (c && c.handle) ws.push(c.handle);
+            if (!CID.test(it.k)) ws.push(it.k);
+          });
+          var best = -1;
+          ws.forEach(function (w) { var i = normId(w).indexOf(q); if (i >= 0 && (best < 0 || i < best)) best = i; });
+          if (best >= 0) nhits.push({ pr: o, at: best });
+        });
+        nhits.sort(function (a, b) { return (a.at > 0) - (b.at > 0) || a.pr.name.length - b.pr.name.length; });   // 先頭一致を先に
+        nhits = nhits.slice(0, 10);
+        nhits.forEach(function (h, i) {
+          var d = mk("div", "dditem");
+          d.appendChild(iconEl(h.pr));
+          d.appendChild(mk("span", "nm", h.pr.name));
+          d.appendChild(mk("span", "ct", h.pr.srcs.map(function (x) { return (x.p === "tw" ? "TW " : "YT ") + (CID.test(x.k) ? "" : x.k); }).join(" ")));
+          d.onmousedown = function (e) { e.preventDefault(); pickName(h.pr); };   // 入力欄のchangeより先に拾う
+          nlist.appendChild(d);
+        });
+        nlist.hidden = !nhits.length;
+      };
+      var markSel = function () {
+        Array.prototype.forEach.call(nlist.children, function (d, i) { d.classList.toggle("sel", i === nsel); });
+      };
+      nm.setAttribute("autocomplete", "off");
+      nm.oninput = fillNames;
+      nm.onkeydown = function (e) {
+        if (nlist.hidden || !nhits.length) return;
+        if (e.key === "ArrowDown") { e.preventDefault(); nsel = (nsel + 1) % nhits.length; markSel(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); nsel = (nsel - 1 + nhits.length) % nhits.length; markSel(); }
+        else if (e.key === "Enter" && nsel >= 0) { e.preventDefault(); pickName(nhits[nsel].pr); }
+      };
+      nm.addEventListener("blur", function () { nlist.hidden = true; });
+      nwrap.appendChild(nm); nwrap.appendChild(nlist);
+      top.appendChild(nwrap);
       det.appendChild(top);
 
       var s1 = mk("div", "rsec");
       s1.appendChild(mk("h3", "", T("srcLabel")));
       var c1 = mk("div", "rchips");
-      pr.srcs.forEach(function (it) {
+      var moveSrc = function (from, to) {           // 並び順＝優先順。先頭がメイン
+        if (from === to || from < 0 || to < 0) return;
+        var x = pr.srcs.splice(from, 1)[0];
+        pr.srcs.splice(to, 0, x);
+        save(); paintRoster();
+      };
+      var dragFrom = -1;
+      pr.srcs.forEach(function (it, idx) {
         var ch = mk("span", "rchip");
+        if (pr.srcs.length > 1) {
+          var rk = mk("button", "rank" + (idx === 0 ? " main" : ""), idx === 0 ? "\u2605" : "\u2606");
+          rk.type = "button";
+          rk.title = idx === 0 ? T("rankMain") : F("rankSub", idx);
+          rk.onclick = function () { moveSrc(idx, 0); };
+          ch.appendChild(rk);
+          ch.draggable = true;                      // ドラッグで順位を入れ替える
+          ch.ondragstart = function (e) { dragFrom = idx; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(idx)); ch.classList.add("drag"); };
+          ch.ondragend = function () { ch.classList.remove("drag"); };
+          ch.ondragover = function (e) { if (dragFrom >= 0) { e.preventDefault(); ch.classList.add("over"); } };
+          ch.ondragleave = function () { ch.classList.remove("over"); };
+          ch.ondrop = function (e) { e.preventDefault(); ch.classList.remove("over"); var f = dragFrom; dragFrom = -1; moveSrc(f, idx); };
+        }
         ch.appendChild(mk("span", "pf " + (it.p === "tw" ? "tw" : "yt"), it.p === "tw" ? "TW" : "YT"));
         var a = mk("a", "", it.k + (it.p === "yt" ? " \u25b6" : ""));
         a.href = srcUrl(it); a.target = "_blank"; a.rel = "noopener noreferrer";
@@ -2808,6 +3098,21 @@
       c2.appendChild(dd);
       s2.appendChild(c2);
       det.appendChild(s2);
+
+      var s3 = mk("div", "rsec");
+      s3.appendChild(mk("h3", "", T("memoLabel")));
+      var memo = mk("textarea", "rmemo"); memo.value = pr.memo || ""; memo.setAttribute("aria-label", T("memoLabel"));
+      var mt = 0;
+      var putMemo = function () {
+        clearTimeout(mt);
+        var v = memo.value;
+        if (v.trim()) pr.memo = v; else delete pr.memo;
+        save();
+      };
+      memo.oninput = function () { clearTimeout(mt); mt = setTimeout(putMemo, 400); };
+      memo.onblur = putMemo;
+      s3.appendChild(memo);
+      det.appendChild(s3);
 
       var del = mk("button", "rdel", T("rosterDel")); del.type = "button";
       del.onclick = function () { delPerson(pr); };
@@ -2893,6 +3198,7 @@
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
+      if (e.target && e.target.classList && e.target.classList.contains("rmemo")) { e.target.blur(); return; }   // メモ入力中は入力を抜けるだけ
       if (!el.roster.hidden) {                  // メニュー → 詳細 → 画面、の順に閉じる
         if (closeRosterMenus()) return;
         if (el.roster.classList.contains("detail")) { el.roster.classList.remove("detail"); paintRoster(); return; }
