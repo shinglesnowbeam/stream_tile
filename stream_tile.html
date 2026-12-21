@@ -302,6 +302,7 @@
   #roster .rhead h2 { margin: 0; font-size: 15px; font-weight: 600; }
   #roster .rswbtn { font-size: 12px; padding: 4px 9px; min-width: 130px; text-align: left; }   /* 本体の「リスト」ボタンと同じ大きさ */
   #roster .rhead .rlab { color: var(--rsub); }
+  #roster .rhead .crumb { color: var(--rsub); margin: 0 -4px 0 -6px; }
   #roster .rhead .rnote2 { color: #2a5a2a; font-size: 12px; }
   #roster .rswbtn::after { content: " \25BE"; color: var(--rsub); font-weight: normal; }
   #roster .swmenu { min-width: 240px; }
@@ -324,6 +325,13 @@
   #roster .rrow { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px 10px;
           border-radius: 6px; cursor: pointer; background: var(--rpanel); border: 1px solid var(--rline); min-width: 0; }
   #roster .rrow:hover { background: #ffffff; }
+  #roster .rrow { position: relative; }
+  #roster .rrow .rpick { position: absolute; top: 6px; left: 6px; margin: 0; width: 16px; height: 16px; cursor: pointer; }
+  #roster .rrow.picked { background: #e6f0fb; border-color: #8fb3e3; }
+  #roster .rpickbar { display: inline-flex; align-items: center; gap: 6px; }
+  #roster .rpickbar[hidden] { display: none; }
+  #roster .rpickct { font-weight: 600; }
+  #roster .rpickname { width: 220px; }
   #roster .rrow.sel { border-color: #3a6fd8; }
   #roster .rrow .ricon { width: 56px; height: 56px; font-size: 22px; }
   #roster .rrow .rnm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
@@ -352,8 +360,6 @@
   #roster .rinrow { display: flex; gap: 6px; align-items: stretch; }
   #roster .rinrow > .namedd, #roster .rinrow > input { flex: 1; min-width: 0; width: auto; }
   #roster .rnamecol input.rkana { font-size: 12px; padding: 3px 8px; box-sizing: border-box; }
-  #roster button.rok { white-space: nowrap; padding: 2px 10px; background: #3a5fb8; border-color: #3a5fb8; color: #fff; }
-  #roster button.rok:hover { background: #4a6fc8; }
   #roster .rsec { margin-bottom: 16px; }
   #roster .rsec h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--rsub); }
   #roster .rchips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -390,6 +396,8 @@
   #roster .rmemo { display: block; width: min(600px, 100%); min-width: 200px; max-width: 100%; height: 80px; min-height: 40px;
           resize: both; box-sizing: border-box; padding: 6px 8px; font: inherit; line-height: 1.5;
           color: #1c1c1f; background: #fafafa; border: 1px solid var(--rline); border-radius: 4px; }
+  #roster .rsave { display: block; margin-top: 10px; padding: 5px 22px; background: #e2f0ee; border: 1px solid #9ccac2; color: #1f5d55; }
+  #roster .rsave:hover { background: #d3e9e5; }
   #roster .rdel { margin-top: 24px; color: #8a2a1a; }
   #roster .rback { display: inline-block; margin-bottom: 12px; }
   #roster .dd { position: relative; display: inline-block; }
@@ -406,6 +414,9 @@
   #roster .namemenu .dditem.sel { background: #dcdce2; }
   #roster .rmenu .dditem:hover { background: #dcdce2; }
   #roster .rmenu .ddfoot { border-top: 1px solid var(--rline); }
+  .alllink { cursor: pointer; }
+  .alllink:hover, .alllink:focus-visible { text-decoration: underline; }
+  .crumb { color: var(--sub); margin: 0 2px 0 -2px; }
   .dditem.ddall { border-bottom: 1px solid var(--line); font-weight: 600; }
   @media (max-width: 430px) {
     #roster .rul { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); padding: 0 8px 12px; }
@@ -415,7 +426,7 @@
 <body>
 <header>
   <div class="row keep" style="margin-top:0">
-    <span data-i18n="event">リスト</span>
+    <span id="alllink" class="alllink" role="link" tabindex="0" data-i18n="allLabel" data-i18n-title="allLinkTip">すべて</span><span class="crumb">›</span>
     <span class="dd">
       <button id="colltoggle" type="button"></button>
       <div id="collmenu" hidden></div>
@@ -573,7 +584,7 @@
       evDelTip: "このリストから外す", evNewAsk: "新しいリストの名前を入力",
       iconSet: "画像を変更", iconTip: "クリックで選ぶ／画像をドロップ／Ctrl+V で貼り付け", iconClr: "画像を外す",
       iconBad: "画像として読めなかった",
-      toPerson: "「すべて」でこの人を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", iconFromYT: "アイコンはYouTubeのチャンネルのもの", kanaPh: "よみがな（並び順と候補探しに使う）", evPickTip: "このリストで使う配信先を選ぶ", okBtn: "確定", okTip: "入力を確定する（Enterと同じ）", bulkPh: "URL・@ハンドル・ID（空白区切りで複数可）", bulkAdded: "「すべて」に{0}人を足した（既にいる{1}件は除いた）", srcUnread: "入力を配信先として読み取れなかった", memoLabel: "メモ", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）", rankSub2: "サブ。押すとメインにする（ドラッグで並べ替え）", rankPlain: "押すとメインにする（ドラッグで並べ替え）",
+      toPerson: "「すべて」でこの人を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", iconFromYT: "アイコンはYouTubeのチャンネルのもの", kanaPh: "よみがな（並び順と候補探しに使う）", evPickTip: "このリストで使う配信先を選ぶ", bulkPh: "URL・@ハンドル・ID（空白区切りで複数可）", bulkAdded: "「すべて」に{0}人を足した（既にいる{1}件は除いた）", srcUnread: "入力を配信先として読み取れなかった", kanaAuto: "自動：{0}（名前か @ハンドルから。書けば上書き）", allChannels: "全てのチャンネル", allLinkTip: "「全てのチャンネル」を開く", rSave: "保存", rSaved: "保存した", pickTip: "選んで新しいリストを作る", pickCount: "{0}人選択中", pickPh: "これらで新規リストを作成（名前）", pickMake: "作成", pickClear: "選択を外す", pickDup: "「{0}」という名前のリストが既にある", pickMade: "リスト「{0}」を作った（{1}人）", memoLabel: "メモ", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）", rankSub2: "サブ。押すとメインにする（ドラッグで並べ替え）", rankPlain: "押すとメインにする（ドラッグで並べ替え）",
       rosterDel: "この人を「すべて」から削除", rosterDelAsk: "「{0}」を「すべて」と全リストから削除するか",
       findPh: "検索（名前・ID・タグ）",
       findDel: "この履歴を消す", presetDel: "このリストを削除",
@@ -678,7 +689,7 @@
       evDelTip: "Remove from this list", evNewAsk: "Name for the new list",
       iconSet: "Change", iconTip: "Click to choose, drop an image, or paste with Ctrl+V", iconClr: "Remove image",
       iconBad: "Could not read that as an image",
-      toPerson: "Open this person in All", noVids: "No public videos", moreErr: " (+{0} more)", icAll: "Icons: all", icApi: "Icon from the API", icOwn: "Pasted icon", icNone: "No icon", icTip: "Filter by where the icon comes from", iconFromYT: "Icon from the YouTube channel", kanaPh: "Reading (used for sorting and suggestions)", evPickTip: "Choose which channels this list uses", okBtn: "OK", okTip: "Confirm the input (same as Enter)", bulkPh: "URLs, @handles or IDs (space-separated)", bulkAdded: "Added {0} people to All ({1} already there were skipped)", srcUnread: "Could not read the input as a channel", memoLabel: "Memo", rankMain: "Main", rankSub: "Sub {0}. Click to make it the main (drag to reorder)", rankSub2: "Sub. Click to make it the main (drag to reorder)", rankPlain: "Click to make it the main (drag to reorder)",
+      toPerson: "Open this person in All", noVids: "No public videos", moreErr: " (+{0} more)", icAll: "Icons: all", icApi: "Icon from the API", icOwn: "Pasted icon", icNone: "No icon", icTip: "Filter by where the icon comes from", iconFromYT: "Icon from the YouTube channel", kanaPh: "Reading (used for sorting and suggestions)", evPickTip: "Choose which channels this list uses", bulkPh: "URLs, @handles or IDs (space-separated)", bulkAdded: "Added {0} people to All ({1} already there were skipped)", srcUnread: "Could not read the input as a channel", kanaAuto: "Auto: {0} (from the name or @handle; type to override)", allChannels: "All channels", allLinkTip: "Open All channels", rSave: "Save", rSaved: "Saved", pickTip: "Select to make a new list", pickCount: "{0} selected", pickPh: "New list from these (name)", pickMake: "Create", pickClear: "Clear selection", pickDup: "A list named \u201c{0}\u201d already exists", pickMade: "Made list \u201c{0}\u201d ({1} people)", memoLabel: "Memo", rankMain: "Main", rankSub: "Sub {0}. Click to make it the main (drag to reorder)", rankSub2: "Sub. Click to make it the main (drag to reorder)", rankPlain: "Click to make it the main (drag to reorder)",
       rosterDel: "Delete this person", rosterDelAsk: "Delete \"{0}\" from All and from every list?",
       findPh: "Search (name, ID or tag)",
       findDel: "Delete this entry", presetDel: "Delete this list",
@@ -2499,7 +2510,7 @@
       return d;
     };
 
-    var all = row(T("allLabel"), roster.length ? F("rosterCount", roster.length) : "", function () { openRoster(); }, null);
+    var all = row(T("allChannels"), roster.length ? F("rosterCount", roster.length) : "", function () { openRoster(); }, null);
     all.className += " ddall";
     presets.forEach(function (p) {
       row(p.name, (p.items || []).length + "",
@@ -2570,9 +2581,25 @@
   // ---- 「すべて」（名簿）。1人＝名前＋配信先の配列。イベントは配信先のキーの並びを持つ ----
   var roster = [];
   var rNote = "";
+  var rPick = {};                            // 「すべて」の一覧でチェックした人（id → true）。新しいリストを作るのに使う
   var rSel = null, rDirty = false, rQuery = "", rScroll = 0, rIconF = "";
+  var KANA_ONLY = /^[\u3041-\u3096\u309d\u309e\u30a1-\u30fa\u30fc-\u30fe\u30fb\s]+$/;
+  function autoKana(pr) {                    // よみがな未入力のとき、名前か @ハンドルがひらがな・カタカナだけならそれを読みとして使う
+    var w = [pr.name];
+    pr.srcs.forEach(function (it) {
+      var c = it.p === "ytc" ? chCache[it.k] : it.p === "yt" ? vidCache[it.k] : null;
+      if (c && c.handle) w.push(c.handle);
+      if (it.p === "ytc" && it.k.charAt(0) === "@") w.push(it.k);
+    });
+    for (var i = 0; i < w.length; i++) {
+      var x = String(w[i] || "").normalize("NFKC").replace(/^@/, "").trim();
+      if (x && KANA_ONLY.test(x) && /[\u3041-\u3096\u30a1-\u30fa]/.test(x)) return x.slice(0, 100);
+    }
+    return "";
+  }
+  function kanaOf(pr) { return pr.kana || autoKana(pr); }
   function sortKey(pr) {                     // よみがながあればそれで並べる。カタカナはひらがなに寄せる
-    return String(pr.kana || pr.name).normalize("NFKC")
+    return String(kanaOf(pr) || pr.name).normalize("NFKC")
       .replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
   }
   function iconKind(pr) { return pr.icon ? "own" : personIcon(pr) ? "api" : "none"; }   // 手で貼った／APIで取った／無し
@@ -2837,6 +2864,9 @@
     return open.length > 0;
   }
 
+  el.alllink = document.getElementById("alllink");
+  el.alllink.onclick = function () { openRoster(); };
+  el.alllink.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openRoster(); } };
   function openRoster() {
     syncRoster();
     rDirty = false;
@@ -2857,6 +2887,38 @@
     if (a && el.roster.contains(a) && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && a.type !== "search") { a.blur(); return true; }
     return false;
   }
+  // 詳細の入力欄は Tab で 名前→よみがな→配信先→メモ と動く。確定してから描き直した画面の次の欄へ移る
+  var R_TAB = [".rdetail .rname", ".rdetail .rkana", ".rdetail .radd input", ".rdetail .rmemo"];
+  // 名前・よみがなの確定後の描き直しは、押した先の欄にフォーカスが移ってから行い、その欄へ戻す
+  var rPaintT = 0;
+  function paintSoon() {
+    clearTimeout(rPaintT);
+    rPaintT = setTimeout(function () {
+      if (el.roster.hidden) return;
+      var a = document.activeElement, i = -1, v, s0, s1;
+      R_TAB.forEach(function (q, j) { if (i < 0 && a && a.matches && a.matches(q)) i = j; });
+      if (i >= 0) { v = a.value; s0 = a.selectionStart; s1 = a.selectionEnd; }
+      paintRoster();
+      if (i < 0) return;
+      var n = el.roster.querySelector(R_TAB[i]);
+      if (!n) return;
+      n.value = v; n.focus();
+      try { n.setSelectionRange(s0, s1); } catch (e) {}
+    }, 0);
+  }
+  el.roster.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey) return;
+    var a = document.activeElement, i = -1;
+    R_TAB.forEach(function (q, j) { if (i < 0 && a && a.matches && a.matches(q)) i = j; });
+    if (i < 0) return;
+    var j = i + (e.shiftKey ? -1 : 1);
+    if (j < 0 || j >= R_TAB.length) return;      // 端では普段どおり
+    e.preventDefault();
+    if (R_TAB[i] === ".rdetail .radd input" && a.value.trim()) addSrc(rSel, a.value);
+    a.blur();                                   // 名前・よみがなはここで確定する
+    var n = el.roster.querySelector(R_TAB[j]);
+    if (n) { n.focus(); if (n.select && n.tagName === "INPUT") n.select(); }
+  }, true);
   window.addEventListener("popstate", function () {
     if (rIgnorePop) { rIgnorePop = false; return; }
     if (!rGuard || el.roster.hidden) return;
@@ -2866,6 +2928,10 @@
       el.roster.classList.remove("detail"); paintRoster(); guardRoster();
     } else closeRoster();
   });
+  function focusName() {                     // 詳細を開いたら名前の欄に入る（全選択して打てば置き換わる）
+    var n = el.roster.querySelector(".rdetail .rname");
+    if (n) { n.focus(); n.select(); }
+  }
   function openPerson(it) {                  // タイルの名前から「すべて」のその人へ
     syncRoster();
     var pr = ownerOf(key(it));
@@ -2875,7 +2941,7 @@
     el.roster.hidden = false;
     document.body.classList.add("rosteropen");
     guardRoster();
-    paintRoster();
+    paintRoster(); focusName();
   }
   function closeRoster() {
     commitActive();
@@ -2892,7 +2958,7 @@
     R.textContent = "";
     var head = mk("div", "rhead");
     // 画面の切り替え：本体の「リスト」メニューと同じ並び。リストを選ぶと閉じてそのリストへ
-    var sw = mk("span", "dd rswitch"), swb = mk("button", "rswbtn", T("allLabel")), swm = mk("div", "rmenu swmenu");
+    var sw = mk("span", "dd rswitch"), swb = mk("button", "rswbtn", T("allChannels")), swm = mk("div", "rmenu swmenu");
     swb.type = "button"; swm.hidden = true;
     swb.onclick = function (e) {
       e.stopPropagation();
@@ -2901,7 +2967,7 @@
       if (!opening) return;
       swm.textContent = "";
       var cur = mk("div", "dditem ddall on");
-      cur.appendChild(mk("span", "nm", T("allLabel")));
+      cur.appendChild(mk("span", "nm", T("allChannels")));
       cur.appendChild(mk("span", "ct", F("rosterCount", roster.length)));
       cur.onclick = function () { swm.hidden = true; };
       swm.appendChild(cur);
@@ -2919,9 +2985,43 @@
       swm.hidden = false;
     };
     sw.appendChild(swb); sw.appendChild(swm);
-    head.appendChild(mk("span", "rlab", T("event")));
+    head.appendChild(mk("span", "rlab", T("allLabel")));   // すべて ›［全てのチャンネル／各リスト］。いまいる段なので押せない
+    head.appendChild(mk("span", "crumb", "›"));
     head.appendChild(sw);
     head.appendChild(mk("span", "rcount", F("rosterCount", roster.length)));
+    // チェックした人で新しいリストを作る
+    var pbar = mk("span", "rpickbar"), pcount = mk("span", "rpickct");
+    var pname = mk("input", "rpickname"); pname.placeholder = T("pickPh"); pname.setAttribute("aria-label", T("pickPh"));
+    var pmake = mk("button", "rpickmake", T("pickMake")); pmake.type = "button";
+    var pclr = mk("button", "rpickclr", "\u00d7"); pclr.type = "button"; pclr.title = T("pickClear");
+    pbar.appendChild(pcount); pbar.appendChild(pname); pbar.appendChild(pmake); pbar.appendChild(pclr);
+    var picked = function () {
+      return roster.filter(function (pr) { return rPick[pr.id]; })
+        .sort(function (a, b) { return sortKey(a).localeCompare(sortKey(b), "ja"); });
+    };
+    var updPick = function () {
+      var n = picked().length;
+      pbar.hidden = !n;
+      pcount.textContent = F("pickCount", n);
+    };
+    var makeList = function () {
+      var nm = pname.value.trim(), ps = picked();
+      if (!ps.length) return;
+      if (!nm) { pname.focus(); return; }
+      if (presetOf(nm)) { rNote = F("pickDup", nm); paintRoster(); return; }
+      var its = [];
+      ps.forEach(function (pr) { addKeys(its, pr.srcs); });
+      presets.push({ name: nm, items: its, titlefilter: "" });
+      rPick = {};
+      save(); fillPresets();
+      rNote = F("pickMade", nm, ps.length);
+      paintRoster();
+    };
+    pmake.onclick = makeList;
+    pname.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); makeList(); } };
+    pclr.onclick = function () { rPick = {}; paintRoster(); };
+    head.appendChild(pbar);
+    updPick();
     if (rNote) { head.appendChild(mk("span", "rnote2", rNote)); rNote = ""; }
     var cl = mk("button", "rclose", "\u00d7"); cl.type = "button"; cl.title = T("rosterClose");
     cl.onclick = closeRoster;
@@ -2938,16 +3038,23 @@
       var w = rQuery.trim().toLowerCase();
       roster.slice().sort(function (a, b) { return sortKey(a).localeCompare(sortKey(b), "ja"); })
         .forEach(function (pr) {
-          if (w && (pr.name + " " + (pr.kana || "") + " " + srcKeys(pr).join(" ")).toLowerCase().indexOf(w) < 0) return;
-          if (rIconF && iconKind(pr) !== rIconF) return;
-          var row = mk("div", "rrow" + (pr === rSel ? " sel" : ""));
+          if (w && (pr.name + " " + kanaOf(pr) + " " + srcKeys(pr).join(" ")).toLowerCase().indexOf(w) < 0) return;
+          var row = mk("div", "rrow" + (pr === rSel ? " sel" : "") + (rPick[pr.id] ? " picked" : ""));
+          var ck = mk("input", "rpick"); ck.type = "checkbox"; ck.checked = !!rPick[pr.id]; ck.title = T("pickTip");
+          ck.onclick = function (e) { e.stopPropagation(); };
+          ck.onchange = function () {
+            if (ck.checked) rPick[pr.id] = true; else delete rPick[pr.id];
+            row.classList.toggle("picked", ck.checked);
+            updPick();
+          };
+          row.appendChild(ck);
           row.appendChild(iconEl(pr));
           row.appendChild(mk("span", "rnm", pr.name));
           var pf = {}, box = mk("span", "rpf");
           pr.srcs.forEach(function (it) { pf[it.p === "tw" ? "tw" : "yt"] = 1; });
           Object.keys(pf).sort().forEach(function (k) { box.appendChild(mk("span", k, k.toUpperCase())); });
           row.appendChild(box);
-          row.onclick = function () { rScroll = ul.scrollTop; rSel = pr; R.classList.add("detail"); paintRoster(); };
+          row.onclick = function () { rScroll = ul.scrollTop; rSel = pr; R.classList.add("detail"); paintRoster(); focusName(); };
           ul.appendChild(row);
         });
     };
@@ -2969,6 +3076,7 @@
       rNote = F("bulkAdded", made.length, skip);   // 本体の表示欄は隠れているので、この画面の見出しに出す
       if (made.length === 1) { rSel = made[0]; R.classList.add("detail"); }
       paintRoster();
+      if (made.length === 1) focusName();
       return true;
     };
     bulk.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); addMany(); } };
@@ -2976,18 +3084,9 @@
     add.onclick = function () {
       if (addMany()) return;                     // 欄に入力があればそれを足す。空なら空の人を作る
       var pr = { id: rid(), name: T("rosterNew"), srcs: [] };
-      roster.push(pr); rSel = pr; R.classList.add("detail"); save(); paintRoster();
-      var s = R.querySelector(".radd input"); if (s) s.focus();
+      roster.push(pr); rSel = pr; R.classList.add("detail"); save(); paintRoster(); focusName();
     };
-    var icf = mk("select", "ricf");
-    [["", "icAll"], ["api", "icApi"], ["own", "icOwn"], ["none", "icNone"]].forEach(function (o) {
-      var n = roster.filter(function (pr) { return !o[0] || iconKind(pr) === o[0]; }).length;
-      var op = mk("option", "", T(o[1]) + " (" + n + ")"); op.value = o[0];
-      icf.appendChild(op);
-    });
-    icf.value = rIconF; icf.title = T("icTip");
-    icf.onchange = function () { rIconF = icf.value; fillList(); };
-    tools.appendChild(q); tools.appendChild(icf); tools.appendChild(bulk); tools.appendChild(add);
+    tools.appendChild(q); tools.appendChild(bulk); tools.appendChild(add);
     list.appendChild(tools); list.appendChild(ul);
     fillList();
 
@@ -3024,7 +3123,7 @@
       var nm = mk("input", "rname"); nm.value = pr.name; nm.setAttribute("aria-label", T("nameLabel"));
       nm.onchange = function () {
         var v = nm.value.trim();
-        if (v && v !== pr.name) { pr.name = v; save(); paintRoster(); }   // 名前も候補探しの手がかりにする
+        if (v && v !== pr.name) { pr.name = v; save(); paintSoon(); }   // 名前も候補探しの手がかりにする
       };
       // 名前の入力補完：打った文字を含む相手（YouTubeの人にはTwitchだけの人、その逆）を出し、選ぶとまとめる
       var nwrap = mk("span", "dd namedd"), nlist = mk("div", "rmenu namemenu"), nsel = -1, nhits = [];
@@ -3078,25 +3177,17 @@
       nm.addEventListener("blur", function () { nlist.hidden = true; });
       nwrap.appendChild(nm); nwrap.appendChild(nlist);
       var ncol = mk("div", "rnamecol");
-      var okBtn = function (fn) {                 // Enterと同じ確定。押す前に入力欄のフォーカスが外れて画面が描き直されないようにする
-        var b = mk("button", "rok", T("okBtn")); b.type = "button"; b.title = T("okTip");
-        b.onmousedown = function (e) { e.preventDefault(); };
-        b.onclick = function (e) { e.preventDefault(); fn(); };
-        return b;
-      };
       var nrow = mk("div", "rinrow");
       nrow.appendChild(nwrap);
-      nrow.appendChild(okBtn(function () { nlist.hidden = true; if (nm.onchange) nm.onchange(); }));
       ncol.appendChild(nrow);
-      var kn = mk("input", "rkana"); kn.value = pr.kana || ""; kn.placeholder = T("kanaPh"); kn.setAttribute("aria-label", T("kanaPh"));
+      var kn = mk("input", "rkana"); kn.value = pr.kana || ""; var ak = pr.kana ? "" : autoKana(pr); kn.placeholder = ak ? F("kanaAuto", ak) : T("kanaPh"); if (ak) kn.title = F("kanaAuto", ak); kn.setAttribute("aria-label", T("kanaPh"));
       kn.onchange = function () {                 // 並び順と候補探しに使う
         var v = kn.value.trim();
         if (v) pr.kana = v.slice(0, 100); else delete pr.kana;
-        save(); paintRoster();
+        save(); paintSoon();
       };
       var krow = mk("div", "rinrow");
       krow.appendChild(kn);
-      krow.appendChild(okBtn(function () { kn.onchange(); }));
       ncol.appendChild(krow);
       top.appendChild(ncol);
       det.appendChild(top);
@@ -3143,7 +3234,6 @@
         if (e.key === "Enter") { e.preventDefault(); addSrc(pr, inp.value); var n = el.roster.querySelector(".radd input"); if (n) n.focus(); }
       };
       ad.appendChild(inp);
-      ad.appendChild(okBtn(function () { if (inp.value.trim()) addSrc(pr, inp.value); }));
       s1.appendChild(ad);
       s1.appendChild(mk("div", "rnote", T("srcNote")));
       var cands = candidates(pr);
@@ -3254,6 +3344,19 @@
       s3.appendChild(memo);
       det.appendChild(s3);
 
+      // 保存：名前・よみがな・配信先の欄・メモをまとめて確定する（Enter や Tab と同じ扱い）
+      var sv = mk("button", "rsave", T("rSave")); sv.type = "button";
+      sv.onmousedown = function (e) { e.preventDefault(); };   // 押す前に欄のフォーカスが外れて描き直されないようにする
+      sv.onclick = function () {
+        var kv = kn.value, iv = inp.value;
+        putMemo();
+        nlist.hidden = true; nm.onchange();
+        kn.value = kv; kn.onchange();
+        clearTimeout(rPaintT);                    // 後回しの描き直しはここでまとめて行う
+        rNote = T("rSaved");
+        if (iv.trim()) addSrc(pr, iv); else paintRoster();
+      };
+      det.appendChild(sv);
       var del = mk("button", "rdel", T("rosterDel")); del.type = "button";
       del.onclick = function () { delPerson(pr); };
       det.appendChild(del);
