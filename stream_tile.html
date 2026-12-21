@@ -327,13 +327,28 @@
   #roster .rrow:hover { background: #ffffff; }
   #roster .rrow { position: relative; }
   #roster .rrow .rpick { position: absolute; top: 6px; left: 6px; margin: 0; width: 16px; height: 16px; cursor: pointer; }
-  #roster .rrow.picked { background: #e6f0fb; border-color: #8fb3e3; }
+
   #roster .rpickbar { display: inline-flex; align-items: center; gap: 6px; }
   #roster .rpickbar[hidden] { display: none; }
+  #roster .rrow .rpick { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #8a8a93; background: #fff; margin: 0; display: grid; place-content: center; cursor: pointer; }
+  #roster .rrow .rpick:hover { border-color: #1c1c1f; }
+  #roster .rrow .rpick:checked { background: #1c1c1f; border-color: #1c1c1f; }
+  #roster .rrow .rpick:checked::after { content: ""; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+  #roster .rrow.picked { background: #c4cedc; border-color: #1c1c1f; box-shadow: inset 0 0 0 1px #1c1c1f; }
   #roster .rpickct { font-weight: 600; }
   #roster .rpickname { width: 220px; }
   #roster .rpickdel { color: #8a2a1a; }
+  #roster .rpickclr { width: 18px; height: 18px; min-width: 18px; padding: 0; border-radius: 50%; border: 0; background: #1c1c1f; cursor: pointer; display: grid; place-content: center; }
+  #roster .rpickclr::after { content: ""; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+  #roster .rpickclr:hover { background: #3a3a40; }
   #roster .rpicktag { width: 120px; }
+  #roster .rmanual.on { background: #e6f0fb; border-color: #3a6fd8; color: #1f4f9e; font-weight: 600; }
+  #roster .rul.rdragging .rrow:not(.drag) { background: rgba(200,200,205,.72); }
+  #roster .rul.rdragging .rrow:not(.drag) .rnm { color: #55555c; }
+  #roster .rul.rdragging .rrow:not(.drag) .ricon { opacity: .5; }
+  #roster .rrow.drag { opacity: .55; outline: 2px dashed #3a6fd8; outline-offset: -2px; }
+  #roster .rrow.drop { outline: 3px solid #3a6fd8; outline-offset: 2px; background: #f2f7fe; }
+  #roster .rrow.drop .rnm { color: #000; }
   #roster .rviews { display: inline-flex; }
   #roster .rview { padding: 2px 9px; font-size: 14px; border-radius: 0; }
   #roster .rview:first-child { border-radius: 4px 0 0 4px; }
@@ -345,7 +360,7 @@
   #roster .rline > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #roster .rline:nth-child(even) { background: rgba(255,255,255,.45); }
   #roster .rline:hover { background: #ffffff; }
-  #roster .rline.picked { background: #e6f0fb; }
+  #roster .rline.picked { background: #c4cedc; }
   #roster .rline.sel { outline: 1px solid #3a6fd8; outline-offset: -1px; }
   #roster .rline .ricon { width: 24px; height: 24px; font-size: 11px; }
   #roster .rline .c-nm { font-weight: 600; }
@@ -364,6 +379,9 @@
   #roster .rtagf .x, #roster .rchip.rtag .x { color: var(--rsub); cursor: pointer; }
   #roster .rtagf .x:hover, #roster .rchip.rtag .x:hover { color: #8a2a1a; }
   #roster .rtagin { width: 160px; font-size: 12px; }
+  #roster .rtagadd { font-size: 12px; padding: 2px 8px; }
+  #roster .rtagedit { font-size: 12px; width: 110px; padding: 1px 4px; }
+  #roster .rhead .rlink { cursor: pointer; text-decoration: underline; color: #1f4f9e; }
   #roster .rrow .rtl { font-size: 11px; color: var(--rsub); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #roster .dditem.ddtrash { border-top: 1px solid var(--rline); }
   #roster .rrow.sel { border-color: #3a6fd8; }
@@ -618,7 +636,7 @@
       evDelTip: "このリストから外す", evNewAsk: "新しいリストの名前を入力",
       iconSet: "画像を変更", iconTip: "クリックで選ぶ／画像をドロップ／Ctrl+V で貼り付け", iconClr: "画像を外す",
       iconBad: "画像として読めなかった",
-      toPerson: "「すべて」でこの人を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", iconFromYT: "アイコンはYouTubeのチャンネルのもの", kanaPh: "よみがな（並び順と候補探しに使う）", evPickTip: "このリストで使う配信先を選ぶ", bulkPh: "URL・@ハンドル・ID（空白区切りで複数可。同じ人は tw:aaa+@bb のように + でつなぐ）", bulkJoined: "。+ でつないだ{0}組を1人ずつにまとめた", bulkAdded: "「すべて」に{0}人を足した（既にいる{1}件は除いた）", srcUnread: "入力を配信先として読み取れなかった", kanaAuto: "自動：{0}（名前か @ハンドルから。書けば上書き）", allChannels: "全てのチャンネル", allLinkTip: "「全てのチャンネル」を開く", rSave: "保存", rSaved: "保存した", pickTip: "選んで新しいリストを作る", pickCount: "{0}人選択中", pickPh: "これらで新規リストを作成（名前）", pickAll: "すべて選択", pickAllTip: "一覧に出ている人をすべて選ぶ（絞り込み中は絞り込んだ人だけ）", pickMake: "作成", pickClear: "選択を外す", pickDup: "「{0}」という名前のリストが既にある", pickMade: "リスト「{0}」を作った（{1}人）", pickDel: "ゴミ箱へ", pickDelTip: "選んだ人をゴミ箱へ移す（Delete キーでも同じ。ゴミ箱から元に戻せる）", trashLabel: "ゴミ箱", trashed: "{0}人をゴミ箱へ移した", restored: "{0}人を元に戻した", purged: "{0}人を完全に削除した", purgeAsk: "{0}人を完全に削除するか（元に戻せない）", restore: "元に戻す", purge: "完全に削除", trashNote: "元に戻すと、入っていたリストの元の位置に戻る（消したリストと、その後ほかの人に付いた配信先は戻らない）", trashEmpty: "ゴミ箱は空", trashNoList: "リストなし", rtagLabel: "タグ（この画面だけ）", rtagPh: "タグを入力してEnter", rtagPut: "タグを付ける", rtagPutDone: "{1}人にタグ「{0}」を付けた", rtagNone: "タグなし", rtagOffTip: "この人からタグを外す", rtagDropTip: "このタグを全員から外して消す", rtagDropAsk: "タグ「{0}」を全員から外して消すか", viewTile: "タイル表示", viewList: "リスト表示", sortTip: "並べ替え", sortName: "並び：名前", sortPf: "並び：TW・YT", sortTag: "並び：タグ", sortList: "並び：リスト", sortDirTip: "並びの向きを逆にする", colName: "名前", colKana: "よみがな", colPf: "配信先", colTag: "タグ", colList: "リスト", memoLabel: "メモ", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）", rankSub2: "サブ。押すとメインにする（ドラッグで並べ替え）", rankPlain: "押すとメインにする（ドラッグで並べ替え）",
+      toPerson: "「すべて」でこの人を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", iconFromYT: "アイコンはYouTubeのチャンネルのもの", kanaPh: "よみがな（並び順と候補探しに使う）", evPickTip: "このリストで使う配信先を選ぶ", bulkPh: "URL・@ハンドル・ID（空白区切りで複数可。同じ人は tw:aaa+@bb のように + でつなぐ）", bulkJoined: "。+ でつないだ{0}組を1人ずつにまとめた", bulkAdded: "「すべて」に{0}人を足した（既にいる{1}件は除いた）", srcUnread: "入力を配信先として読み取れなかった", kanaAuto: "自動：{0}（名前か @ハンドルから。書けば上書き）", allChannels: "全てのチャンネル", allLinkTip: "「全てのチャンネル」を開く", rSave: "保存", rSaved: "保存した", pickTip: "選んで新しいリストを作る", pickCount: "{0}人選択中", pickPh: "これらで新規リストを作成（名前）", pickAll: "すべて選択", pickAllTip: "一覧に出ている人をすべて選ぶ（絞り込み中は絞り込んだ人だけ）", pickMake: "作成", pickClear: "選択を外す", pickDup: "「{0}」という名前のリストが既にある", pickMade: "リスト「{0}」を作った（{1}人）", pickDel: "ゴミ箱へ", pickDelTip: "選んだ人をゴミ箱へ移す（Delete キーでも同じ。ゴミ箱から元に戻せる）", trashLabel: "ゴミ箱", trashed: "{0}人をゴミ箱へ移した", restored: "{0}人を元に戻した", purged: "{0}人を完全に削除した", purgeAsk: "{0}人を完全に削除するか（元に戻せない）", restore: "元に戻す", purge: "完全に削除", trashNote: "元に戻すと、入っていたリストの元の位置に戻る（消したリストと、その後ほかの人に付いた配信先は戻らない）", trashEmpty: "ゴミ箱は空", trashNoList: "リストなし", rtagLabel: "タグ（この画面だけ）", rtagPh: "タグを入力してEnter", rtagPut: "タグを付ける", rtagPutDone: "{1}人にタグ「{0}」を付けた", rtagNone: "タグなし", rtagOffTip: "この人からタグを外す", rtagDropTip: "このタグを全員から外して消す", rtagDropAsk: "タグ「{0}」を全員から外して消すか", viewTile: "タイル表示", viewList: "リスト表示", sortTip: "並べ替え", sortName: "並び：名前", sortPf: "並び：TW・YT", sortTag: "並び：タグ", sortList: "並び：リスト", sortDirTip: "並びの向きを逆にする", colName: "名前", colKana: "よみがな", colPf: "配信先", colTag: "タグ", colList: "リスト", manualBtn: "↕ 並べ替え", manualTip: "つかんで動かして並べ替える（配列の順を保存）", secondHidden: "同時配信のため1st（★）を優先して隠している", backToTiles: "一覧へ戻る", rtagEditTip: "ダブルクリックで名前を直接変える（Enterで確定、Escで戻す）", memoLabel: "メモ", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）", rankSub2: "サブ。押すとメインにする（ドラッグで並べ替え）", rankPlain: "押すとメインにする（ドラッグで並べ替え）",
       rosterDel: "この人をゴミ箱へ", rosterDelAsk: "「{0}」を「すべて」と全リストから削除するか",
       findPh: "検索（名前・ID・タグ）",
       findDel: "この履歴を消す", presetDel: "このリストを削除",
@@ -723,7 +741,7 @@
       evDelTip: "Remove from this list", evNewAsk: "Name for the new list",
       iconSet: "Change", iconTip: "Click to choose, drop an image, or paste with Ctrl+V", iconClr: "Remove image",
       iconBad: "Could not read that as an image",
-      toPerson: "Open this person in All", noVids: "No public videos", moreErr: " (+{0} more)", icAll: "Icons: all", icApi: "Icon from the API", icOwn: "Pasted icon", icNone: "No icon", icTip: "Filter by where the icon comes from", iconFromYT: "Icon from the YouTube channel", kanaPh: "Reading (used for sorting and suggestions)", evPickTip: "Choose which channels this list uses", bulkPh: "URLs, @handles or IDs (space-separated; join one person's channels with +, e.g. tw:aaa+@bb)", bulkJoined: ". Joined {0} + groups into one person each", bulkAdded: "Added {0} people to All ({1} already there were skipped)", srcUnread: "Could not read the input as a channel", kanaAuto: "Auto: {0} (from the name or @handle; type to override)", allChannels: "All channels", allLinkTip: "Open All channels", rSave: "Save", rSaved: "Saved", pickTip: "Select to make a new list", pickCount: "{0} selected", pickPh: "New list from these (name)", pickAll: "Select all", pickAllTip: "Select everyone shown (only the filtered people while filtering)", pickMake: "Create", pickClear: "Clear selection", pickDup: "A list named \u201c{0}\u201d already exists", pickMade: "Made list \u201c{0}\u201d ({1} people)", pickDel: "Move to trash", pickDelTip: "Move the selected people to the trash (Delete key works too; you can restore them)", trashLabel: "Trash", trashed: "Moved {0} people to the trash", restored: "Restored {0} people", purged: "Deleted {0} people permanently", purgeAsk: "Delete {0} people permanently? This cannot be undone.", restore: "Restore", purge: "Delete permanently", trashNote: "Restoring puts them back at their old place in each list (deleted lists and channels now owned by someone else are not restored)", trashEmpty: "The trash is empty", trashNoList: "No list", rtagLabel: "Tags (this screen only)", rtagPh: "Type a tag and press Enter", rtagPut: "Add tag", rtagPutDone: "Tagged {1} people with \u201c{0}\u201d", rtagNone: "No tag", rtagOffTip: "Remove this tag from this person", rtagDropTip: "Remove this tag from everyone and delete it", rtagDropAsk: "Remove the tag \u201c{0}\u201d from everyone and delete it?", viewTile: "Tile view", viewList: "List view", sortTip: "Sort", sortName: "Sort: name", sortPf: "Sort: TW/YT", sortTag: "Sort: tag", sortList: "Sort: list", sortDirTip: "Reverse the order", colName: "Name", colKana: "Reading", colPf: "Channels", colTag: "Tags", colList: "Lists", memoLabel: "Memo", rankMain: "Main", rankSub: "Sub {0}. Click to make it the main (drag to reorder)", rankSub2: "Sub. Click to make it the main (drag to reorder)", rankPlain: "Click to make it the main (drag to reorder)",
+      toPerson: "Open this person in All", noVids: "No public videos", moreErr: " (+{0} more)", icAll: "Icons: all", icApi: "Icon from the API", icOwn: "Pasted icon", icNone: "No icon", icTip: "Filter by where the icon comes from", iconFromYT: "Icon from the YouTube channel", kanaPh: "Reading (used for sorting and suggestions)", evPickTip: "Choose which channels this list uses", bulkPh: "URLs, @handles or IDs (space-separated; join one person's channels with +, e.g. tw:aaa+@bb)", bulkJoined: ". Joined {0} + groups into one person each", bulkAdded: "Added {0} people to All ({1} already there were skipped)", srcUnread: "Could not read the input as a channel", kanaAuto: "Auto: {0} (from the name or @handle; type to override)", allChannels: "All channels", allLinkTip: "Open All channels", rSave: "Save", rSaved: "Saved", pickTip: "Select to make a new list", pickCount: "{0} selected", pickPh: "New list from these (name)", pickAll: "Select all", pickAllTip: "Select everyone shown (only the filtered people while filtering)", pickMake: "Create", pickClear: "Clear selection", pickDup: "A list named \u201c{0}\u201d already exists", pickMade: "Made list \u201c{0}\u201d ({1} people)", pickDel: "Move to trash", pickDelTip: "Move the selected people to the trash (Delete key works too; you can restore them)", trashLabel: "Trash", trashed: "Moved {0} people to the trash", restored: "Restored {0} people", purged: "Deleted {0} people permanently", purgeAsk: "Delete {0} people permanently? This cannot be undone.", restore: "Restore", purge: "Delete permanently", trashNote: "Restoring puts them back at their old place in each list (deleted lists and channels now owned by someone else are not restored)", trashEmpty: "The trash is empty", trashNoList: "No list", rtagLabel: "Tags (this screen only)", rtagPh: "Type a tag and press Enter", rtagPut: "Add tag", rtagPutDone: "Tagged {1} people with \u201c{0}\u201d", rtagNone: "No tag", rtagOffTip: "Remove this tag from this person", rtagDropTip: "Remove this tag from everyone and delete it", rtagDropAsk: "Remove the tag \u201c{0}\u201d from everyone and delete it?", viewTile: "Tile view", viewList: "List view", sortTip: "Sort", sortName: "Sort: name", sortPf: "Sort: TW/YT", sortTag: "Sort: tag", sortList: "Sort: list", sortDirTip: "Reverse the order", colName: "Name", colKana: "Reading", colPf: "Channels", colTag: "Tags", colList: "Lists", manualBtn: "↕ Reorder", manualTip: "Drag cards to reorder (saved as the list order)", secondHidden: "Hidden: the 1st (star) is live at the same time", backToTiles: "Back to the list", rtagEditTip: "Double-click to rename (Enter to save, Esc to cancel)", memoLabel: "Memo", rankMain: "Main", rankSub: "Sub {0}. Click to make it the main (drag to reorder)", rankSub2: "Sub. Click to make it the main (drag to reorder)", rankPlain: "Click to make it the main (drag to reorder)",
       rosterDel: "Move this person to the trash", rosterDelAsk: "Delete \"{0}\" from All and from every list?",
       findPh: "Search (name, ID or tag)",
       findDel: "Delete this entry", presetDel: "Delete this list",
@@ -2085,6 +2103,19 @@
         (why ? " / " + why
              : " / " + (tile.dataset.p === "yt" ? T(tile.dataset.kind || "cover") : T("live")));
     });
+    // 1st（★の配信先）が配信中なら、同じ人の ☆ 以下の配信先は出さない（同時配信は1stだけ）
+    tiles.forEach(function (tile) {
+      if (tile.classList.contains("off")) return;
+      var me = { p: tile.dataset.p, k: tile.dataset.id };
+      var pr = ownerOf(key(me));
+      if (!pr || pr.srcs.length < 2) return;
+      var first = pr.srcs[0];
+      if (key(first) === key(me)) return;
+      var ft = tiles.filter(function (x) { return x.dataset.p === first.p && x.dataset.id === first.k; })[0];
+      if (!ft || ft.classList.contains("off")) return;     // 1stが無い・配信していないなら出す
+      tile.classList.add("off");
+      tile.title = tile.dataset.id + " / " + T("secondHidden");
+    });
     status();
   }
 
@@ -2169,6 +2200,7 @@
       if (o.rosterUi.mode === "list") rUi.mode = "list";
       if (["name", "pf", "tag", "list"].indexOf(o.rosterUi.by) >= 0) rUi.by = o.rosterUi.by;
       rUi.desc = !!o.rosterUi.desc;
+      rUi.manual = !!o.rosterUi.manual;
     }
     if (Array.isArray(o.rtagList)) rtagList = o.rtagList.filter(function (t) { return typeof t === "string" && t; });
     roster.forEach(function (x) {               // 手で入れた画像は data:image のみ受け付ける
@@ -2636,7 +2668,7 @@
   // ---- 「すべて」（名簿）。1人＝名前＋配信先の配列。イベントは配信先のキーの並びを持つ ----
   var roster = [];
   var rNote = "";
-  var rUi = { mode: "tile", by: "name", desc: false };   // 「すべて」の表示：タイル／リスト、並べ替えの基準と向き
+  var rUi = { mode: "tile", by: "name", desc: false, manual: false };   // 「すべて」の表示：タイル／リスト、並べ替えの基準と向き
   var rtagList = [];                         // 「すべて」の画面だけで使うタグの並び。人には pr.rtags で付ける
   var rTagF = "";                            // タグの絞り込み："" = なし、"\u0000none" = タグなし、ほかはタグ名
   var trash = [];                            // ゴミ箱：[{pr, at, lists: {リスト名: [[キー, 位置], …]}}]。書き出しには入れない
@@ -3093,6 +3125,20 @@
     if (rTagF === name) rTagF = "";
     save(); paintRoster();
   }
+  function rtagRename(oldName, newName) {       // 札の名前を直接変える。全員のタグも付け替える（同じ名前になれば1つにまとめる）
+    newName = String(newName || "").trim().slice(0, 40);
+    if (!newName || newName === oldName) return;
+    var i = rtagList.indexOf(oldName);
+    if (i < 0) return;
+    if (rtagList.indexOf(newName) >= 0) rtagList.splice(i, 1); else rtagList[i] = newName;
+    roster.forEach(function (pr) {
+      if (!pr.rtags || pr.rtags.indexOf(oldName) < 0) return;
+      pr.rtags = pr.rtags.map(function (t) { return t === oldName ? newName : t; })
+        .filter(function (t, j, a) { return a.indexOf(t) === j; });
+    });
+    if (rTagF === oldName) rTagF = newName;
+    save(); paintRoster();
+  }
   function rtagCount(name) { return roster.filter(function (pr) { return pr.rtags && pr.rtags.indexOf(name) >= 0; }).length; }
   function rtagDatalist() {                    // 入力欄の候補
     var dl = document.getElementById("rtagdl");
@@ -3198,7 +3244,14 @@
     };
     if (rView === "trash") swb.textContent = T("trashLabel");
     sw.appendChild(swb); sw.appendChild(swm);
-    head.appendChild(mk("span", "rlab", T("allLabel")));   // すべて ›［全てのチャンネル／各リスト］。いまいる段なので押せない
+    var rlab = mk("span", "rlab", T("allLabel"));
+    if (R.classList.contains("detail")) {          // 個別カードでは「すべて」を押すと一覧へ戻る（リンク）
+      rlab.classList.add("rlink"); rlab.setAttribute("role", "link"); rlab.tabIndex = 0;
+      rlab.title = T("backToTiles");
+      rlab.onclick = function () { R.classList.remove("detail"); paintRoster(); };
+      rlab.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); rlab.onclick(); } };
+    }
+    head.appendChild(rlab);   // すべて ›［全てのチャンネル／各リスト］。いまいる段なので押せない
     head.appendChild(mk("span", "crumb", "›"));
     head.appendChild(sw);
     head.appendChild(mk("span", "rcount", rView === "trash" ? F("rosterCount", trash.length) : F("rosterCount", roster.length)));
@@ -3208,7 +3261,7 @@
     var pbar = mk("span", "rpickbar"), pcount = mk("span", "rpickct");
     var pname = mk("input", "rpickname"); pname.placeholder = T("pickPh"); pname.setAttribute("aria-label", T("pickPh"));
     var pmake = mk("button", "rpickmake", T("pickMake")); pmake.type = "button";
-    var pclr = mk("button", "rpickclr", "\u00d7"); pclr.type = "button"; pclr.title = T("pickClear");
+    var pclr = mk("button", "rpickclr", ""); pclr.type = "button"; pclr.title = T("pickClear"); pclr.setAttribute("aria-label", T("pickClear"));
     var pall = mk("button", "rpickall", T("pickAll")); pall.type = "button"; pall.title = T("pickAllTip");
     pall.onclick = function () {                // 一覧に出ている人をすべて選ぶ（絞り込み中なら絞り込んだ人だけ）
       shown.forEach(function (pr) { rPick[pr.id] = true; });
@@ -3227,7 +3280,7 @@
     ptag.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); putTag(); } };
     var pdel = mk("button", "rpickdel", T("pickDel")); pdel.type = "button"; pdel.title = T("pickDelTip");
     pdel.onclick = function () { trashPeople(picked()); };
-    pbar.appendChild(pcount); pbar.appendChild(pall); pbar.appendChild(pname); pbar.appendChild(pmake); pbar.appendChild(ptag); pbar.appendChild(ptagb); pbar.appendChild(pdel); pbar.appendChild(pclr);
+    pbar.appendChild(pclr); pbar.appendChild(pcount); pbar.appendChild(pall); pbar.appendChild(pname); pbar.appendChild(pmake); pbar.appendChild(ptag); pbar.appendChild(ptagb); pbar.appendChild(pdel);
     var picked = function () {
       return roster.filter(function (pr) { return rPick[pr.id]; })
         .sort(function (a, b) { return sortKey(a).localeCompare(sortKey(b), "ja"); });
@@ -3280,6 +3333,7 @@
       return 1e9;
     };
     var cmp = function (a, b) {
+      if (rUi.manual) return roster.indexOf(a) - roster.indexOf(b);   // 並べ替えモード中は、名簿の配列の順（手で決めた順）
       var d = 0;
       if (rUi.by === "pf") d = pfRank(a) - pfRank(b);
       else if (rUi.by === "tag") d = tagRank(a) - tagRank(b);
@@ -3312,6 +3366,22 @@
           if (rTagF === "\u0000none" ? pr.rtags && pr.rtags.length : rTagF && !(pr.rtags && pr.rtags.indexOf(rTagF) >= 0)) return;
           shown.push(pr);
           var row = mk("div", (rUi.mode === "list" ? "rline" : "rrow") + (pr === rSel ? " sel" : "") + (rPick[pr.id] ? " picked" : ""));
+          if (rUi.manual && rUi.mode === "tile") {                 // 手で並べ替える：つかんで別のタイルの上に落とす
+            row.draggable = true;
+            row.ondragstart = function (e) { e.dataTransfer.setData("text/plain", pr.id); e.dataTransfer.effectAllowed = "move"; ul.classList.add("rdragging"); row.classList.add("drag"); };
+            row.ondragend = function () { ul.classList.remove("rdragging"); ul.querySelectorAll(".drop,.drag").forEach(function (x) { x.classList.remove("drop", "drag"); }); };
+            row.ondragover = function (e) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; ul.querySelectorAll(".drop").forEach(function (x) { if (x !== row) x.classList.remove("drop"); }); row.classList.add("drop"); };
+            row.ondragleave = function () { row.classList.remove("drop"); };
+            row.ondrop = function (e) {
+              e.preventDefault();
+              var from = roster.findIndex(function (x) { return x.id === e.dataTransfer.getData("text/plain"); });
+              var to = roster.indexOf(pr);
+              if (from < 0 || to < 0 || from === to) return;
+              var m = roster.splice(from, 1)[0];
+              roster.splice(to, 0, m);                              // 落とした先の位置に入る
+              save(); paintRoster();
+            };
+          }
           var ck = mk("input", "rpick"); ck.type = "checkbox"; ck.checked = !!rPick[pr.id]; ck.title = T("pickTip");
           ck.onclick = function (e) { e.stopPropagation(); };
           ck.onchange = function () {
@@ -3410,6 +3480,9 @@
       b.onclick = function () { if (rUi.mode !== v[0]) { rUi.mode = v[0]; save(); paintRoster(); } };
       vw.appendChild(b);
     });
+    var mb = mk("button", "rmanual" + (rUi.manual ? " on" : ""), T("manualBtn")); mb.type = "button"; mb.title = T("manualTip");
+    mb.setAttribute("aria-pressed", rUi.manual ? "true" : "false");
+    mb.onclick = function () { rUi.manual = !rUi.manual; save(); paintRoster(); };
     var so = mk("select", "rsort"); so.title = T("sortTip");
     [["name", "sortName"], ["pf", "sortPf"], ["tag", "sortTag"], ["list", "sortList"]].forEach(function (o) {
       var op = mk("option", "", T(o[1])); op.value = o[0]; so.appendChild(op);
@@ -3418,15 +3491,41 @@
     so.onchange = function () { rUi.by = so.value; rUi.desc = false; save(); paintRoster(); };
     var sd = mk("button", "rsortdir", rUi.desc ? "\u25bc" : "\u25b2"); sd.type = "button"; sd.title = T("sortDirTip");
     sd.onclick = function () { rUi.desc = !rUi.desc; save(); paintRoster(); };
-    tools.appendChild(q); tools.appendChild(vw); tools.appendChild(so); tools.appendChild(sd); tools.appendChild(bulk); tools.appendChild(add);
+    tools.appendChild(q); tools.appendChild(vw); tools.appendChild(mb); tools.appendChild(so); tools.appendChild(sd); tools.appendChild(bulk); tools.appendChild(add);
     list.appendChild(tools);
     rtagDatalist();
     if (rtagList.length) {                       // タグで絞り込む。もう一度押すと外す
       var tb = mk("div", "rtagbar");
       var chip = function (label, val, n, del) {
         var c = mk("span", "rtagf" + (rTagF === val ? " on" : ""));
-        c.appendChild(mk("span", "", label + " " + n));
-        c.onclick = function () { rTagF = rTagF === val ? "" : val; paintRoster(); };
+        var lab = mk("span", "", label + " " + n);
+        c.appendChild(lab);
+        var ct = 0;                                  // 1回押しは少し待ってから絞り込む（ダブルクリックの編集と分けるため）
+        c.onclick = function (e) {
+          if (e.detail > 1) return;
+          clearTimeout(ct);
+          ct = setTimeout(function () { rTagF = rTagF === val ? "" : val; paintRoster(); }, 230);
+        };
+        if (del) {                                  // ダブルクリックで名前を直接編集（Enterで確定、Escで戻す）
+          c.title = T("rtagEditTip");
+          lab.ondblclick = function (e) {
+            e.stopPropagation(); clearTimeout(ct);
+            var inp = mk("input", "rtagedit"); inp.value = val; inp.setAttribute("aria-label", T("rtagEditTip"));
+            var done = false;
+            var fin = function (ok) {
+              if (done) return; done = true;
+              if (ok) rtagRename(val, inp.value); else paintRoster();
+            };
+            inp.onkeydown = function (ev) {
+              if (ev.key === "Enter") { ev.preventDefault(); fin(true); }
+              else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); fin(false); }
+            };
+            inp.onblur = function () { fin(true); };
+            inp.onclick = function (ev) { ev.stopPropagation(); };
+            c.replaceChild(inp, lab);
+            inp.focus(); inp.select();
+          };
+        }
         if (del) {
           var x = mk("span", "x", "\u00d7"); x.title = T("rtagDropTip");
           x.onclick = function (e) { e.stopPropagation(); rtagDrop(val); };
@@ -3443,9 +3542,7 @@
 
     // 右：詳細
     var det = mk("div", "rdetail");
-    var back = mk("button", "rback", T("rosterBack")); back.type = "button";
-    back.onclick = function () { R.classList.remove("detail"); paintRoster(); };
-    det.appendChild(back);
+
     var pr = rSel;
     if (!pr) det.appendChild(mk("div", "rempty", T("rosterEmpty")));
     else {
@@ -3698,7 +3795,12 @@
           if (rtagAdd([pr], tin.value)) { paintRoster(); var n = el.roster.querySelector(".rdetail .rtagin"); if (n) n.focus(); }
         }
       };
-      c4.appendChild(tin);
+      var tAdd = mk("button", "rtagadd", T("rtagPut")); tAdd.type = "button";      // 入力欄の横の「タグを付ける」（Enter と同じ）
+      tAdd.onmousedown = function (e) { e.preventDefault(); };
+      var tAddDo = function () { if (tin.value.trim() && rtagAdd([pr], tin.value)) { tin.value = ""; paintRoster(); } };
+      tAdd.onclick = tAddDo;
+      tin.onchange = function () { if (tin.value.trim()) tAddDo(); };
+      c4.appendChild(tin); c4.appendChild(tAdd);
       s4.appendChild(c4);
       det.appendChild(s4);
 
@@ -3721,7 +3823,8 @@
       var sv = mk("button", "rsave", T("rSave")); sv.type = "button";
       sv.onmousedown = function (e) { e.preventDefault(); };   // 押す前に欄のフォーカスが外れて描き直されないようにする
       sv.onclick = function () {
-        var kv = kn.value, iv = inp.value;
+        var kv = kn.value, iv = inp.value, tv = tin.value;
+        if (tv.trim()) rtagAdd([pr], tv);                 // 入力中のタグも保存で付ける（Enter と同じ）
         putMemo();
         nlist.hidden = true; nm.onchange();
         kn.value = kv; kn.onchange();
