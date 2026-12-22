@@ -3968,7 +3968,7 @@
             if (pr.rtags && pr.rtags.length) {
               var tgs = mk("span", "rtl");
               tgs.title = pr.rtags.join("・");      // 何の人か思い出すための控え。1行に入る分だけ薄く出し、全部は title で見せる
-              tgs.textContent = pr.rtags.map(function (t) { return "#" + t; }).join(" ");
+              tgs.textContent = pr.rtags.join("・");
               row.appendChild(tgs);
             }
             var ls = listOf(pr).filter(function (n) { return n !== rList; });   // 開いているリストの付箋は全員同じなので省く
