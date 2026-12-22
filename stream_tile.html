@@ -347,6 +347,12 @@
   #roster .rul.rdragging .rrow:not(.drag) .rnm { color: #55555c; }
   #roster .rul.rdragging .rrow:not(.drag) .ricon { opacity: .5; }
   #roster .rrow.drag { opacity: .55; outline: 2px dashed #3a6fd8; outline-offset: -2px; }
+  #roster .rul.rdragging .rline:not(.drag) { background: rgba(200,200,205,.72); }
+  #roster .rul.rdragging .rline:not(.drag) .c-nm { color: #55555c; }
+  #roster .rul.rdragging .rline:not(.drag) .ricon { opacity: .5; }
+  #roster .rline.drag { opacity: .55; outline: 2px dashed #3a6fd8; outline-offset: -2px; }
+  #roster .rline.drop { outline: 3px solid #3a6fd8; outline-offset: 2px; background: #f2f7fe; }
+  #roster .rline.drop .c-nm { color: #000; }
   #roster .rrow.drop { outline: 3px solid #3a6fd8; outline-offset: 2px; background: #f2f7fe; }
   #roster .rrow.drop .rnm { color: #000; }
   #roster .rviews { display: inline-flex; }
@@ -380,6 +386,8 @@
   #roster .rtagf .x:hover, #roster .rchip.rtag .x:hover { color: #8a2a1a; }
   #roster .rtagin { width: 160px; font-size: 12px; }
   #roster .rtagadd { font-size: 12px; padding: 2px 8px; }
+  #roster .rio { display: inline-flex; gap: 6px; }
+  #export, #import { display: none; }
   #roster .rtagedit { font-size: 12px; width: 110px; padding: 1px 4px; }
   #roster .rhead .rlink { cursor: pointer; text-decoration: underline; color: #1f4f9e; }
   #roster .rrow .rtl { font-size: 11px; color: var(--rsub); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -636,7 +644,7 @@
       evDelTip: "このリストから外す", evNewAsk: "新しいリストの名前を入力",
       iconSet: "画像を変更", iconTip: "クリックで選ぶ／画像をドロップ／Ctrl+V で貼り付け", iconClr: "画像を外す",
       iconBad: "画像として読めなかった",
-      toPerson: "「すべて」でこの人を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", iconFromYT: "アイコンはYouTubeのチャンネルのもの", kanaPh: "よみがな（並び順と候補探しに使う）", evPickTip: "このリストで使う配信先を選ぶ", bulkPh: "URL・@ハンドル・ID（空白区切りで複数可。同じ人は tw:aaa+@bb のように + でつなぐ）", bulkJoined: "。+ でつないだ{0}組を1人ずつにまとめた", bulkAdded: "「すべて」に{0}人を足した（既にいる{1}件は除いた）", srcUnread: "入力を配信先として読み取れなかった", kanaAuto: "自動：{0}（名前か @ハンドルから。書けば上書き）", allChannels: "全てのチャンネル", allLinkTip: "「全てのチャンネル」を開く", rSave: "保存", rSaved: "保存した", pickTip: "選んで新しいリストを作る", pickCount: "{0}人選択中", pickPh: "これらで新規リストを作成（名前）", pickAll: "すべて選択", pickAllTip: "一覧に出ている人をすべて選ぶ（絞り込み中は絞り込んだ人だけ）", pickMake: "作成", pickClear: "選択を外す", pickDup: "「{0}」という名前のリストが既にある", pickMade: "リスト「{0}」を作った（{1}人）", pickDel: "ゴミ箱へ", pickDelTip: "選んだ人をゴミ箱へ移す（Delete キーでも同じ。ゴミ箱から元に戻せる）", trashLabel: "ゴミ箱", trashed: "{0}人をゴミ箱へ移した", restored: "{0}人を元に戻した", purged: "{0}人を完全に削除した", purgeAsk: "{0}人を完全に削除するか（元に戻せない）", restore: "元に戻す", purge: "完全に削除", trashNote: "元に戻すと、入っていたリストの元の位置に戻る（消したリストと、その後ほかの人に付いた配信先は戻らない）", trashEmpty: "ゴミ箱は空", trashNoList: "リストなし", rtagLabel: "タグ（この画面だけ）", rtagPh: "タグを入力してEnter", rtagPut: "タグを付ける", rtagPutDone: "{1}人にタグ「{0}」を付けた", rtagNone: "タグなし", rtagOffTip: "この人からタグを外す", rtagDropTip: "このタグを全員から外して消す", rtagDropAsk: "タグ「{0}」を全員から外して消すか", viewTile: "タイル表示", viewList: "リスト表示", sortTip: "並べ替え", sortName: "並び：名前", sortPf: "並び：TW・YT", sortTag: "並び：タグ", sortList: "並び：リスト", sortDirTip: "並びの向きを逆にする", colName: "名前", colKana: "よみがな", colPf: "配信先", colTag: "タグ", colList: "リスト", manualBtn: "↕ 並べ替え", manualTip: "つかんで動かして並べ替える（配列の順を保存）", secondHidden: "同時配信のため1st（★）を優先して隠している", backToTiles: "一覧へ戻る", rtagEditTip: "ダブルクリックで名前を直接変える（Enterで確定、Escで戻す）", memoLabel: "メモ", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）", rankSub2: "サブ。押すとメインにする（ドラッグで並べ替え）", rankPlain: "押すとメインにする（ドラッグで並べ替え）",
+      toPerson: "「すべて」でこの人を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", iconFromYT: "アイコンはYouTubeのチャンネルのもの", kanaPh: "よみがな（並び順と候補探しに使う）", evPickTip: "このリストで使う配信先を選ぶ", bulkPh: "URL・@ハンドル・ID（空白区切りで複数可。同じ人は tw:aaa+@bb のように + でつなぐ）", bulkJoined: "。+ でつないだ{0}組を1人ずつにまとめた", bulkAdded: "「すべて」に{0}人を足した（既にいる{1}件は除いた）", srcUnread: "入力を配信先として読み取れなかった", kanaAuto: "自動：{0}（名前か @ハンドルから。書けば上書き）", allChannels: "全てのチャンネル", allLinkTip: "「全てのチャンネル」を開く", rSave: "保存", rSaved: "保存した", pickTip: "選んで新しいリストを作る", pickCount: "{0}人選択中", pickPh: "これらで新規リストを作成（名前）", pickAll: "すべて選択", pickAllTip: "一覧に出ている人をすべて選ぶ（絞り込み中は絞り込んだ人だけ）", pickMake: "作成", pickClear: "選択を外す", pickDup: "「{0}」という名前のリストが既にある", pickMade: "リスト「{0}」を作った（{1}人）", pickDel: "ゴミ箱へ", pickDelTip: "選んだ人をゴミ箱へ移す（Delete キーでも同じ。ゴミ箱から元に戻せる）", trashLabel: "ゴミ箱", trashed: "{0}人をゴミ箱へ移した", restored: "{0}人を元に戻した", purged: "{0}人を完全に削除した", purgeAsk: "{0}人を完全に削除するか（元に戻せない）", restore: "元に戻す", purge: "完全に削除", trashNote: "元に戻すと、入っていたリストの元の位置に戻る（消したリストと、その後ほかの人に付いた配信先は戻らない）", trashEmpty: "ゴミ箱は空", trashNoList: "リストなし", rtagLabel: "タグ（この画面だけ）", rtagPh: "タグを入力してEnter", rtagPut: "タグを付ける", rtagPutDone: "{1}人にタグ「{0}」を付けた", rtagNone: "タグなし", rtagOffTip: "この人からタグを外す", rtagDropTip: "このタグを全員から外して消す", rtagDropAsk: "タグ「{0}」を全員から外して消すか", viewTile: "タイル表示", viewList: "リスト表示", sortTip: "並べ替え", sortName: "並び：名前", sortPf: "並び：TW・YT", sortTag: "並び：タグ", sortList: "並び：リスト", sortDirTip: "並びの向きを逆にする", colName: "名前", colKana: "よみがな", colPf: "配信先", colTag: "タグ", colList: "リスト", manualBtn: "↕ 並べ替え", manualTip: "つかんで動かして並べ替える（配列の順を保存）", secondHidden: "同時配信のため1st（★）を優先して隠している", backToTiles: "一覧へ戻る", rtagEditTip: "ダブルクリックで名前を直接変える（Enterで確定、Escで戻す）", exportTip: "設定・配信先・「すべて」を書き出す（タグ・メモは暗号化したときだけ）", importTip: "書き出したファイルを読み込む", emptyPh: "空のリストの名前", emptyMake: "空で作成", emptyTip: "人を入れずに空のリストを作る", emptyMade: "空のリスト「{0}」を作った", memoLabel: "メモ", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）", rankSub2: "サブ。押すとメインにする（ドラッグで並べ替え）", rankPlain: "押すとメインにする（ドラッグで並べ替え）",
       rosterDel: "この人をゴミ箱へ", rosterDelAsk: "「{0}」を「すべて」と全リストから削除するか",
       findPh: "検索（名前・ID・タグ）",
       findDel: "この履歴を消す", presetDel: "このリストを削除",
@@ -741,7 +749,7 @@
       evDelTip: "Remove from this list", evNewAsk: "Name for the new list",
       iconSet: "Change", iconTip: "Click to choose, drop an image, or paste with Ctrl+V", iconClr: "Remove image",
       iconBad: "Could not read that as an image",
-      toPerson: "Open this person in All", noVids: "No public videos", moreErr: " (+{0} more)", icAll: "Icons: all", icApi: "Icon from the API", icOwn: "Pasted icon", icNone: "No icon", icTip: "Filter by where the icon comes from", iconFromYT: "Icon from the YouTube channel", kanaPh: "Reading (used for sorting and suggestions)", evPickTip: "Choose which channels this list uses", bulkPh: "URLs, @handles or IDs (space-separated; join one person's channels with +, e.g. tw:aaa+@bb)", bulkJoined: ". Joined {0} + groups into one person each", bulkAdded: "Added {0} people to All ({1} already there were skipped)", srcUnread: "Could not read the input as a channel", kanaAuto: "Auto: {0} (from the name or @handle; type to override)", allChannels: "All channels", allLinkTip: "Open All channels", rSave: "Save", rSaved: "Saved", pickTip: "Select to make a new list", pickCount: "{0} selected", pickPh: "New list from these (name)", pickAll: "Select all", pickAllTip: "Select everyone shown (only the filtered people while filtering)", pickMake: "Create", pickClear: "Clear selection", pickDup: "A list named \u201c{0}\u201d already exists", pickMade: "Made list \u201c{0}\u201d ({1} people)", pickDel: "Move to trash", pickDelTip: "Move the selected people to the trash (Delete key works too; you can restore them)", trashLabel: "Trash", trashed: "Moved {0} people to the trash", restored: "Restored {0} people", purged: "Deleted {0} people permanently", purgeAsk: "Delete {0} people permanently? This cannot be undone.", restore: "Restore", purge: "Delete permanently", trashNote: "Restoring puts them back at their old place in each list (deleted lists and channels now owned by someone else are not restored)", trashEmpty: "The trash is empty", trashNoList: "No list", rtagLabel: "Tags (this screen only)", rtagPh: "Type a tag and press Enter", rtagPut: "Add tag", rtagPutDone: "Tagged {1} people with \u201c{0}\u201d", rtagNone: "No tag", rtagOffTip: "Remove this tag from this person", rtagDropTip: "Remove this tag from everyone and delete it", rtagDropAsk: "Remove the tag \u201c{0}\u201d from everyone and delete it?", viewTile: "Tile view", viewList: "List view", sortTip: "Sort", sortName: "Sort: name", sortPf: "Sort: TW/YT", sortTag: "Sort: tag", sortList: "Sort: list", sortDirTip: "Reverse the order", colName: "Name", colKana: "Reading", colPf: "Channels", colTag: "Tags", colList: "Lists", manualBtn: "↕ Reorder", manualTip: "Drag cards to reorder (saved as the list order)", secondHidden: "Hidden: the 1st (star) is live at the same time", backToTiles: "Back to the list", rtagEditTip: "Double-click to rename (Enter to save, Esc to cancel)", memoLabel: "Memo", rankMain: "Main", rankSub: "Sub {0}. Click to make it the main (drag to reorder)", rankSub2: "Sub. Click to make it the main (drag to reorder)", rankPlain: "Click to make it the main (drag to reorder)",
+      toPerson: "Open this person in All", noVids: "No public videos", moreErr: " (+{0} more)", icAll: "Icons: all", icApi: "Icon from the API", icOwn: "Pasted icon", icNone: "No icon", icTip: "Filter by where the icon comes from", iconFromYT: "Icon from the YouTube channel", kanaPh: "Reading (used for sorting and suggestions)", evPickTip: "Choose which channels this list uses", bulkPh: "URLs, @handles or IDs (space-separated; join one person's channels with +, e.g. tw:aaa+@bb)", bulkJoined: ". Joined {0} + groups into one person each", bulkAdded: "Added {0} people to All ({1} already there were skipped)", srcUnread: "Could not read the input as a channel", kanaAuto: "Auto: {0} (from the name or @handle; type to override)", allChannels: "All channels", allLinkTip: "Open All channels", rSave: "Save", rSaved: "Saved", pickTip: "Select to make a new list", pickCount: "{0} selected", pickPh: "New list from these (name)", pickAll: "Select all", pickAllTip: "Select everyone shown (only the filtered people while filtering)", pickMake: "Create", pickClear: "Clear selection", pickDup: "A list named \u201c{0}\u201d already exists", pickMade: "Made list \u201c{0}\u201d ({1} people)", pickDel: "Move to trash", pickDelTip: "Move the selected people to the trash (Delete key works too; you can restore them)", trashLabel: "Trash", trashed: "Moved {0} people to the trash", restored: "Restored {0} people", purged: "Deleted {0} people permanently", purgeAsk: "Delete {0} people permanently? This cannot be undone.", restore: "Restore", purge: "Delete permanently", trashNote: "Restoring puts them back at their old place in each list (deleted lists and channels now owned by someone else are not restored)", trashEmpty: "The trash is empty", trashNoList: "No list", rtagLabel: "Tags (this screen only)", rtagPh: "Type a tag and press Enter", rtagPut: "Add tag", rtagPutDone: "Tagged {1} people with \u201c{0}\u201d", rtagNone: "No tag", rtagOffTip: "Remove this tag from this person", rtagDropTip: "Remove this tag from everyone and delete it", rtagDropAsk: "Remove the tag \u201c{0}\u201d from everyone and delete it?", viewTile: "Tile view", viewList: "List view", sortTip: "Sort", sortName: "Sort: name", sortPf: "Sort: TW/YT", sortTag: "Sort: tag", sortList: "Sort: list", sortDirTip: "Reverse the order", colName: "Name", colKana: "Reading", colPf: "Channels", colTag: "Tags", colList: "Lists", manualBtn: "↕ Reorder", manualTip: "Drag cards to reorder (saved as the list order)", secondHidden: "Hidden: the 1st (star) is live at the same time", backToTiles: "Back to the list", rtagEditTip: "Double-click to rename (Enter to save, Esc to cancel)", exportTip: "Export settings, channels and All (tags and memos only when encrypted)", importTip: "Load an exported file", emptyPh: "Name of an empty list", emptyMake: "Create empty", emptyTip: "Make an empty list with no people", emptyMade: "Made an empty list \u201c{0}\u201d", memoLabel: "Memo", rankMain: "Main", rankSub: "Sub {0}. Click to make it the main (drag to reorder)", rankSub2: "Sub. Click to make it the main (drag to reorder)", rankPlain: "Click to make it the main (drag to reorder)",
       rosterDel: "Move this person to the trash", rosterDelAsk: "Delete \"{0}\" from All and from every list?",
       findPh: "Search (name, ID or tag)",
       findDel: "Delete this entry", presetDel: "Delete this list",
@@ -1909,11 +1917,12 @@
         var ok = !!tile.dataset.vid;
         var why = ok ? T("live") : (tile.dataset.apierr || (tile.dataset.novids ? T("noVids") : stopped() ? T("apiStopped") : T("noStream")));
         if (ok && !titleOK(tile.dataset.title)) { ok = false; why = T("filteredOut"); filtered++; }
-        tile.classList.toggle("off", !ok);
-        tile.title = tile.dataset.id + " / " + why +
+        tile.dataset.off0 = ok ? "0" : "1";
+        tile.dataset.tip = tile.dataset.id + " / " + why +
           (ok && tile.dataset.kind ? " / " + T(tile.dataset.kind) : "") +
           (tile.dataset.title ? " / " + tile.dataset.title : "");
       });
+    hideSecond();
     applyPersonIdents();                         // YouTube側のアイコンが取れたらTwitch側にも出す
     status();
   }
@@ -2035,7 +2044,8 @@
       lastApi = t;
       ytc.forEach(function (x) {
         delete x.dataset.vid; delete x.dataset.apierr; delete x.dataset.title;
-        x.classList.add("pend"); x.classList.remove("off");
+        x.classList.add("pend");
+        if (x.dataset.second !== "1") x.classList.remove("off");
       });
     }
 
@@ -2097,26 +2107,58 @@
       }
       else if (tile.dataset.err === "1") { off = true; why = T("loadFail"); }
       else if (el.detect.checked && tile.dataset.hash && dup[tile.dataset.hash]) { off = true; why = T("placeholderImg"); }
-      tile.classList.toggle("off", off);
-      tile.title = tile.dataset.id + " / " +
+      tile.dataset.off0 = off ? "1" : "0";     // 自分だけの判定。☆を隠す判定は hideSecond で重ねる
+      tile.dataset.tip = tile.dataset.id + " / " +
         (tile.dataset.w ? tile.dataset.w + "x" + tile.dataset.h : "-") +
         (why ? " / " + why
              : " / " + (tile.dataset.p === "yt" ? T(tile.dataset.kind || "cover") : T("live")));
     });
-    // 1st（★の配信先）が配信中なら、同じ人の ☆ 以下の配信先は出さない（同時配信は1stだけ）
-    tiles.forEach(function (tile) {
-      if (tile.classList.contains("off")) return;
-      var me = { p: tile.dataset.p, k: tile.dataset.id };
-      var pr = ownerOf(key(me));
-      if (!pr || pr.srcs.length < 2) return;
-      var first = pr.srcs[0];
-      if (key(first) === key(me)) return;
-      var ft = tiles.filter(function (x) { return x.dataset.p === first.p && x.dataset.id === first.k; })[0];
-      if (!ft || ft.classList.contains("off")) return;     // 1stが無い・配信していないなら出す
-      tile.classList.add("off");
-      tile.title = tile.dataset.id + " / " + T("secondHidden");
-    });
+    hideSecond();
     status();
+  }
+
+  // タイルの持ち主と、何番目の配信先か。動画URLのタイルは動画のチャンネルIDから探す
+  function tileOwner(tile) {
+    var k = tile.dataset.p + ":" + tile.dataset.id, pr = ownerOf(k);
+    if (pr) return { pr: pr, i: srcKeys(pr).indexOf(k) };
+    var v = tile.dataset.p === "yt" && vidCache[tile.dataset.id];
+    if (!v || !v.cid) return null;
+    for (var a = 0; a < roster.length; a++) {
+      for (var b = 0; b < roster[a].srcs.length; b++) {
+        var it = roster[a].srcs[b];
+        if (it.p !== "ytc") continue;
+        if (it.k === v.cid || (chCache[it.k] && chCache[it.k].cid === v.cid) ||
+            (v.handle && it.k.toLowerCase() === v.handle.toLowerCase())) return { pr: roster[a], i: b };
+      }
+    }
+    return null;
+  }
+
+  // 配信中と確かめられたタイルだけ true。Twitchは画像比較ができないと配信中かどうか分からない
+  function surelyLive(tile) {
+    if (tile.dataset.off0 !== "0") return false;
+    if (tile.dataset.p === "tw") return !!(el.detect.checked && refHash && tile.dataset.hash);
+    if (tile.dataset.p === "yt") return tile.dataset.ytlive === "1";
+    return true;
+  }
+
+  // 1st（★の配信先）が配信中なら、同じ人の ☆ の配信先は出さない（チャンネル・動画・Twitchのどの組でも）
+  function hideSecond() {
+    var ts = allTiles();
+    ts.forEach(function (tile) {
+      var o = tileOwner(tile), hide = false;
+      if (o && o.i > 0) {
+        var f = o.pr.srcs[0];
+        var ft = ts.filter(function (x) { return x.dataset.p === f.p && x.dataset.id === f.k; })[0];
+        // 1stを確認している最中は、直前の表示を保つ
+        if (ft) hide = ft.classList.contains("pend") ? tile.dataset.second === "1" : surelyLive(ft);
+      }
+      tile.dataset.second = hide ? "1" : "";
+      if (tile.classList.contains("pend")) return;
+      tile.classList.toggle("off", hide || tile.dataset.off0 === "1");
+      if (hide && tile.dataset.off0 !== "1") tile.title = tile.dataset.id + " / " + T("secondHidden");
+      else if (tile.dataset.tip) tile.title = tile.dataset.tip;
+    });
   }
 
   function estimate() {
@@ -3021,7 +3063,7 @@
     document.body.classList.add("rosteropen");
     guardRoster();
     paintRoster();
-    var q = el.roster.querySelector(".rtools input");
+    var q = el.roster.querySelector(".rtools input[type=search]");
     if (q) q.focus();
   }
   // ブラウザの「戻る」で「すべて」を閉じる（ページから離れて入力を失わないように）
@@ -3096,7 +3138,7 @@
     el.roster.hidden = true;
     document.body.classList.remove("rosteropen");
     if (rDirty) { save(); estimate(); build(); }
-    else applyPersonIdents();                    // 名前やアイコンの変更をタイルにも反映する
+    else { hideSecond(); applyPersonIdents(); }  // ★の付け替え、名前やアイコンの変更をタイルにも反映する
     rDirty = false;
   }
 
@@ -3366,7 +3408,7 @@
           if (rTagF === "\u0000none" ? pr.rtags && pr.rtags.length : rTagF && !(pr.rtags && pr.rtags.indexOf(rTagF) >= 0)) return;
           shown.push(pr);
           var row = mk("div", (rUi.mode === "list" ? "rline" : "rrow") + (pr === rSel ? " sel" : "") + (rPick[pr.id] ? " picked" : ""));
-          if (rUi.manual && rUi.mode === "tile") {                 // 手で並べ替える：つかんで別のタイルの上に落とす
+          if (rUi.manual) {                                        // 手で並べ替える：つかんで別の行・タイルの上に落とす（タイルとリストの両方）
             row.draggable = true;
             row.ondragstart = function (e) { e.dataTransfer.setData("text/plain", pr.id); e.dataTransfer.effectAllowed = "move"; ul.classList.add("rdragging"); row.classList.add("drag"); };
             row.ondragend = function () { ul.classList.remove("rdragging"); ul.querySelectorAll(".drop,.drag").forEach(function (x) { x.classList.remove("drop", "drag"); }); };
@@ -3491,6 +3533,27 @@
     so.onchange = function () { rUi.by = so.value; rUi.desc = false; save(); paintRoster(); };
     var sd = mk("button", "rsortdir", rUi.desc ? "\u25bc" : "\u25b2"); sd.type = "button"; sd.title = T("sortDirTip");
     sd.onclick = function () { rUi.desc = !rUi.desc; save(); paintRoster(); };
+    var bio = mk("span", "rio");                 // 書き出し・読み込みは「すべて」の中に置く（本体の欄からは隠す）
+    var bex = mk("button", "", T("exportBtn")); bex.type = "button"; bex.title = T("exportTip");
+    bex.onclick = function () { exportSettings(); };
+    var bim = mk("button", "", T("importBtn")); bim.type = "button"; bim.title = T("importTip");
+    bim.onclick = function () { el.file.click(); };
+    var enm = mk("input", "rnewempty"); enm.placeholder = T("emptyPh"); enm.setAttribute("aria-label", T("emptyPh"));
+    var emk = mk("button", "", T("emptyMake")); emk.type = "button"; emk.title = T("emptyTip");
+    var emake = function () {                    // 人を入れずに空のリストを作る
+      var nm = enm.value.trim();
+      if (!nm) { enm.focus(); return; }
+      if (presetOf(nm)) { rNote = F("pickDup", nm); paintRoster(); return; }
+      presets.push({ name: nm, items: [], titlefilter: "" });
+      enm.value = "";
+      save(); fillPresets();
+      rNote = F("emptyMade", nm);
+      paintRoster();
+    };
+    emk.onclick = emake;
+    enm.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); emake(); } };
+    bio.appendChild(bex); bio.appendChild(bim); bio.appendChild(enm); bio.appendChild(emk);
+    tools.appendChild(bio);
     tools.appendChild(q); tools.appendChild(vw); tools.appendChild(mb); tools.appendChild(so); tools.appendChild(sd); tools.appendChild(bulk); tools.appendChild(add);
     list.appendChild(tools);
     rtagDatalist();
