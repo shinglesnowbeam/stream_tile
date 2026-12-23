@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 110 -->
+<!-- stream-tile-version: 111 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -911,7 +911,7 @@
      
       event: "リスト",
       srcPending: "まだリストに反映していない",
-      switchAsk: "「{0}」に保存していない変更がある。破棄して切り替えるか",
+      switchAsk: "「{0}」の配信先を文字で編集した内容が、適用されていない。捨てて切り替えるか",
       allLabel: "すべて", rosterCount: "{0}", rosterSearch: "名前・IDで絞り込み",
       rosterBack: "\u2190 一覧へ", rosterAdd: "\uff0b 追加", rosterNew: "新しい登録", rosterEmpty: "左の一覧から選ぶ",
       candTw: "Twitch候補（名前・ID・ハンドルが3文字以上一致）", candYt: "YouTube候補（名前・ID・ハンドルが3文字以上一致。押すとそちらへまとめる）", candTip: "一致：{0}",
@@ -1018,7 +1018,7 @@
      
       event: "List",
       srcPending: "Text box changes not applied yet",
-      switchAsk: "\"{0}\" has unsaved changes. Discard them and switch?",
+      switchAsk: "\"{0}\" has text edits that were not applied. Discard them and switch?",
       allLabel: "All", rosterCount: "{0}", rosterSearch: "Filter by name or ID",
       rosterBack: "\u2190 List", rosterAdd: "+ Add", rosterNew: "New entry", rosterEmpty: "Pick someone on the left",
       candTw: "Twitch suggestions (3+ matching characters in ID or handle)", candYt: "YouTube suggestions (3+ matching characters; click to merge into it)", candTip: "Match: {0}",
@@ -1279,7 +1279,7 @@
     Object.keys(byKey).forEach(function (k) { next.push(byKey[k]); });
     items = next;
     el.src.value = toText(items);
-    save();
+    keepList(); save();
   }
 
   // 挿入位置の判定。1列のときは上下、複数列のときは左右で前後を決める
@@ -3256,8 +3256,21 @@
   function applySrc() {
     items = parse(el.src.value);
     el.src.value = toText(items);
-    save(); estimate(); build();
+    keepList(); save(); estimate(); build();
     markPending();
+  }
+
+  // 並び、配信先、タイトル条件の変更は、その場で開いているリストに入れる（保存の操作は要らない）
+  function keepList() {
+    var p = presetOf(curPreset);
+    if (!p || srcPending()) return;
+    p.items = items.slice(); p.titlefilter = el.titlefilter.value;
+  }
+  // 別のリストへ移ってよいか。聞くのは、文字での編集を「適用」していないときだけ
+  function mayLeave() {
+    if (presetOf(curPreset) && srcPending()) return confirm(F("switchAsk", curPreset));
+    keepList();
+    return true;
   }
 
   function dirty() {                       // 選択中のリストと現在の内容（未適用の入力を含む）が違うか
@@ -3371,7 +3384,7 @@
 
   function loadPreset(name, asked) {
     if (!name) return;
-    if (!asked && name !== curPreset && dirty() && !confirm(F("switchAsk", curPreset))) return;   // 未保存の変更を黙って捨てない
+    if (!asked && name !== curPreset && !mayLeave()) return;
     var hit = null;
     presets.forEach(function (p) { if (p.name === name) hit = p; });
     if (!hit) return;
@@ -4182,7 +4195,7 @@
       "<li><b>4. 控えを取る</b>「すべて」の右上 ⋮ の「エクスポート」で、保存先を選んでファイルに保存する。別の端末では「インポート」で読み込む。</li></ol>",
       "<p>列の数、自動更新、オフラインを隠す、タイトル条件は、リストを開いた時の左の列「表示の設定」にある。リストは左の列でドラッグすると順番が変わり、ゴミ箱に落とすとリストだけが消え、登録は「すべて」に残る。登録のパネルを「すべて」からゴミ箱に落とすと、全リストからも外れる。</p>",
       "<h3>リストのタグ</h3>",
-      "<p>タイルにタグを付けると、リストの上にタグの帯が出る。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。</p>",
+      "<p>タイルにタグを付けると、リストの上にタグの帯が出る。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。並びはその場で保存される。前の並びにするには、別のリストへ移る前に「元の順に戻す」を押す。</p>",
       "<h3>見た目を変える</h3>",
       "<p>テーマ（ライト、ダーク）と背景画像は、「すべて」とリストで別々に選べる。「すべて」の分は左の列の「見た目」、リストの分は「表示の設定」にある。「見た目」の「リストも同じにする」に印を付けると、全リストが「すべて」と同じになる。印を外すと、リストの元の設定に戻る。「タイルの透明度」は、「すべて」のタイルに敷いたアイコンの絵の濃さを変える。</p>",
       "<p>リストの背景画像は、リストを開き、左の列の「表示の設定」にある「画像を選ぶ」で、手元の画像を選ぶ。左の列を含む画面全体に敷かれる。「適用先」で、全リスト共通か、開いているリストだけかを選ぶ。「このリストだけ」にして画像を選ばなければ、そのリストには何も敷かない。共通に戻しても、リストの画像は残る。目立ちすぎる時は「画像の透明度」を右へ動かすと薄くなる。やめる時は「画像を外す」を押す。画像はそのブラウザの中にだけ保存され、エクスポートには入らない。</p>",
@@ -4217,7 +4230,7 @@
       "<li><b>4. Back up</b>In All, use Export in the ⋮ menu and choose where to save the file. Use Import to load it on another device.</li></ol>",
       "<p>Columns, auto refresh, hiding offline tiles and the title filter are under “Display settings” in the sidebar while a list is open. Drag lists in the sidebar to reorder them, or onto the trash to remove only the list; its entries stay in All. Dropping entry tiles from All onto the trash removes them from every list too.</p>",
       "<h3>Tags in a list</h3>",
-      "<p>Once a tile has a tag, a tag band appears at the top of the list. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. “Sort by tag” in Display settings arranges the tiles in that order.</p>",
+      "<p>Once a tile has a tag, a tag band appears at the top of the list. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. “Sort by tag” in Display settings arranges the tiles in that order. The order is saved at once; to go back, press “Undo sort” before leaving the list.</p>",
       "<h3>Changing the look</h3>",
       "<p>All and the lists each have their own theme (light or dark) and background image. For All, use Appearance in its sidebar; for lists, use Display settings. Tick “Use the same look in lists” under Appearance to make every list match All; untick it to return to the lists’ own settings. “Tile transparency” sets how strongly the icon picture shows on tiles in All.</p>",
       "<p>For a list’s background, open a list and press “Choose image” under Display settings in the sidebar to choose an image from your device. It covers the whole screen, sidebar included. “Apply to” sets whether it is shared by all lists or used for the open list only. With “This list only” and no image chosen, that list has no background. Switching back to “All lists” keeps the list’s own image for later. If it stands out too much, move “Transparency” to the right to fade it. Press “Remove image” to remove it. The image is kept only in that browser and is not exported.</p>",
@@ -4402,7 +4415,7 @@
   // 左の列でリストを押したら、そのリストの配信タイルを出す
   function showList(name) {
     document.body.classList.remove("wsopen");
-    if (name !== curPreset && dirty() && !confirm(F("switchAsk", curPreset))) return;
+    if (name !== curPreset && !mayLeave()) return;
     if (!el.roster.hidden) {
       if (name !== curPreset) { commitActive(); rDirty = false; }   // すぐ読み込み直すので、閉じるときの作り直しは省く
       closeRoster();
@@ -5278,7 +5291,7 @@
     keyState(); save();
     if (el.apikey.value) { checkKey(); refresh(true); }
   };
-  el.titlefilter.oninput = function () { ytcMark(); save(); };
+  el.titlefilter.oninput = function () { ytcMark(); keepList(); save(); };
   el.lang.onchange = function () { setLang(); save(); };
   el.colltoggle.onclick = function (e) {
     e.stopPropagation();
