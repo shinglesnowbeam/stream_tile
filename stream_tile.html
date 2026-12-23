@@ -271,7 +271,7 @@
           text-align: center; color: #c8c8d0; font-size: 12px; letter-spacing: .14em; }
   .tile.pend .media::after { content: "…"; position: absolute; left: 0; right: 0; top: 40%;
           text-align: center; color: #6a6a72; font-size: 20px; }
-  body.hideoff .tile.off { display: none; }
+  body.hideoff .tile.off, body.hideoff .tile.wait { display: none; }   /* wait = まだ一度も配信中か確かめていない */
   .tile { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .tile.drag { opacity: .35; outline: 2px solid #6b6be0; }
   .tile.nomatch { display: none; }
@@ -370,6 +370,14 @@
   #roster .rrow { isolation: isolate; }
   #roster .rblur { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: 11px; pointer-events: none; will-change: transform; }   /* 別の層に置き、スクロールのたびにぼかし直さない */
   #roster .rblur img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 0 0; transform: translate(-10px, -10px) scale(1.56); filter: blur(4.2px) saturate(1.4); opacity: .28; }
+  #passdlg { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 16px; width: min(420px, 92vw); box-sizing: border-box; }
+  #passdlg::backdrop { background: rgba(0,0,0,.5); }
+  #passdlg p { margin: 0 0 10px; font-size: 13px; line-height: 1.6; }
+  #passdlg .pwrow { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  #passdlg #passin { flex: 1 1 100%; min-width: 0; box-sizing: border-box; font: 15px/1.4 ui-monospace, Consolas, monospace; padding: 7px 9px; }
+  #passdlg #passuser { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+  #passdlg .pwend { justify-content: flex-end; margin: 0; }
+  #passdlg #passnote { min-height: 1.6em; color: var(--sub); font-size: 12px; }
   :root.light #roster .rblur img { opacity: .22; }
   #roster .rrow:hover .rblur img, :root.light #roster .rrow:hover .rblur img { opacity: .36; }
   #roster .rrow.blurred { --rsub: var(--rfg); }
@@ -497,6 +505,8 @@
   #wallctl summary { margin: 0 -8px 8px -12px; padding: 12px 4px 4px 12px; border-top: 1px solid var(--rline); color: var(--rsub); cursor: pointer; }
   #wallctl label { justify-content: space-between; gap: 8px; min-height: 30px; color: var(--rfg); }
   #wallctl label > input[type="checkbox"] { order: 1; margin: 0; }
+  #wallctl #bgdim { flex: 1; min-width: 0; max-width: 110px; padding: 0; }
+  #wallctl label[hidden] { display: none; }
   #wallctl label.wide { flex-direction: column; align-items: stretch; gap: 4px; margin: 6px 0; }
   #wallctl .cbtns { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
   #wallctl .cbtns button { flex: 1 1 auto; }
@@ -506,8 +516,8 @@
   body.sidehide #wallside { display: none; }
   #bgmsg { color: var(--rsub); font-size: 11px; line-height: 1.6; }
   /* リスト画面の背景画像。文字が読めるように暗い膜を重ね、スクロールしても動かさない */
-  body.hasbg:not(.rosteropen)::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-          background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)), var(--bgimg) center / cover no-repeat; }
+  body.hasbg:not(.rosteropen)::before { content: ""; position: fixed; inset: -24px; z-index: -1; pointer-events: none; filter: blur(var(--bgblur, 0px));
+          background: linear-gradient(rgba(0,0,0,var(--bgdim, .35)), rgba(0,0,0,var(--bgdim, .35))), var(--bgimg) center / cover no-repeat; }
   /* 左の列と上の帯は、下の説明文と同じ濃さの半透明にして画像を透かす。帯の下をタイルが通るので、帯だけは後ろをぼかす */
   body.hasbg:not(.rosteropen) #wallside { background: rgba(38,38,38,.8); --rline: rgba(255,255,255,.22); --rsub: #e6e6ea; --b14: rgba(255,255,255,.16); }
   body.hasbg:not(.rosteropen) #wallside :is(.sitem, #wallctl) { text-shadow: 0 1px 2px rgba(0,0,0,.6); }
@@ -683,6 +693,7 @@
       <button id="bgclr" data-i18n="iconClr" hidden>画像を外す</button>
       <input type="file" id="bgfile" accept="image/*" hidden>
     </div>
+    <label id="bgdimrow" hidden data-i18n-title="bgDimTip"><span data-i18n="bgDim">背景を抑える</span><input type="range" id="bgdim" min="0" max="100" step="5"></label>
     <div id="bgmsg"></div>
     <div class="csep"></div>
     <label><input type="checkbox" id="detect" checked> <span data-i18n="detect">画像比較で判定</span></label>
@@ -847,7 +858,7 @@
       evLabel: "入っているリスト", evAdd: "\uff0b リスト", evNew: "\uff0b 新しいリスト", evNone: "どのリストにも入っていない",
       evDelTip: "このリストから外す", evNewAsk: "新しいリストの名前を入力",
       iconSet: "画像を変更", iconTip: "クリックで選ぶ／画像をドロップ／Ctrl+V で貼り付け", iconClr: "画像を外す",
-      iconBad: "画像として読めなかった", bgLabel: "背景画像", bgPick: "画像を選ぶ", bgTip: "全リスト共通。縮めてこのブラウザにだけ保存し、書き出しには含めない",
+      iconBad: "画像として読めなかった", bgLabel: "背景画像", bgDim: "背景を抑える", bgDimTip: "右へ動かすほど、暗くぼかす", bgPick: "画像を選ぶ", bgTip: "全リスト共通。縮めてこのブラウザにだけ保存し、書き出しには含めない",
       bgFull: "ブラウザの保存容量が足りず、この画像は保存できなかった",
       toPerson: "「すべて」でこの登録を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", iconFromYT: "アイコンはYouTubeのチャンネルのもの", kanaPh: "よみがな（並び順と候補探しに使う）", evPickTip: "このリストで使う配信先を選ぶ", bulkPh: "URL・@ハンドル・ID（空白区切りで複数可。同じ配信元は tw:aaa+@bb のように + でつなぐ）", bulkJoined: "。+ でつないだ{0}組を1件ずつにまとめた", bulkAdded: "「すべて」に{0}件を足した（既にいる{1}件は除いた）", srcUnread: "入力を配信先として読み取れなかった", kanaAuto: "自動：{0}（名前か @ハンドルから。書けば上書き）", allChannels: "全てのチャンネル", allLinkTip: "「全てのチャンネル」を開く", rSave: "保存", rSaved: "保存した", pickTip: "選んで新しいリストを作る", pickCount: "{0}件を選択中", pickPh: "これらで新規リストを作成（名前）", pickAll: "すべて選択", pickAllTip: "一覧に出ているものをすべて選ぶ（絞り込み中は絞り込んだ分だけ）", pickMake: "作成", pickClear: "選択を外す", pickDup: "「{0}」という名前のリストが既にある", pickMade: "リスト「{0}」を作った（{1}件）", pickDel: "ゴミ箱へ", pickDelTip: "選んだ登録を「すべて」と全リストから外し、ゴミ箱へ移す（Delete キーでも同じ。ゴミ箱から元に戻せる）", trashLabel: "ゴミ箱", trashed: "登録{0}件をゴミ箱へ移した（「すべて」と全リストから外れる）", restored: "{0}件を元に戻した", purged: "{0}件を完全に削除した", purgeAsk: "{0}件を完全に削除するか（元に戻せない）", restore: "元に戻す", purge: "完全に削除", trashNote: "元に戻すと、入っていたリストの元の位置に戻る（消したリストと、その後ほかの登録に付いた配信先は戻らない）", trashEmpty: "ゴミ箱は空", trashNoList: "リストなし", rtagLabel: "タグ（この画面だけ）", rtagPh: "タグを入力してEnter", rtagPut: "タグを付ける", rtagPutDone: "{1}件にタグ「{0}」を付けた", rtagNone: "タグなし", rtagOffTip: "この登録からタグを外す", rtagDropTip: "このタグを全員から外して消す", rtagDropAsk: "タグ「{0}」を全員から外して消すか", viewTile: "タイル表示", viewList: "リスト表示", sortTip: "並べ替え", sortName: "並び：名前", sortPf: "並び：TW・YT", rsortTag: "並び：タグ", sortList: "並び：リスト", sortDirTip: "並びの向きを逆にする", colName: "名前", colKana: "よみがな", colPf: "配信先", colTag: "タグ", colList: "リスト", manualBtn: "↕ 並べ替え", manualTip: "つかんで動かして並べ替える（配列の順を保存）", secondHidden: "同時配信のため1st（★）を優先して隠している", backToTiles: "一覧へ戻る", rtagEditTip: "ダブルクリックで名前を直接変える（Enterで確定、Escで戻す）", exportTip: "設定・配信先・「すべて」を書き出す（タグ・メモは暗号化したときだけ）", importTip: "書き出したファイルを読み込む", emptyPh: "空のリストの名前", emptyMake: "空で作成", emptyTip: "空のリストを作る", emptyMade: "空のリスト「{0}」を作った", memoLabel: "メモ", sbLists: "リスト", sbNew: "新しいリスト", sbNewTip: "空のリストを作る。タイルをここへドラッグすると、それを入れたリストを作る", newListAsk: "新しいリストの名前", icSearch: "絞り込む", icView: "タイルとリストの表示を切り替える", icSort: "並べ替え", icMore: "その他", sNmName: "名前", sNmPf: "TW・YT", sNmTag: "タグ", sNmList: "リスト", sNmOrder: "リストに入れた順", sManual: "手で並べ替える", sManualEnd: "並べ替えを終わる", sManualNote: "つかんで動かすと並びが変わる", mRename: "リストの名前を変える", mDelete: "このリストをゴミ箱へ", mData: "保存・読み込み", pickOut: "リストから外す", outDone: "{0}件をリスト「{1}」から外した", putSrcDone: "リスト「{1}」に {0} を入れた", chCount: "{0}チャンネル", notIn: "このリストには入れていない", emptyList: "このリストは空。「全てのチャンネル」で選んで「リストに入れる…」を使うか、「＋ 追加」で足す", closePane: "閉じる", sideToggle: "左の一覧を出す・しまう", organize: "中身を整理", wallCtl: "表示の設定", looseWall: "未保存の並び", toLight: "ライトにする", helpLabel: "使い方", toDark: "ダークにする", exAll: "すべて", exSome: "リスト別", exSomeTip: "選んだリストと、その中の名前・配信先だけを入れる。読み込む側では、今あるリストを消さずに足す。設定、APIキー、アイコンは入らない。", expLists: "リスト{0}個を書き出した", expListsTag: "リスト{0}個を書き出した（タグ・メモは暗号化して同梱）", impListsAsk: "リスト「{0}」は既にある。ファイルの内容に置き換えるか（キャンセルすると別の名前で足す）", impListsOk: "リスト{0}個を足した（{1}）", mText: "配信先を文字で編集", sbOpen: "リストの一覧を開く", tagsMore: "タグをすべて表示（{0}）", tagsLess: "1行にたたむ", dataBtn: "保存・読み込み", dpSave: "ファイルに保存する", dpSaveTip: "リスト、「すべて」の名前と配信先、表示の設定を1つのファイルに保存する。別の端末に移すときや、控えを取るときに使う。", dpLoad: "保存したファイルを読み込む", dpLoadTip: "リストと設定は、ファイルの内容に置き換わる。「すべて」の中身は消えず、足りない分が加わる。", dpLoadAsk: "いまのリスト{0}個は、ファイルのリスト{1}個に置き換わる。「すべて」の中身は消えない。読み込むか", dpText: "「{0}」の配信先を文字で編集する", dpTextTip: "空白区切り。書いた順に並び、消した配信先はリストから外れる（「すべて」には残る）。", dpCh: "YouTubeのチャンネル情報を取り直す", dpApplied: "「{0}」に反映した（{1}件）", emptyBtn: "＋ 空のリスト", putList: "リストに入れる…", putDone: "リスト「{0}」に{1}件を入れた", emptyGo: "「すべて」を開く", emptyHint: "配信先が無い。「すべて」で配信先を足し、丸を押して選び、リストに入れる。", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）", rankSub2: "サブ。押すとメインにする（ドラッグで並べ替え）", rankPlain: "押すとメインにする（ドラッグで並べ替え）",
       rosterDel: "この登録をゴミ箱へ", rosterDelAsk: "「{0}」を「すべて」と全リストから削除するか",
@@ -864,7 +875,7 @@
       presetLoaded: "リスト「{0}」を読み込んだ（{1}件）",
       live: "配信中", liveFrame: "_live画像", noStream: "配信なし", apiStopped: "API停止中", filteredOut: "条件外",
       placeholderImg: "既定画像", loadFail: "読み込み失敗", cover: "扉絵", noKey: "APIキー未入力",
-      stMain: "{0}件 / オフライン{1}", stFiltered: " / 条件外{0}", stUnits: " / APIユニット{0}",
+      stMain: "{0}件 / オフライン{1}", stWait: " / 確認中{0}", stFiltered: " / 条件外{0}", stUnits: " / APIユニット{0}",
       stNoHash: " / 画像比較不可 {0}", stUpdated: " / 更新 {0}",
       costMain: "YouTube チャンネル{0}件＋動画{1}件 / 1巡 {2}ユニット",
       costDay: " / {0}分間隔なら1日 {1}×{2}＝{3}（上限10,000）", costManual: " / 手動のみ",
@@ -874,6 +885,7 @@
       unresolved: "未解決: {0}（/channel/UC… の形式で貼り直す）", searchIdFail: "検索結果のID解決に失敗: {0}",
       noCrypto: "この環境では暗号化できない（crypto.subtleが使えない）ためキーを含めずに書き出す",
       passExport: "書き出し用のパスフレーズ。読み込み時に同じものが要る",
+      passGen: "生成", passCopy: "コピー", passShow: "表示", passHide: "隠す", passCancel: "中止", passSkip: "使わずにインポート", passNeed: "パスフレーズを入れる", passLost: "忘れると、暗号化した分は開けなくなる", passMade: "生成した。書き出す前に控える", passCopied: "コピーした", passCopyFail: "コピーできなかった。欄の文字を選んでコピーする",
       exportAbort: "書き出しを中止した", passEmpty: "パスフレーズが空のため中止した",
       encFail: "暗号化に失敗: {0}",
       exportedEnc: "設定を書き出した（APIキーは暗号化して同梱）",
@@ -887,8 +899,8 @@
       noCryptoTags: "この環境では暗号化できない（crypto.subtleが使えない）ためタグ・メモを含めずに書き出す",
       noCryptoBoth: "この環境では暗号化できない（crypto.subtleが使えない）ためAPIキーとタグ・メモを含めずに書き出す",
       decBothOk: "APIキーとタグ・メモを復号した", decBothFail: "パスフレーズが違う。APIキーとタグ・メモ以外は読み込み済み。手元のタグ・メモは残した",
-      passImportAll: "パスフレーズ。空欄ならAPIキーとタグ・メモを読み込まない",
-      passImportTags: "タグ・メモのパスフレーズ。空欄ならタグ・メモを読み込まない",
+      passImportAll: "パスフレーズ。使わない場合、APIキーとタグ・メモは読み込まない",
+      passImportTags: "タグ・メモのパスフレーズ。使わない場合、タグ・メモは読み込まない",
       tagEnc: " / タグ・メモは暗号化されている",
       tagNoCrypto: " / 暗号化されたタグ・メモは復号できない（crypto.subtleが使えない）",
       tagDecOk: "タグ・メモを復号した", tagDecFail: "パスフレーズが違う。タグ・メモは読み込まず、手元のタグ・メモを残した",
@@ -898,7 +910,7 @@
       impOk: "設定を読み込んだ（{0}件{1}）",
       keyPlain: " / APIキーあり（平文）", keyEnc: " / APIキーは暗号化されている",
       keyNoCrypto: " / 暗号化キーは復号できない（crypto.subtleが使えない）",
-      passImport: "APIキーのパスフレーズ。空欄ならキーを読み込まない",
+      passImport: "APIキーのパスフレーズ。使わない場合、キーは読み込まない",
       decOk: "APIキーを復号した", decFail: "パスフレーズが違う。キー以外は読み込み済み",
       clearedFail: "失敗の記録を消した（次の更新で再試行）",
       stillStopped: " / API停止は {0} まで継続",
@@ -953,7 +965,7 @@
       evLabel: "In lists", evAdd: "+ List", evNew: "+ New list", evNone: "Not in any list",
       evDelTip: "Remove from this list", evNewAsk: "Name for the new list",
       iconSet: "Change", iconTip: "Click to choose, drop an image, or paste with Ctrl+V", iconClr: "Remove image",
-      iconBad: "Could not read that as an image", bgLabel: "Background image", bgPick: "Choose image", bgTip: "Shared by all lists. Shrunk and kept only in this browser; never exported",
+      iconBad: "Could not read that as an image", bgLabel: "Background image", bgDim: "Soften image", bgDimTip: "Further right is darker and more blurred", bgPick: "Choose image", bgTip: "Shared by all lists. Shrunk and kept only in this browser; never exported",
       bgFull: "Not enough browser storage to keep this image",
       toPerson: "Open this entry in All", noVids: "No public videos", moreErr: " (+{0} more)", icAll: "Icons: all", icApi: "Icon from the API", icOwn: "Pasted icon", icNone: "No icon", icTip: "Filter by where the icon comes from", iconFromYT: "Icon from the YouTube channel", kanaPh: "Reading (used for sorting and suggestions)", evPickTip: "Choose which channels this list uses", bulkPh: "URLs, @handles or IDs (space-separated; join channels of one entry with +, e.g. tw:aaa+@bb)", bulkJoined: ". Joined {0} + groups into one entry each", bulkAdded: "Added {0} entries to All ({1} already there were skipped)", srcUnread: "Could not read the input as a channel", kanaAuto: "Auto: {0} (from the name or @handle; type to override)", allChannels: "All channels", allLinkTip: "Open All channels", rSave: "Save", rSaved: "Saved", pickTip: "Select to make a new list", pickCount: "{0} selected", pickPh: "New list from these (name)", pickAll: "Select all", pickAllTip: "Select everything shown (only the filtered entries while filtering)", pickMake: "Create", pickClear: "Clear selection", pickDup: "A list named \u201c{0}\u201d already exists", pickMade: "Made list \u201c{0}\u201d ({1} entries)", pickDel: "Move to trash", pickDelTip: "Remove the selected entries from All and every list, and move them to the trash (Delete key works too; you can restore them)", trashLabel: "Trash", trashed: "Moved {0} entries to the trash (removed from All and every list)", restored: "Restored {0} entries", purged: "Deleted {0} entries permanently", purgeAsk: "Delete {0} entries permanently? This cannot be undone.", restore: "Restore", purge: "Delete permanently", trashNote: "Restoring puts them back at their old place in each list (deleted lists and channels now owned by someone else are not restored)", trashEmpty: "The trash is empty", trashNoList: "No list", rtagLabel: "Tags (this screen only)", rtagPh: "Type a tag and press Enter", rtagPut: "Add tag", rtagPutDone: "Tagged {1} entries with \u201c{0}\u201d", rtagNone: "No tag", rtagOffTip: "Remove this tag from this entry", rtagDropTip: "Remove this tag from all entries and delete it", rtagDropAsk: "Remove the tag \u201c{0}\u201d from all entries and delete it?", viewTile: "Tile view", viewList: "List view", sortTip: "Sort", sortName: "Sort: name", sortPf: "Sort: TW/YT", rsortTag: "Sort: tag", sortList: "Sort: list", sortDirTip: "Reverse the order", colName: "Name", colKana: "Reading", colPf: "Channels", colTag: "Tags", colList: "Lists", manualBtn: "↕ Reorder", manualTip: "Drag cards to reorder (saved as the list order)", secondHidden: "Hidden: the 1st (star) is live at the same time", backToTiles: "Back to the list", rtagEditTip: "Double-click to rename (Enter to save, Esc to cancel)", exportTip: "Export settings, channels and All (tags and memos only when encrypted)", importTip: "Load an exported file", emptyPh: "Name of an empty list", emptyMake: "Create empty", emptyTip: "Make an empty list with no entries", emptyMade: "Made an empty list \u201c{0}\u201d", memoLabel: "Memo", sbLists: "Lists", sbNew: "New list", sbNewTip: "Make an empty list, or drop tiles here to make a list of them", newListAsk: "Name of the new list", icSearch: "Filter", icView: "Switch between tiles and list", icSort: "Sort", icMore: "More", sNmName: "Name", sNmPf: "TW / YT", sNmTag: "Tag", sNmList: "List", sNmOrder: "Order in the list", sManual: "Arrange by hand", sManualEnd: "Done arranging", sManualNote: "Drag to change the order", mRename: "Rename list", mDelete: "Move this list to the trash", mData: "Save / load", pickOut: "Remove from list", outDone: "Removed {0} entries from list \u201c{1}\u201d", putSrcDone: "Added {0} to list \u201c{1}\u201d", chCount: "{0} channels", notIn: "Not in this list", emptyList: "This list is empty. Select entries in All channels and use Add to list, or use + Add", closePane: "Close", sideToggle: "Show or hide the list menu", organize: "Organize this list", wallCtl: "Display settings", looseWall: "Unsaved tiles", toLight: "Light mode", helpLabel: "Help", toDark: "Dark mode", exAll: "Everything", exSome: "Selected lists", exSomeTip: "Only the chosen lists and the names and channels of the entries in them. Importing adds them without removing existing lists. Settings, API key and icons are left out.", expLists: "Exported {0} lists", expListsTag: "Exported {0} lists (tags and memos encrypted)", impListsAsk: "List \u201c{0}\u201d already exists. Replace it with the file\u2019s version? (Cancel adds it under another name)", impListsOk: "Added {0} lists ({1})", mText: "Edit channels as text", sbOpen: "Open the list menu", tagsMore: "Show all tags ({0})", tagsLess: "Collapse", dataBtn: "Save / load", dpSave: "Save to a file", dpSaveTip: "Saves lists, everything in All with their channels, and display settings in one file. Use it to move to another device or keep a backup.", dpLoad: "Load a saved file", dpLoadTip: "Lists and settings are replaced by the file. Entries in All are kept; missing ones are added.", dpLoadAsk: "Your {0} lists will be replaced by the {1} lists in the file. Entries in All are kept. Load it?", dpText: "Edit channels in \u201c{0}\u201d as text", dpTextTip: "Space-separated, in display order. Removed channels leave the list but stay in All.", dpCh: "Refetch YouTube channel info", dpApplied: "Applied to \u201c{0}\u201d ({1} channels)", emptyBtn: "+ Empty list", putList: "Add to list\u2026", putDone: "Added {1} entries to list \u201c{0}\u201d", emptyGo: "Open All", emptyHint: "No channels yet. Add channels in All, select them with the circles, and put them in a list.", rankMain: "Main", rankSub: "Sub {0}. Click to make it the main (drag to reorder)", rankSub2: "Sub. Click to make it the main (drag to reorder)", rankPlain: "Click to make it the main (drag to reorder)",
       rosterDel: "Move this entry to the trash", rosterDelAsk: "Delete \"{0}\" from All and from every list?",
@@ -971,7 +983,7 @@
       live: "live", liveFrame: "_live image", noStream: "not live", apiStopped: "API paused", filteredOut: "filtered out",
       placeholderImg: "placeholder image", loadFail: "load failed", cover: "cover image",
       noKey: "no API key",
-      stMain: "{0} items / {1} offline", stFiltered: " / {0} filtered", stUnits: " / {0} API units",
+      stMain: "{0} items / {1} offline", stWait: " / checking {0}", stFiltered: " / {0} filtered", stUnits: " / {0} API units",
       stNoHash: " / no image compare: {0}", stUpdated: " / updated {0}",
       costMain: "YouTube: {0} channels + {1} videos / {2} units per pass",
       costDay: " / every {0} min: {1}×{2}={3} per day (limit 10,000)", costManual: " / manual only",
@@ -981,6 +993,7 @@
       unresolved: "Unresolved: {0} (paste the /channel/UC… form instead)", searchIdFail: "Could not resolve the search result: {0}",
       noCrypto: "This environment cannot encrypt (crypto.subtle unavailable); exporting without the key",
       passExport: "Passphrase for this export. The same one is needed to import.",
+      passGen: "Generate", passCopy: "Copy", passShow: "Show", passHide: "Hide", passCancel: "Cancel", passSkip: "Import without it", passNeed: "Enter a passphrase", passLost: "If you lose it, the encrypted parts cannot be opened.", passMade: "Generated. Save it before exporting.", passCopied: "Copied", passCopyFail: "Could not copy. Select the text and copy it.",
       exportAbort: "Export cancelled", passEmpty: "Empty passphrase; export cancelled",
       encFail: "Encryption failed: {0}",
       exportedEnc: "Settings exported (API key encrypted)",
@@ -994,8 +1007,8 @@
       noCryptoTags: "This environment cannot encrypt (crypto.subtle unavailable); exporting without tags and memos",
       noCryptoBoth: "This environment cannot encrypt (crypto.subtle unavailable); exporting without the API key, tags and memos",
       decBothOk: "API key, tags and memos decrypted", decBothFail: "Wrong passphrase. Everything except the API key, tags and memos was imported; your current tags and memos were kept.",
-      passImportAll: "Passphrase. Leave empty to skip the API key, tags and memos.",
-      passImportTags: "Passphrase for the tags and memos. Leave empty to skip the tags and memos.",
+      passImportAll: "Passphrase. Without it, the API key, tags and memos are skipped.",
+      passImportTags: "Passphrase for the tags and memos. Without it, the tags and memos are skipped.",
       tagEnc: " / tags and memos are encrypted",
       tagNoCrypto: " / cannot decrypt the tags and memos (crypto.subtle unavailable)",
       tagDecOk: "Tags and memos decrypted", tagDecFail: "Wrong passphrase. Tags and memos were not imported; your current ones were kept.",
@@ -1005,7 +1018,7 @@
       impOk: "Settings imported ({0} items{1})",
       keyPlain: " / API key included (plain text)", keyEnc: " / API key is encrypted",
       keyNoCrypto: " / cannot decrypt the key (crypto.subtle unavailable)",
-      passImport: "Passphrase for the API key. Leave empty to skip the key.",
+      passImport: "Passphrase for the API key. Without it, the key is skipped.",
       decOk: "API key decrypted", decFail: "Wrong passphrase. Everything else was imported.",
       clearedFail: "Failures cleared (will retry on the next update)",
       stillStopped: " / API stays paused until {0}",
@@ -1761,7 +1774,7 @@
     paintEmpty();
     items.forEach(function (it) {
       var tile = document.createElement("div");
-      tile.className = "tile " + it.p;
+      tile.className = "tile wait " + it.p;
       tile.draggable = true;
       tile.dataset.p = it.p;
       tile.dataset.id = it.k;
@@ -2039,9 +2052,25 @@
       });
       return Promise.resolve();
     }
+    // 動画の確認1回（50件）に収まる数ずつに分け、終わった組から判定を出す
+    var size = Math.max(1, Math.floor(50 / PER_CH)), groups = [];
+    for (var i = 0; i < tiles.length; i += size) groups.push(tiles.slice(i, i + size));
+    return pool(groups, 2, function (g) {
+      if (!g[0].isConnected) return;       // 別のリストへ移った後は、残りを調べない
+      return ytcGroup(g);
+    }).then(function () {
+      if (!tiles[0].isConnected) return;
+      dumpMap();
+      var et = tiles.filter(function (t) { return t.dataset.apierr; });
+      if (et.length) msgRaw(et[0].dataset.id + ": " + et[0].dataset.apierr + (et.length > 1 ? F("moreErr", et.length - 1) : ""));   // どのチャンネルかを添える
+      else msgRaw("");
+    });
+  }
+
+  function ytcGroup(tiles) {
     var map = {};        // videoId -> tile
-    var vidFail = false; // 動画情報の取得が全滅したか
-    return pool(tiles, 5, function (tile) {
+    var res = null, bad = "";
+    return pool(tiles, 3, function (tile) {
       delete tile.dataset.apierr;        // 今回の結果で判断する
       delete tile.dataset.novids;
       return resolveChannel(tile.dataset.id)
@@ -2059,48 +2088,32 @@
         });
     }).then(function () {
       var ids = Object.keys(map);
-      var chunks = [];
-      for (var i = 0; i < ids.length; i += 50) chunks.push(ids.slice(i, i + 50));
-      var res = [];
-      return pool(chunks, 2, function (c) {
-        return api("videos", { part: "snippet,liveStreamingDetails", id: c.join(",") })
-          .then(function (j) { res.push(j); },
-                function (e) { vidFail = true; msgRaw(e.message); });
-      }).then(function () { return res; });
-    }).then(function (res) {
-      var live = {};
-      // 全タイルが失敗した巡回（通信断・割り当て超過）だけは前回の状態を保つ。
-      // 一部のタイルだけが失敗した場合は、確認できていない以上は配信中として残さない。
-      var allErr = tiles.every(function (t) { return !!t.dataset.apierr; });
-      if (!allErr && (res.length || !vidFail)) {
-        tiles.forEach(function (t) {            // 前回の配信を引きずらないよう毎回捨てる
-          delete t.dataset.vid;
-          delete t.dataset.title;
-          delete t.dataset.thumb;
-          delete t.dataset.kind;
-        });
-      }
-      res.forEach(function (j) {
-        (j.items || []).forEach(function (v) {
-          if (v.snippet.liveBroadcastContent !== "live") return;
-          var tile = map[v.id];
-          if (!tile || tile.dataset.vid) return;
-          tile.dataset.vid = v.id;
-          var th = v.snippet.thumbnails || {};
-          var t = th.maxres || th.standard || th.high || th.medium || th.default;
-          tile.dataset.thumb = t ? t.url : "";   // hqdefault_live が無い場合の控え
-          tile.querySelector("a").href = "https://www.youtube.com/watch?v=" + v.id;
-          tile.dataset.title = v.snippet.title;   // 表示はしない。タイトル条件の判定に使う
-          live[tile.dataset.id] = 1;
-        });
+      if (!ids.length) return;
+      return api("videos", { part: "snippet,liveStreamingDetails", id: ids.join(",") })
+        .then(function (j) { res = j; }, function (e) { bad = e.message; });
+    }).then(function () {
+      tiles.forEach(function (t) {            // 前回の配信を引きずらないよう毎回捨てる
+        delete t.dataset.vid;
+        delete t.dataset.title;
+        delete t.dataset.thumb;
+        delete t.dataset.kind;
+      });
+      if (bad) Object.keys(map).forEach(function (id) { if (!map[id].dataset.apierr) map[id].dataset.apierr = bad; });   // 確かめられなかった分を「配信なし」として覚えない
+      ((res && res.items) || []).forEach(function (v) {
+        if (v.snippet.liveBroadcastContent !== "live") return;
+        var tile = map[v.id];
+        if (!tile || tile.dataset.vid) return;
+        tile.dataset.vid = v.id;
+        var th = v.snippet.thumbnails || {};
+        var t = th.maxres || th.standard || th.high || th.medium || th.default;
+        tile.dataset.thumb = t ? t.url : "";   // hqdefault_live が無い場合の控え
+        tile.querySelector("a").href = "https://www.youtube.com/watch?v=" + v.id;
+        tile.dataset.title = v.snippet.title;   // 表示はしない。タイトル条件の判定に使う
       });
       memoPut(tiles);
-      ytcMark();
-      loadLive();
-      dumpMap();
-      var errs = tiles.map(function (t) { return t.dataset.apierr; }).filter(Boolean);
-      var et = tiles.filter(function (t) { return t.dataset.apierr; });
-      msgRaw(et.length ? et[0].dataset.id + ": " + et[0].dataset.apierr + (et.length > 1 ? F("moreErr", et.length - 1) : "") : "");   // どのチャンネルかを添える
+      if (!tiles[0].isConnected) return;       // 結果は控えたので、今のリストには触れない
+      ytcMark(tiles);
+      loadLive(tiles);
     });
   }
 
@@ -2120,12 +2133,15 @@
     return false;
   }
 
-  function ytcMark() {
+  function ytcMark(done) {                   // done = 確認が終わったタイル。確認中の他のタイルには触れない
     filtered = 0;
     Array.prototype.slice.call(el.wall.querySelectorAll(".tile"))
       .filter(function (x) { return x.dataset.p === "ytc"; })
       .forEach(function (tile) {
-        tile.classList.remove("pend");
+        if (tile.classList.contains("pend")) {
+          if (!done || done.indexOf(tile) < 0) return;
+          tile.classList.remove("pend");
+        }
         var ok = !!tile.dataset.vid;
         var why = ok ? T("live") : (tile.dataset.apierr || (tile.dataset.novids ? T("noVids") : stopped() ? T("apiStopped") : T("noStream")));
         if (ok && !titleOK(tile.dataset.title)) { ok = false; why = T("filteredOut"); filtered++; }
@@ -2148,9 +2164,9 @@
     return u;
   }
 
-  function loadLive() {
+  function loadLive(tiles) {
     var t = Date.now();
-    Array.prototype.slice.call(el.wall.querySelectorAll(".tile"))
+    (tiles || allTiles())
       .filter(function (x) { return x.dataset.p === "ytc" && x.dataset.vid; })
       .forEach(function (tile) { loadInto(tile, ytcUrls(tile, t), 0, false, function () {}); });
   }
@@ -2246,7 +2262,7 @@
             });
           }, function (e) { msgRaw(e.message); });
       });
-    }).then(function () { memoPut(tiles); applyVid(); evaluate(); save(); });
+    }).then(function () { tiles.forEach(function (t) { delete t.dataset.ask; }); memoPut(tiles); applyVid(); evaluate(); save(); });
   }
 
   // リストを切り替えたとき、更新間隔の内に調べたチャンネルと動画は、その結果を使う
@@ -2286,32 +2302,28 @@
     if (memo) {                                  // 手動のみのときは20分まで使い回す
       var a1 = memoGet(ytc, gap || 1200000), a2 = memoGet(ytv, gap || 1200000);
       ytc = a1.rest; ytv = a2.rest; old = Math.min(a1.old, a2.old);
-      ytcMark(); applyVid();
     }
     var due = force === true || memo || (gap > 0 && t - lastApi >= gap);
     var runApi = due && !stopped() && !!el.apikey.value.trim() && (ytc.length > 0 || ytv.length > 0);
-    if (due && stopped()) {
-      msg("quotaStop", hhmm(quotaUntil));
-      ytcMark();
-    }
     if (memo && !runApi && old < t) lastApi = old;
     if (runApi) {
       lastApi = old;                             // 使い回した分が古くなる時刻に、次の確認を合わせる
       ytc.forEach(function (x) {
-        delete x.dataset.vid; delete x.dataset.apierr; delete x.dataset.title;
-        x.classList.add("pend");
-        if (x.dataset.second !== "1") x.classList.remove("off");
+        x.classList.add("pend");               // 判定は終わるまで前のまま。一度も確かめていない分は wait で隠れる
       });
+      ytv.forEach(function (x) { x.dataset.ask = "1"; });
     }
+    if (due && stopped()) { msg("quotaStop", hhmm(quotaUntil)); ytcMark(); }
+    if (memo) { ytcMark(); applyVid(); }
 
     var left = imgTiles.length;
-    var done = function () { if (--left <= 0) evaluate(); };
+    var done = function () { if (--left <= 0) evaluate(); else evalSoon(); };   // 全部を待たず、読めた分から判定する
 
     if (!noCors.tw) {
       var p = new Image();
       p.crossOrigin = "anonymous";
       p.onload = function () { refHash = hashImg(p, "tw"); evaluate(); };
-      p.onerror = function () { refHash = null; };
+      p.onerror = function () { refHash = null; evaluate(); };
       p.src = TW + PROBE + TWSIZE + "?t=" + t;
     }
 
@@ -2327,10 +2339,10 @@
     });
     if (!imgTiles.length) evaluate();
 
-    if (runApi) ytvPass(ytv).catch(function (e) { msgRaw(e.message); });
+    if (runApi) ytvPass(ytv).catch(function (e) { msgRaw(e.message); ytv.forEach(function (t) { delete t.dataset.ask; }); evaluate(); });
     if (runApi) ytcPass(ytc).catch(function (e) {
       msgRaw(e.message);
-      ytcMark();
+      ytcMark(ytc);
     }).then(status);
     else if (!el.apikey.value.trim()) ytcMark();
 
@@ -2339,7 +2351,10 @@
     status();
   }
 
+  var evalT = 0;
+  function evalSoon() { if (!evalT) evalT = setTimeout(evaluate, 150); }
   function evaluate() {
+    clearTimeout(evalT); evalT = 0;
     var tiles = Array.prototype.slice.call(el.wall.querySelectorAll(".tile"))
       .filter(function (x) { return x.dataset.p !== "ytc"; });
     var count = {};
@@ -2350,9 +2365,14 @@
     var dup = {};
     Object.keys(count).forEach(function (h) { if (count[h] >= 2) dup[h] = 1; });
     if (refHash) dup[refHash] = 1;
+    var allIn = tiles.every(function (x) { return x.dataset.err !== undefined; });
+    var cmp = el.detect.checked && !noCors.tw && !refHash;       // 見本の画像が無い間は、全部そろってから比べる
 
     tiles.forEach(function (tile) {
       var off = false, why = "";
+      if (tile.dataset.off0 === undefined &&        // まだ判断の材料が無い
+          (tile.dataset.err === undefined || (tile.dataset.ask && tile.dataset.ytlive === undefined) ||
+           (tile.dataset.p === "tw" && cmp && !allIn))) return;
       if (tile.dataset.p === "yt" && tile.dataset.ytlive === "0") {
         off = true; why = T("noStream");        // 配信が終わった動画
       }
@@ -2401,13 +2421,15 @@
   function hideSecond() {
     var ts = allTiles();
     ts.forEach(function (tile) {
-      var o = tileOwner(tile), hide = false;
+      var o = tileOwner(tile), hide = false, wait = tile.dataset.off0 === undefined;
       if (o && o.i > 0) {
         var f = o.pr.srcs[0];
         var ft = ts.filter(function (x) { return x.dataset.p === f.p && x.dataset.id === f.k; })[0];
         // 1stを確認している最中は、直前の表示を保つ
         if (ft) hide = ft.classList.contains("pend") ? tile.dataset.second === "1" : surelyLive(ft);
+        if (ft && ft.dataset.off0 === undefined) wait = true;       // 1stが分かるまで ☆ も待つ
       }
+      tile.classList.toggle("wait", wait);
       tile.dataset.second = hide ? "1" : "";
       if (tile.classList.contains("pend")) return;
       tile.classList.toggle("off", hide || tile.dataset.off0 === "1");
@@ -2431,7 +2453,9 @@
     var offn = el.wall.querySelectorAll(".tile.off").length;
     var ng = [];
     if (noCors.tw) ng.push("twitch");
+    var wn = el.wall.querySelectorAll(".tile.wait").length;
     el.status.textContent = F("stMain", items.length, offn) +
+      (wn ? F("stWait", wn) : "") +
       (filtered ? F("stFiltered", filtered) : "") +
       (Object.keys(hidden).length ? F("stHidden", Object.keys(hidden).length) : "") +
       (units ? F("stUnits", units) : "") +
@@ -2557,6 +2581,62 @@
     for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
     return a;
   }
+  // パスフレーズの入力窓。文字列か、取りやめなら null を返す
+  var PASS_LEN = 15, PASS_SETS = ["abcdefghijkmnpqrstuvwxyz", "ABCDEFGHJKLMNPQRSTUVWXYZ", "23456789"];   // Chromeの生成と同じ長さ・文字（紛らわしい l I O 0 1 を除く）
+  function rndBelow(n) {                     // 偏りの出ない乱数
+    var a = new Uint32Array(1), top = Math.floor(4294967296 / n) * n;
+    do crypto.getRandomValues(a); while (a[0] >= top);
+    return a[0] % n;
+  }
+  function genPass() {
+    var all = PASS_SETS.join(""), s;
+    do { s = ""; while (s.length < PASS_LEN) s += all[rndBelow(all.length)]; }
+    while (!PASS_SETS.every(function (c) { return s.split("").some(function (x) { return c.indexOf(x) >= 0; }); }));
+    return s;
+  }
+  // 書き出しに使ったパスフレーズを、ブラウザのパスワード保存に渡す。保存するかはブラウザが聞く。対応しない環境では何もしない
+  function keepPass(file, pass) {
+    if (!pass || !window.isSecureContext || !window.PasswordCredential || !/^https?:$/.test(location.protocol)) return;
+    try { navigator.credentials.store(new PasswordCredential({ id: file.replace(/\.json$/, ""), password: pass, name: file })).catch(function () {}); } catch (e) {}
+  }
+  function askPass(text, isNew) {
+    var g = function (id) { return document.getElementById(id); };
+    var d = g("passdlg"), inp = g("passin"), note = g("passnote");
+    if (d.open) return Promise.resolve(null);
+    var show = function (on) { inp.type = on ? "text" : "password"; g("passshow").textContent = T(on ? "passHide" : "passShow"); };
+    g("passmsg").textContent = text;
+    g("passno").textContent = T(isNew ? "passCancel" : "passSkip");
+    g("passok").textContent = T(isNew ? "exportBtn" : "importBtn");
+    g("passgen").hidden = g("passcopy").hidden = !isNew;
+    inp.autocomplete = isNew ? "new-password" : "current-password";
+    inp.value = ""; show(false);
+    note.textContent = isNew ? T("passLost") : "";
+    return new Promise(function (done) {
+      var out = null;
+      g("passgen").onclick = function () { inp.value = genPass(); show(true); inp.focus(); inp.select(); note.textContent = T("passMade"); };
+      g("passcopy").onclick = function () {
+        if (!inp.value) { note.textContent = T("passNeed"); inp.focus(); return; }
+        var ok = function () { note.textContent = T("passCopied"); };
+        var old = function () {              // クリップボードAPIが使えない環境
+          var t = inp.type; inp.type = "text"; inp.focus(); inp.select();
+          var y = false; try { y = document.execCommand("copy"); } catch (e) {}
+          inp.type = t;
+          if (y) ok(); else note.textContent = T("passCopyFail");
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(ok, old); else old();
+      };
+      g("passshow").onclick = function () { show(inp.type === "password"); inp.focus(); };
+      g("passno").onclick = function () { d.close(); };
+      d.onkeydown = function (e) { e.stopPropagation(); };            // 後ろの画面のショートカットを動かさない
+      d.querySelector("form").onsubmit = function (e) {
+        e.preventDefault();
+        if (!inp.value) { note.textContent = T("passNeed"); inp.focus(); return; }
+        out = inp.value; d.close();
+      };
+      d.onclose = function () { inp.value = ""; show(false); done(out); };
+      d.showModal(); inp.focus();
+    });
+  }
   async function deriveKey(pass, salt, iter) {
     var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass),
       "PBKDF2", false, ["deriveKey"]);
@@ -2665,6 +2745,7 @@
       z(d.getHours()) + z(d.getMinutes()) + ".json";
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    return a.download;
   }
   function paintExport() {                     // 範囲（すべて／リスト別）に合わせて欄を整える
     var some = document.getElementById("exsome").checked, box = document.getElementById("exlists");
@@ -2699,7 +2780,7 @@
       presets: ps.map(function (p) { return { name: p.name, items: (p.items || []).map(function (it) { return { p: it.p, k: it.k }; }), titlefilter: p.titlefilter || "" }; }),
       roster: people.map(function (x) { var q = { name: x.pr.name, srcs: x.srcs }; if (x.pr.kana) q.kana = x.pr.kana; return q; })
     };
-    var enc = false;
+    var enc = false, pass = "";
     if (el.withtags.checked) {
       var ts = {}, rt = {}, memos = [], rp = [];
       ps.forEach(function (p) {                  // リストのタグは、そのリストにいる配信先の分だけ
@@ -2716,7 +2797,7 @@
       if (Object.keys(ts).length || memos.length || rp.length) {
         if (!hasCrypto()) msg("noCryptoTags");
         else {
-          var pass = prompt(T("passExport"));
+          pass = await askPass(T("passExport"), true);
           if (pass === null) { msg("exportAbort"); return; }
           if (!pass) { msg("passEmpty"); return; }
           try {
@@ -2728,7 +2809,7 @@
         }
       }
     }
-    saveFile(o, ps.length === 1 ? ps[0].name : ps.length + "lists");
+    keepPass(saveFile(o, ps.length === 1 ? ps[0].name : ps.length + "lists"), enc && pass);
     msg(enc ? "expListsTag" : "expLists", ps.length);
   }
 
@@ -2761,7 +2842,7 @@
     note(ok);
     var isE = function (x) { return x && typeof x === "object"; };
     if (!isE(o.tagSetsEnc) && !isE(o.memosEnc) && !isE(o.rtagsEnc)) return;
-    var pass = hasCrypto() ? prompt(T("passImportTags")) : "";
+    var pass = hasCrypto() ? await askPass(T("passImportTags")) : "";
     if (!pass) return;
     try {
       var dec = async function (e) { return isE(e) ? JSON.parse(await decKey(e, pass)) : null; };
@@ -2813,8 +2894,9 @@
       msg(wantKey && wantTags ? "noCryptoBoth" : wantKey ? "noCrypto" : "noCryptoTags");
       wantKey = wantTags = false;
     }
+    var pass = "";
     if (wantKey || wantTags) {
-      var pass = prompt(T("passExport"));
+      pass = await askPass(T("passExport"), true);
       if (pass === null) { msg("exportAbort"); return; }
       if (!pass) { msg("passEmpty"); return; }
       try {
@@ -2825,7 +2907,7 @@
       }
       catch (e) { msg("encFail", e.message); return; }
     }
-    saveFile(o, "");
+    keepPass(saveFile(o, ""), pass);
     msg("exp" + (o.apikeyEnc ? 1 : 0) + (o.tagSetsEnc || o.memosEnc || o.rtagsEnc ? 1 : 0));
   }
 
@@ -2844,7 +2926,7 @@
     return ok ? String(v) : def;
   }
 
-  function importSettings(text) {
+  async function importSettings(text) {
     var o;
     try { o = JSON.parse(text); } catch (e) { msg("impBadJson"); return; }
     if (o && o.app === "stream_tile" && o.kind === "lists" && Array.isArray(o.presets)) { importLists(o); return; }
@@ -2853,6 +2935,15 @@
       return;
     }
     if (presets.length && !confirm(F("dpLoadAsk", presets.length, Array.isArray(o.presets) ? o.presets.length : presets.length))) return;
+    var encTags = o.tagSetsEnc && typeof o.tagSetsEnc === "object" ? o.tagSetsEnc : null;
+    var encMemo = o.memosEnc && typeof o.memosEnc === "object" ? o.memosEnc : null;
+    var encRt = o.rtagsEnc && typeof o.rtagsEnc === "object" ? o.rtagsEnc : null;
+    var encSec = encTags || encMemo || encRt;                     // タグとメモはまとめて1つの扱い
+    var encKeyObj = !(typeof o.apikey === "string" && o.apikey) && o.apikeyEnc ? o.apikeyEnc : null;
+    var pass = "";
+    if ((encKeyObj || encSec) && hasCrypto()) {     // 1つのパスフレーズで両方を解く。手元を書き換える前に聞く
+      pass = await askPass(T(encKeyObj && encSec ? "passImportAll" : encKeyObj ? "passImport" : "passImportTags")) || "";
+    }
     var ok = [];
     o.items.forEach(function (x) {
       if (x && typeof x.k === "string" && (x.p === "tw" || x.p === "yt" || x.p === "ytc")) {
@@ -2876,17 +2967,8 @@
         keyNote = T("keyPlain");
       }
     }
-    var encTags = o.tagSetsEnc && typeof o.tagSetsEnc === "object" ? o.tagSetsEnc : null;
-    var encMemo = o.memosEnc && typeof o.memosEnc === "object" ? o.memosEnc : null;
-    var encRt = o.rtagsEnc && typeof o.rtagsEnc === "object" ? o.rtagsEnc : null;
-    var encSec = encTags || encMemo || encRt;                     // タグとメモはまとめて1つの扱い
-    var encKeyObj = !(typeof o.apikey === "string" && o.apikey) && o.apikeyEnc ? o.apikeyEnc : null;
-    var pass = "";
     if (encKeyObj) keyNote = T(hasCrypto() ? "keyEnc" : "keyNoCrypto");
     if (encSec) keyNote += T(hasCrypto() ? "tagEnc" : "tagNoCrypto");
-    if ((encKeyObj || encSec) && hasCrypto()) {     // 1つのパスフレーズで両方を解く
-      pass = prompt(T(encKeyObj && encSec ? "passImportAll" : encKeyObj ? "passImport" : "passImportTags")) || "";
-    }
     if (Array.isArray(o.presets)) {
       presets = o.presets.filter(function (x) {
         return x && typeof x.name === "string" && Array.isArray(x.items);
@@ -3473,7 +3555,15 @@
     if (ok) document.body.style.setProperty("--bgimg", 'url("' + u + '")');
     else document.body.style.removeProperty("--bgimg");
     document.body.classList.toggle("hasbg", ok);
-    document.getElementById("bgclr").hidden = !ok;
+    document.getElementById("bgclr").hidden = document.getElementById("bgdimrow").hidden = !ok;
+  }
+  // 背景を抑える強さ（0〜100）。暗さとぼかしを一緒に変える。0で元の画像に近く、100でほぼ色だけ残る
+  var BG_DIM = 0;
+  function applyDim(v) {
+    v = v === null || v === "" || !isFinite(v) ? BG_DIM : Math.max(0, Math.min(100, +v));
+    document.getElementById("bgdim").value = v;
+    document.body.style.setProperty("--bgdim", (0.35 + 0.45 * v / 100).toFixed(3));
+    document.body.style.setProperty("--bgblur", (v * 0.08).toFixed(1) + "px");
   }
   function bgMsg(k) { document.getElementById("bgmsg").textContent = k ? T(k) : ""; }
   function setBgFrom(file) {
@@ -3513,7 +3603,12 @@
       try { localStorage.removeItem(BG_KEY); } catch (e) {}
       bgMsg(""); applyBg("");
     };
-    try { applyBg(localStorage.getItem(BG_KEY)); } catch (e) {}
+    document.getElementById("bgdim").oninput = function () {
+      applyDim(this.value);
+      try { localStorage.setItem(BG_KEY + "-dim", this.value); } catch (e) {}
+    };
+    applyDim(null);
+    try { applyDim(localStorage.getItem(BG_KEY + "-dim")); applyBg(localStorage.getItem(BG_KEY)); } catch (e) {}
   })();
 
   document.addEventListener("paste", function (e) {
@@ -3805,7 +3900,12 @@
       "<li><b>2. リストに入れる</b>タイルの丸を押して選び、「リストに入れる」で行き先を選ぶ。左の列のリストへドラッグしてもよい。</li>",
       "<li><b>3. 見る</b>左の列でリストを押すと、配信のサムネイルが並ぶ。画像を押すと配信ページが開き、名前を押すと登録の編集に移る。</li>",
       "<li><b>4. 控えを取る</b>「すべて」の右上 ⋮ の「エクスポート」でファイルに保存する。別の端末では「インポート」で読み込む。</li></ol>",
-      "<p>列の数、自動更新、オフラインを隠す、タイトル条件は、リストを開いた時の左の列「表示の設定」にある。リストは左の列でドラッグすると順番が変わり、ゴミ箱に落とすとリストだけが消え、登録は「すべて」に残る。登録のパネルを「すべて」からゴミ箱に落とすと、全リストからも外れる。背景画像も「表示の設定」で選べる。</p>",
+      "<p>列の数、自動更新、オフラインを隠す、タイトル条件は、リストを開いた時の左の列「表示の設定」にある。リストは左の列でドラッグすると順番が変わり、ゴミ箱に落とすとリストだけが消え、登録は「すべて」に残る。登録のパネルを「すべて」からゴミ箱に落とすと、全リストからも外れる。</p>",
+      "<h3>リストの背景に画像を貼る</h3>",
+      "<p>リストを開き、左の列の「表示の設定」にある「画像を選ぶ」で、手元の画像を選ぶ。左の列を含む画面全体に敷かれ、どのリストでも同じ画像になる。目立ちすぎる時は「背景を抑える」を右へ動かすと、暗くぼける。やめる時は「画像を外す」を押す。画像はそのブラウザの中にだけ保存され、エクスポートには入らない。</p>",
+      "<h3>エクスポートとパスフレーズ</h3>",
+      "<p>「タグとメモも入れる」か「APIキーも入れる」に印を付けてエクスポートすると、パスフレーズを聞かれる。タグ、メモ、APIキーは、それで暗号化してファイルに入る。登録の名前、リスト、アイコンは暗号化されない。</p>",
+      "<ul><li>「生成」を押すと、15文字の英数字を作る。自分で決めた文字列も使える</li><li>https のサイトで開いた Chrome などでは、エクスポートの後に、ブラウザがパスワードとして保存するかを聞くことがある。保存される名前はファイル名と同じになる。聞かれない場合は「コピー」で控える</li><li>インポートの時に、同じパスフレーズを入れる。「使わずにインポート」を押すと、暗号化した分を除いて読み込む</li><li>パスフレーズはこのページにもファイルにも残らない。忘れると、暗号化した分は開けない</li><li>ゴミ箱の中身と背景画像は、エクスポートに入らない</li></ul>",
       "<h3>手元のファイルで開く場合と、サイトに置く場合</h3>",
       "<div class=\"tw\"><table><thead><tr><th></th><th>手元のファイル（file://）</th><th>サイトに置く（https://）</th></tr></thead><tbody><tr><th>始め方</th><td>stream_tile.html をブラウザで開く</td><td>stream_tile.html を1つ置き、その URL を開く。サーバー側のプログラムは要らない</td></tr><tr><th>サムネイルの一覧、リスト、タグ</th><td><span class=\"y\">○</span>使える</td><td><span class=\"y\">○</span>使える</td></tr><tr><th>YouTube API での取得</th><td><span class=\"y\">○</span>使える</td><td><span class=\"y\">○</span>使える</td></tr><tr><th>YouTube をタイルの中で再生</th><td><span class=\"n\">×</span>できない。YouTube の埋め込みは参照元の情報を必要とし、手元のファイルはそれを送れない</td><td><span class=\"y\">○</span>できる（埋め込みを禁止した動画を除く）</td></tr><tr><th>スマホで開く</th><td><span class=\"m\">△</span>HTML ファイルを開けるブラウザが要る</td><td><span class=\"y\">○</span>URL を開くだけ</td></tr><tr><th>APIキーやタグを暗号化してエクスポート</th><td><span class=\"y\">○</span>使える</td><td><span class=\"y\">○</span>https なら使える。http では使えない</td></tr><tr><th>登録と設定の保存先</th><td>そのブラウザの中</td><td>見る人それぞれのブラウザの中。置いた人の登録や APIキーは、ほかの人には見えない</td></tr></tbody></table></div>",
       "<p>手元とサイトの保存先は別になっている。片方の内容をもう片方で使うには、エクスポートしたファイルをインポートする。ブラウザのサイトデータを消すと、登録も消える。</p>",
@@ -3821,7 +3921,8 @@
       "<li>できたキーを、「表示の設定」の「YouTube APIキー」に貼る。通ると緑になる</li></ol>",
       "<p>キーはこのブラウザの中に、暗号化せずに保存される。人に見せたり、公開の場所に書いたりしない。</p>",
       "<h3>困った時</h3>",
-      "<ul><li>YouTube のチャンネルが出ない：「YouTube APIキー」が緑か確かめる。1件だけ出ない場合は、「すべて」の ⋮ の「YouTubeのチャンネル情報を取り直す」にある「出ないチャンネルを再試行」を押す</li>",
+      "<ul><li>リストを開いた直後に枠が少ない：「オフラインを隠す」が入の時は、配信中と確かめた分から順に出る。確かめている数は、上の件数の隣に「確認中」と出る</li>",
+      "<li>YouTube のチャンネルが出ない：「YouTube APIキー」が緑か確かめる。1件だけ出ない場合は、「すべて」の ⋮ の「YouTubeのチャンネル情報を取り直す」にある「出ないチャンネルを再試行」を押す</li>",
       "<li>使い始めなのに「割り当て超過」と出る：API を有効にしていないか、キーの制限で断られた場合にも同じ表示になる。手順の2と4を確かめる。直した後も、取得が再開するのは次の17時（日本時間）になる</li>",
       "<li>配信中なのにオフラインになる（Twitch）：「画像比較で判定」を外して確かめる</li></ul>"
     ],
@@ -3831,7 +3932,12 @@
       "<li><b>2. Put them in a list</b>Select tiles with the circles and choose a list from the bar at the top, or drag tiles onto a list in the sidebar.</li>",
       "<li><b>3. Watch</b>Press a list in the sidebar to see its stream thumbnails. Press an image to open the stream, or a name to edit the entry.</li>",
       "<li><b>4. Back up</b>In All, use Export in the ⋮ menu to save a file. Use Import to load it on another device.</li></ol>",
-      "<p>Columns, auto refresh, hiding offline tiles and the title filter are under “Display settings” in the sidebar while a list is open. Drag lists in the sidebar to reorder them, or onto the trash to remove only the list; its entries stay in All. Dropping entry tiles from All onto the trash removes them from every list too. The background image is also chosen in Display settings.</p>",
+      "<p>Columns, auto refresh, hiding offline tiles and the title filter are under “Display settings” in the sidebar while a list is open. Drag lists in the sidebar to reorder them, or onto the trash to remove only the list; its entries stay in All. Dropping entry tiles from All onto the trash removes them from every list too.</p>",
+      "<h3>Background image for lists</h3>",
+      "<p>Open a list and press “Choose image” under Display settings in the sidebar to choose an image from your device. It covers the whole screen, sidebar included, and is the same for every list. If it stands out too much, move “Soften image” to the right to darken and blur it. Press “Remove image” to remove it. The image is kept only in that browser and is not exported.</p>",
+      "<h3>Export and passphrase</h3>",
+      "<p>If you tick “Include tags and memos” or “Include API key” when exporting, you are asked for a passphrase. Tags, memos and the API key are encrypted with it. Channel names, lists and icons are not encrypted.</p>",
+      "<ul><li>Generate makes 15 letters and digits. You can also type your own</li><li>On an https site, Chrome and similar browsers may ask to save it as a password after the export, under the same name as the file. If you are not asked, use Copy and keep it yourself</li><li>Enter the same passphrase when importing. “Import without it” loads everything except the encrypted parts</li><li>The passphrase is not kept in this page or in the file. If you lose it, the encrypted parts cannot be opened</li><li>The trash and the background image are not exported</li></ul>",
       "<h3>Local file or website</h3>",
       "<div class=\"tw\"><table><thead><tr><th></th><th>Local file (file://)</th><th>Website (https://)</th></tr></thead><tbody><tr><th>Getting started</th><td>Open stream_tile.html in a browser</td><td>Upload stream_tile.html and open its URL. No server-side program is needed</td></tr><tr><th>Thumbnails, lists, tags</th><td><span class=\"y\">○</span>Works</td><td><span class=\"y\">○</span>Works</td></tr><tr><th>YouTube API lookups</th><td><span class=\"y\">○</span>Works</td><td><span class=\"y\">○</span>Works</td></tr><tr><th>Playing YouTube inside a tile</th><td><span class=\"n\">×</span>Does not work. YouTube embeds need referrer information, which a local file cannot send</td><td><span class=\"y\">○</span>Works, unless the video disallows embedding</td></tr><tr><th>Phones</th><td><span class=\"m\">△</span>Needs a browser that can open HTML files</td><td><span class=\"y\">○</span>Just open the URL</td></tr><tr><th>Encrypted export of the API key and tags</th><td><span class=\"y\">○</span>Works</td><td><span class=\"y\">○</span>Works on https, not on http</td></tr><tr><th>Where your data is kept</th><td>In that browser</td><td>In each visitor’s own browser. Nobody else sees your channels or API key</td></tr></tbody></table></div>",
       "<p>The local file and the website store data separately. To move data between them, export a file and import it. Clearing the browser’s site data also deletes your channels.</p>",
@@ -3847,7 +3953,8 @@
       "<li>Paste the key into “YouTube API key” in Display settings. It turns green when it works</li></ol>",
       "<p>The key is stored in this browser without encryption. Do not show it to others or post it publicly.</p>",
       "<h3>Troubleshooting</h3>",
-      "<ul><li>YouTube channels do not appear: check that the API key button is green. If only one is missing, use “Refetch YouTube channel info” in the ⋮ menu of All, then “Retry missing channels”</li>",
+      "<ul><li>Few tiles right after opening a list: while “Hide offline” is on, tiles appear once they are confirmed live. The number still being checked is shown next to the count at the top</li>",
+      "<li>YouTube channels do not appear: check that the API key button is green. If only one is missing, use “Refetch YouTube channel info” in the ⋮ menu of All, then “Retry missing channels”</li>",
       "<li>Quota exceeded on a new key: the same message appears if the API is not enabled or a key restriction refuses the request. Check steps 2 and 4. Lookups resume at the next 08:00 UTC even after you fix it</li>",
       "<li>A live Twitch stream shows as offline: turn off “Detect by image” and check again</li></ul>"
     ]
@@ -4879,6 +4986,23 @@
   document.addEventListener("DOMContentLoaded", applyLang);
 })();
 </script>
+<dialog id="passdlg" aria-labelledby="passmsg">
+  <form>
+    <p id="passmsg"></p>
+    <input id="passuser" type="text" autocomplete="username" value="stream_tile" readonly tabindex="-1" aria-hidden="true">
+    <div class="pwrow">
+      <input id="passin" type="password" spellcheck="false" autocapitalize="off" aria-labelledby="passmsg">
+      <button type="button" id="passgen" data-i18n="passGen"></button>
+      <button type="button" id="passcopy" data-i18n="passCopy"></button>
+      <button type="button" id="passshow"></button>
+    </div>
+    <p id="passnote" aria-live="polite"></p>
+    <div class="pwrow pwend">
+      <button type="button" id="passno"></button>
+      <button type="submit" id="passok"></button>
+    </div>
+  </form>
+</dialog>
 <footer id="notice">
   <h2 data-i18n="noticeH1">このページについて</h2>
   <div data-i18n-html="noticeP1"></div>
