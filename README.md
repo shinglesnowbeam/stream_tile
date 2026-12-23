@@ -60,7 +60,9 @@ More detail is on the **Help** page in the sidebar.
 - Switch lists from the sidebar or from the list name at the top
 - The order, the channels in the list and the title filter are saved as soon as
   you change them
-- Tags: add them with **+** on a tile. The band at the top shows one row; press
+- Tags: add them with **+** on a tile, or under **Tags in lists** on an entry's page in
+  All; rename, delete or add tags with **Edit** at the
+  right end of the band. The band at the top shows one row; press
   the button at its right end for the rest. Click a tag to filter, Ctrl-click to add one, Shift-click to select a range, drag to reorder.
   Lists with both platforms also get TW and YT chips, which count in the sort order
 - **Remove from list** is at the bottom of the **+** menu on a tile
