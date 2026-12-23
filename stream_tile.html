@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 111 -->
+<!-- stream-tile-version: 112 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -394,7 +394,8 @@
   #passdlg #passin { flex: 1 1 100%; min-width: 0; box-sizing: border-box; font: 15px/1.4 ui-monospace, Consolas, monospace; padding: 7px 9px; }
   #passdlg #passuser { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
   #passdlg .pwend { justify-content: flex-end; margin: 0; }
-  #passdlg #passnote { min-height: 1.6em; color: var(--sub); font-size: 12px; }
+  #passdlg #passkey[hidden] { display: none; }
+  #passdlg :is(#passnote, #passkey) { min-height: 1.6em; color: var(--sub); font-size: 12px; }
   :root { --icomax: .64; }
   :root.light { --icomax: .5; }
   #roster .rrow:hover .rblur img { opacity: calc(var(--icomax) * var(--icoshow, .44) * 1.45); }
@@ -762,7 +763,7 @@
         <option value="en">English</option>
       </select>
     </label>
-    <label data-i18n-title="verChkTip"><input type="checkbox" id="verchk" checked> <span data-i18n="verChk">新しい版を知らせる</span></label>
+    <label data-i18n-title="verChkTip"><input type="checkbox" id="verchk" checked> <span data-i18n="verChk">アップデートを通知</span></label>
   </details>
 </div><div id="wallshade"></div>
 <div id="allhold" hidden>
@@ -912,7 +913,7 @@
       event: "リスト",
       srcPending: "まだリストに反映していない",
       switchAsk: "「{0}」の配信先を文字で編集した内容が、適用されていない。捨てて切り替えるか",
-      allLabel: "すべて", rosterCount: "{0}", rosterSearch: "名前・IDで絞り込み",
+      allLabel: "すべて", rosterCount: "{0}", rosterSearch: "名前・IDで検索",
       rosterBack: "\u2190 一覧へ", rosterAdd: "\uff0b 追加", rosterNew: "新しい登録", rosterEmpty: "左の一覧から選ぶ",
       candTw: "Twitch候補（名前・ID・ハンドルが3文字以上一致）", candYt: "YouTube候補（名前・ID・ハンドルが3文字以上一致。押すとそちらへまとめる）", candTip: "一致：{0}",
       nameLabel: "名前", srcLabel: "配信先", srcAddPh: "URL・@ハンドル・チャンネルID・Twitch IDを入力してEnter",
@@ -920,11 +921,11 @@
       srcMoved: "{0} は別の登録に付いていたため、こちらへ移した",
       evLabel: "入っているリスト", evAdd: "\uff0b リスト", evNew: "\uff0b 新しいリスト", evNone: "どのリストにも入っていない",
       evDelTip: "このリストから外す", evNewAsk: "新しいリストの名前を入力",
-      iconSet: "画像を変更", iconTip: "クリックで選ぶ／画像をドロップ／Ctrl+V で貼り付け", iconClr: "画像を外す",
-      iconBad: "画像として読めなかった", bgLabel: "背景画像", looks: "見た目", theme: "テーマ", themeL: "ライト", themeD: "ダーク", tileDim: "タイルの透明度", tileDimTip: "右へ動かすほど、アイコンの絵が薄くなる。背景画像がある時は、タイルの地も透ける", lookSame: "リストも同じにする", lookSameTip: "テーマと背景画像を、すべてのリストにも使う。リストごとの設定は残る", lookSameNote: "テーマと背景画像は「すべて」に合わせている", lookOwn: "リストで別に決める", bgFor: "適用先", bgForAll: "全リスト共通", bgForOwn: "このリストだけ", bgOwnNone: "このリストの画像は未設定", bgGone: "このリストの画像が見つからない。選び直す", bgDim: "画像の透明度", bgDimTip: "右へ動かすほど薄くなる", bgPick: "画像を選ぶ", bgTip: "縮めてこのブラウザにだけ保存し、書き出しには含めない",
+      iconSet: "画像を変更", iconTip: "クリックで選ぶ／画像をドロップ／Ctrl+V で貼り付け", iconClr: "画像を削除",
+      iconBad: "画像として読めなかった", bgLabel: "背景画像", looks: "見た目", theme: "テーマ", themeL: "ライト", themeD: "ダーク", tileDim: "タイルの透明度", tileDimTip: "右へ動かすほど、アイコンの絵が薄くなる。背景画像がある時は、タイルの地も透ける", lookSame: "リストも同じにする", lookSameTip: "テーマと背景画像を、すべてのリストにも使う。リストごとの設定は残る", lookSameNote: "テーマと背景画像は「すべて」に合わせている", lookOwn: "リストで別に決める", bgFor: "適用先", bgForAll: "全リスト共通", bgForOwn: "このリストだけ", bgOwnNone: "このリストの画像は未設定", bgGone: "このリストの画像が見つからない。選び直す", bgDim: "画像の透明度", bgDimTip: "右へ動かすほど薄くなる", bgPick: "画像を選ぶ", bgTip: "縮めてこのブラウザにだけ保存し、エクスポートには含めない",
       bgFull: "ブラウザの保存容量が足りず、この画像は保存できなかった",
-      toPerson: "「すべて」でこの登録を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", iconFromYT: "アイコンはYouTubeのチャンネルのもの", kanaPh: "よみがな（並び順と候補探しに使う）", evPickTip: "このリストで使う配信先を選ぶ", bulkPh: "URL・@ハンドル・ID（空白区切りで複数可。同じ配信元は tw:aaa+@bb のように + でつなぐ）", bulkJoined: "。+ でつないだ{0}組を1件ずつにまとめた", bulkAdded: "「すべて」に{0}件を足した（既にいる{1}件は除いた）", srcUnread: "入力を配信先として読み取れなかった", kanaAuto: "自動：{0}（名前か @ハンドルから。書けば上書き）", allChannels: "全てのチャンネル", allLinkTip: "「全てのチャンネル」を開く", rSave: "保存", rSaved: "保存した", pickTip: "選んで新しいリストを作る", pickCount: "{0}件を選択中", pickPh: "これらで新規リストを作成（名前）", pickAll: "すべて選択", pickAllTip: "一覧に出ているものをすべて選ぶ（絞り込み中は絞り込んだ分だけ）", pickMake: "作成", pickClear: "選択を外す", pickDup: "「{0}」という名前のリストが既にある", pickMade: "リスト「{0}」を作った（{1}件）", pickDel: "ゴミ箱へ", pickDelTip: "選んだ登録を「すべて」と全リストから外し、ゴミ箱へ移す（Delete キーでも同じ。ゴミ箱から元に戻せる）", trashLabel: "ゴミ箱", trashed: "登録{0}件をゴミ箱へ移した（「すべて」と全リストから外れる）", restored: "{0}件を元に戻した", purged: "{0}件を完全に削除した", purgeAsk: "{0}件を完全に削除するか（元に戻せない）", restore: "元に戻す", purge: "完全に削除", trashNote: "元に戻すと、入っていたリストの元の位置に戻る（消したリストと、その後ほかの登録に付いた配信先は戻らない）", trashEmpty: "ゴミ箱は空", trashNoList: "リストなし", rtagLabel: "タグ（この画面だけ）", rtagPh: "タグを入力してEnter", rtagPut: "タグを付ける", rtagPutDone: "{1}件にタグ「{0}」を付けた", rtagNone: "タグなし", rtagOffTip: "この登録からタグを外す", rtagDropTip: "このタグを全員から外して消す", rtagDropAsk: "タグ「{0}」を全員から外して消すか", viewTile: "タイル表示", viewList: "リスト表示", sortTip: "並べ替え", sortName: "並び：名前", sortPf: "並び：TW・YT", rsortTag: "並び：タグ", sortList: "並び：リスト", sortDirTip: "並びの向きを逆にする", colName: "名前", colKana: "よみがな", colPf: "配信先", colTag: "タグ", colList: "リスト", manualBtn: "↕ 並べ替え", manualTip: "つかんで動かして並べ替える（配列の順を保存）", secondHidden: "同時配信のため1st（★）を優先して隠している", backToTiles: "一覧へ戻る", rtagEditTip: "ダブルクリックで名前を直接変える（Enterで確定、Escで戻す）", exportTip: "設定・配信先・「すべて」を書き出す（タグ・メモは暗号化したときだけ）", importTip: "書き出したファイルを読み込む", emptyPh: "空のリストの名前", emptyMake: "空で作成", emptyTip: "空のリストを作る", emptyMade: "空のリスト「{0}」を作った", memoLabel: "メモ", sbLists: "リスト", sbNew: "新しいリスト", sbNewTip: "空のリストを作る。タイルをここへドラッグすると、それを入れたリストを作る", newListAsk: "新しいリストの名前", icSearch: "絞り込む", icView: "タイルとリストの表示を切り替える", icSort: "並べ替え", icMore: "その他", sNmName: "名前", sNmPf: "TW・YT", sNmTag: "タグ", sNmList: "リスト", sNmOrder: "リストに入れた順", sManual: "手で並べ替える", sManualEnd: "並べ替えを終わる", sManualNote: "つかんで動かすと並びが変わる", mRename: "リストの名前を変える", mDelete: "このリストをゴミ箱へ", mData: "保存・読み込み", pickOut: "リストから外す", outDone: "{0}件をリスト「{1}」から外した", putSrcDone: "リスト「{1}」に {0} を入れた", chCount: "{0}チャンネル", notIn: "このリストには入れていない", emptyList: "このリストは空。「全てのチャンネル」で選んで「リストに入れる…」を使うか、「＋ 追加」で足す", closePane: "閉じる", sideToggle: "左の一覧を出す・しまう", organize: "中身を整理", wallCtl: "表示の設定", looseWall: "未保存の並び", toLight: "ライトにする", verPill: "このページの新しい版がある", verReload: "読み込み直す", verLater: "あとで", verChk: "新しい版を知らせる", verChkTip: "配布元（GitHub）を1日1回、サイトに置いた場合はこのページ自身を1時間に1回確かめる", verBadge: "新しい版", verNow: "この版：{0}", verHas: "。配布元に {0} がある。", verOpen: "配布元を開く", verHow: "。stream_tile.html を入れ替えると新しくなる。登録と設定はブラウザに残る。", helpLabel: "使い方", toDark: "ダークにする", exAll: "すべて", exSome: "リスト別", exSomeTip: "選んだリストと、その中の名前・配信先だけを入れる。読み込む側では、今あるリストを消さずに足す。設定、APIキー、アイコンは入らない。", expLists: "リスト{0}個を書き出した", expListsTag: "リスト{0}個を書き出した（タグ・メモは暗号化して同梱）", impListsAsk: "リスト「{0}」は既にある。ファイルの内容に置き換えるか（キャンセルすると別の名前で足す）", impListsOk: "リスト{0}個を足した（{1}）", mText: "配信先を文字で編集", sbOpen: "リストの一覧を開く", tagsMore: "タグをすべて表示（{0}）", tagsLess: "1行にたたむ", dataBtn: "保存・読み込み", dpSave: "ファイルに保存する", dpSaveTip: "リスト、「すべて」の名前と配信先、表示の設定を1つのファイルに保存する。別の端末に移すときや、控えを取るときに使う。", dpLoad: "保存したファイルを読み込む", dpLoadTip: "リストと設定は、ファイルの内容に置き換わる。「すべて」の中身は消えず、足りない分が加わる。", dpLoadAsk: "いまのリスト{0}個は、ファイルのリスト{1}個に置き換わる。「すべて」の中身は消えない。読み込むか", dpText: "「{0}」の配信先を文字で編集する", dpTextTip: "空白区切り。書いた順に並び、消した配信先はリストから外れる（「すべて」には残る）。", dpCh: "YouTubeのチャンネル情報を取り直す", dpApplied: "「{0}」に反映した（{1}件）", emptyBtn: "＋ 空のリスト", putList: "リストに入れる…", putDone: "リスト「{0}」に{1}件を入れた", emptyGo: "「すべて」を開く", emptyHint: "配信先が無い。「すべて」で配信先を足し、丸を押して選び、リストに入れる。", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）", rankSub2: "サブ。押すとメインにする（ドラッグで並べ替え）", rankPlain: "押すとメインにする（ドラッグで並べ替え）",
-      rosterDel: "この登録をゴミ箱へ", rosterDelAsk: "「{0}」を「すべて」と全リストから削除するか",
+      toPerson: "「すべて」でこの登録を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", iconFromYT: "アイコンはYouTubeのチャンネルのもの", kanaPh: "よみがな（並び順と候補探しに使う）", evPickTip: "このリストで使う配信先を選ぶ", bulkPh: "URL・@ハンドル・ID（空白区切りで複数可。同じ配信元は tw:aaa+@bb のように + でつなぐ）", bulkJoined: "。+ でつないだ{0}組を1件ずつにまとめた", bulkAdded: "「すべて」に{0}件を足した（既にいる{1}件は除いた）", srcUnread: "入力を配信先として読み取れなかった", kanaAuto: "自動：{0}（名前か @ハンドルから。書けば上書き）", allChannels: "全てのチャンネル", allLinkTip: "「全てのチャンネル」を開く", rSave: "保存", rSaved: "保存した", pickTip: "選んで新しいリストを作る", pickCount: "{0}件を選択中", pickPh: "これらで新規リストを作成（名前）", pickAll: "すべて選択", pickAllTip: "一覧に出ているものをすべて選ぶ（絞り込み中は絞り込んだ分だけ）", pickMake: "作成", pickClear: "選択を解除", pickDup: "「{0}」という名前のリストが既にある", pickMade: "リスト「{0}」を作った（{1}件）", pickDel: "ゴミ箱に移動", pickDelTip: "選んだ登録を「すべて」と全リストから外し、ゴミ箱に移動する（Delete キーでも同じ。ゴミ箱から復元できる）", trashLabel: "ゴミ箱", trashed: "登録{0}件をゴミ箱に移動した（「すべて」と全リストから外れる）", restored: "{0}件を復元した", purged: "{0}件を完全に削除した", purgeAsk: "{0}件を完全に削除するか（元に戻せない）", restore: "復元", purge: "完全に削除", trashNote: "復元すると、入っていたリストの元の位置に戻る（消したリストと、その後ほかの登録に付いた配信先は戻らない）", trashEmpty: "ゴミ箱は空", trashNoList: "リストなし", rtagLabel: "タグ（この画面だけ）", rtagPh: "タグを入力してEnter", rtagPut: "タグを付ける", rtagPutDone: "{1}件にタグ「{0}」を付けた", rtagNone: "タグなし", rtagOffTip: "この登録からタグを外す", rtagDropTip: "このタグを全員から外して消す", rtagDropAsk: "タグ「{0}」を全員から外して消すか", viewTile: "タイル表示", viewList: "リスト表示", sortTip: "並べ替え", sortName: "並び：名前", sortPf: "並び：TW・YT", rsortTag: "並び：タグ", sortList: "並び：リスト", sortDirTip: "並びの向きを逆にする", colName: "名前", colKana: "よみがな", colPf: "配信先", colTag: "タグ", colList: "リスト", manualBtn: "↕ 並べ替え", manualTip: "つかんで動かして並べ替える（配列の順を保存）", secondHidden: "同時配信のため1st（★）を優先して隠している", backToTiles: "一覧へ戻る", rtagEditTip: "ダブルクリックで名前を直接変える（Enterで確定、Escで戻す）", exportTip: "設定・配信先・「すべて」をエクスポートする（タグ・メモは暗号化したときだけ）", importTip: "エクスポートしたファイルをインポートする", emptyPh: "空のリストの名前", emptyMake: "空で作成", emptyTip: "空のリストを作る", emptyMade: "空のリスト「{0}」を作った", memoLabel: "メモ", sbLists: "リスト", sbNew: "新しいリスト", sbNewTip: "空のリストを作る。タイルをここへドラッグすると、それを入れたリストを作る", newListAsk: "新しいリストの名前", icSearch: "検索", icView: "タイルとリストの表示を切り替える", icSort: "並べ替え", icMore: "その他", sNmName: "名前", sNmPf: "TW・YT", sNmTag: "タグ", sNmList: "リスト", sNmOrder: "リストに入れた順", sManual: "手動で並べ替え", sManualEnd: "並べ替えを終了", sManualNote: "つかんで動かすと並びが変わる", mRename: "名前を変更", mDelete: "このリストをゴミ箱に移動", mData: "保存・読み込み", pickOut: "リストから外す", outDone: "{0}件をリスト「{1}」から外した", putSrcDone: "リスト「{1}」に {0} を入れた", chCount: "{0}チャンネル", notIn: "このリストには入れていない", emptyList: "このリストは空。「全てのチャンネル」で選んで「リストに入れる…」を使うか、「＋ 追加」で足す", closePane: "閉じる", sideToggle: "サイドバーの表示・非表示", organize: "中身を整理", wallCtl: "表示の設定", looseWall: "未保存の並び", toLight: "ライトにする", verPill: "アップデートがある", verReload: "再読み込み", verLater: "後で", verChk: "アップデートを通知", verChkTip: "配布元（GitHub）を1日1回、サイトに置いた場合はこのページ自身を1時間に1回確かめる", verBadge: "アップデート", verNow: "このバージョン：{0}", verHas: "。配布元に {0} がある。", verOpen: "配布元を開く", verHow: "。stream_tile.html を入れ替えると新しくなる。登録と設定はブラウザに残る。", helpLabel: "ヘルプ", toDark: "ダークにする", exAll: "すべて", exSome: "リスト別", exSomeTip: "選んだリストと、その中の名前・配信先だけを入れる。インポートする側では、今あるリストを消さずに足す。設定、APIキー、アイコンは入らない。", expLists: "リスト{0}個をエクスポートした", expListsTag: "リスト{0}個をエクスポートした（タグ・メモは暗号化して同梱）", impListsAsk: "リスト「{0}」は既にある。ファイルの内容に置き換えるか（キャンセルすると別の名前で足す）", impListsOk: "リスト{0}個を足した（{1}）", mText: "配信先を文字で編集", sbOpen: "サイドバーを開く", tagsMore: "タグをすべて表示（{0}）", tagsLess: "1行にたたむ", dataBtn: "保存・読み込み", dpSave: "ファイルにエクスポートする", dpSaveTip: "リスト、「すべて」の名前と配信先、表示の設定を1つのファイルに保存する。別の端末に移すときや、控えを取るときに使う。", dpLoad: "保存したファイルをインポートする", dpLoadTip: "リストと設定は、ファイルの内容に置き換わる。「すべて」の中身は消えず、足りない分が加わる。", dpLoadAsk: "いまのリスト{0}個は、ファイルのリスト{1}個に置き換わる。「すべて」の中身は消えない。インポートするか", dpText: "「{0}」の配信先を文字で編集する", dpTextTip: "空白区切り。書いた順に並び、消した配信先はリストから外れる（「すべて」には残る）。", dpCh: "YouTubeのチャンネル情報を取り直す", dpApplied: "「{0}」に反映した（{1}件）", emptyBtn: "＋ 空のリスト", putList: "リストに入れる…", putDone: "リスト「{0}」に{1}件を入れた", emptyGo: "「すべて」を開く", emptyHint: "配信先が無い。「すべて」で配信先を足し、丸を押して選び、リストに入れる。", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）", rankSub2: "サブ。押すとメインにする（ドラッグで並べ替え）", rankPlain: "押すとメインにする（ドラッグで並べ替え）",
+      rosterDel: "この登録をゴミ箱に移動", rosterDelAsk: "「{0}」を「すべて」と全リストから削除するか",
       findPh: "検索（名前・ID・タグ）",
       findDel: "この履歴を消す", presetDel: "このリストを削除",
       presetOver: "上書き保存：{0}",
@@ -934,7 +935,7 @@
       presetDupAsk: "同じ名前のリストがある。上書きするか",
       presetDirty: "未保存の変更あり",
       presetSaved: "リスト「{0}」を保存した（{1}件）",
-      ltrashed: "リスト「{0}」をゴミ箱へ移した", tsAt: "削除した順", tIn: "「すべて」にある", tOut: "「すべて」に無い", tMemo: "メモあり", tTwin: "登録あり：{0}", tTwinTip: "同じ配信先が「すべて」に「{0}」としてある。戻しても名前は変わらず、タグとメモだけを引き継ぐ", restJoin: "（うち{0}件は同じ配信先の登録があるため、タグなどを引き継いだ）", tsTag: "タグ順", tsName: "名前順", trashListN: "リスト・配信先{0}件",
+      ltrashed: "リスト「{0}」をゴミ箱に移動した", tsAt: "削除した順", tIn: "「すべて」にある", tOut: "「すべて」に無い", tMemo: "メモあり", tTwin: "登録あり：{0}", tTwinTip: "同じ配信先が「すべて」に「{0}」としてある。戻しても名前は変わらず、タグとメモだけを引き継ぐ", restJoin: "（うち{0}件は同じ配信先の登録があるため、タグなどを引き継いだ）", tsTag: "タグ順", tsName: "名前順", trashListN: "リスト・配信先{0}件",
       presetLoaded: "リスト「{0}」を読み込んだ（{1}件）",
       live: "配信中", liveFrame: "_live画像", noStream: "配信なし", apiStopped: "API停止中", filteredOut: "条件外",
       placeholderImg: "既定画像", loadFail: "読み込み失敗", cover: "扉絵", noKey: "APIキー未入力",
@@ -946,21 +947,21 @@
       quotaHit: "割り当て超過。回復は {0} まで待つ（太平洋時間の深夜）",
       retryNote: "（再試行はキャッシュ削除後）",
       unresolved: "未解決: {0}（/channel/UC… の形式で貼り直す）", searchIdFail: "検索結果のID解決に失敗: {0}",
-      noCrypto: "この環境では暗号化できない（crypto.subtleが使えない）ためキーを含めずに書き出す",
-      passExport: "書き出し用のパスフレーズ。読み込み時に同じものが要る",
-      passGen: "生成", passCopy: "コピー", passShow: "表示", passHide: "隠す", passCancel: "中止", passSkip: "使わずにインポート", passNeed: "パスフレーズを入れる", passLost: "忘れると、暗号化した分は開けなくなる", passMade: "15文字で生成した。「コピー」か「表示」で、書き出す前に控える", passCopied: "コピーした", passCopyFail: "コピーできなかった。欄の文字を選んでコピーする",
-      exportAbort: "書き出しを中止した", savedAs: " / ファイル名：{0}", saveFail: "{0} に保存できなかった：{1}", saveDiff: "書いた内容が一致しない", passEmpty: "パスフレーズが空のため中止した",
+      noCrypto: "この環境では暗号化できない（crypto.subtleが使えない）ためキーを含めずにエクスポートする",
+      passExport: "エクスポート用のパスフレーズ。インポート時に同じものが要る",
+      passGen: "生成", passCopy: "コピー", passShow: "表示", passHide: "隠す", passCancel: "キャンセル", passSkip: "使わずにインポート", passNeed: "パスフレーズを入れる", passLost: "忘れると、暗号化した分は開けなくなる", passMade: "15文字で生成した。「コピー」か「表示」で、エクスポートする前に控える", passKey: "パスフレーズを入れた後、アドレス欄の右側に出る鍵のアイコンを押すと、ブラウザのパスワードとして保存できる", passCopied: "コピーした", passCopyFail: "コピーできなかった。欄の文字を選んでコピーする",
+      exportAbort: "エクスポートをキャンセルした", savedAs: " / ファイル名：{0}", saveFail: "{0} に保存できなかった：{1}", saveDiff: "書いた内容が一致しない", passEmpty: "パスフレーズが空のため中止した",
       encFail: "暗号化に失敗: {0}",
-      exportedEnc: "設定を書き出した（APIキーは暗号化して同梱）",
-      exportedPlain: "設定を書き出した（APIキーは含めない）",
+      exportedEnc: "設定をエクスポートした（APIキーは暗号化して同梱）",
+      exportedPlain: "設定をエクスポートした（APIキーは含めない）",
       withTags: "タグとメモも入れる（パスフレーズで暗号化）",
-      withTagsTip: "タグとメモは個人に関わりうるラベルや記述のため、平文では書き出さない。含める場合は必ず暗号化する",
-      exp00: "設定を書き出した（APIキー・タグ・メモは含めない）",
-      exp10: "設定を書き出した（APIキーは暗号化して同梱、タグ・メモは含めない）",
-      exp01: "設定を書き出した（タグ・メモは暗号化して同梱、APIキーは含めない）",
-      exp11: "設定を書き出した（APIキー・タグ・メモとも暗号化して同梱）",
-      noCryptoTags: "この環境では暗号化できない（crypto.subtleが使えない）ためタグ・メモを含めずに書き出す",
-      noCryptoBoth: "この環境では暗号化できない（crypto.subtleが使えない）ためAPIキーとタグ・メモを含めずに書き出す",
+      withTagsTip: "タグとメモは個人に関わりうるラベルや記述のため、平文ではエクスポートしない。含める場合は必ず暗号化する",
+      exp00: "設定をエクスポートした（APIキー・タグ・メモは含めない）",
+      exp10: "設定をエクスポートした（APIキーは暗号化して同梱、タグ・メモは含めない）",
+      exp01: "設定をエクスポートした（タグ・メモは暗号化して同梱、APIキーは含めない）",
+      exp11: "設定をエクスポートした（APIキー・タグ・メモとも暗号化して同梱）",
+      noCryptoTags: "この環境では暗号化できない（crypto.subtleが使えない）ためタグ・メモを含めずにエクスポートする",
+      noCryptoBoth: "この環境では暗号化できない（crypto.subtleが使えない）ためAPIキーとタグ・メモを含めずにエクスポートする",
       decBothOk: "APIキーとタグ・メモを復号した", decBothFail: "パスフレーズが違う。APIキーとタグ・メモ以外は読み込み済み。手元のタグ・メモは残した",
       passImportAll: "パスフレーズ。使わない場合、APIキーとタグ・メモは読み込まない",
       passImportTags: "タグ・メモのパスフレーズ。使わない場合、タグ・メモは読み込まない",
@@ -970,7 +971,7 @@
       impBadJson: "読み込み失敗: JSONとして解釈できない",
       impNotOurs: "読み込み失敗: このツールの設定ファイルではない",
       impFileFail: "読み込み失敗: ファイルを開けない",
-      impOk: "設定を読み込んだ（{0}件{1}）",
+      impOk: "設定をインポートした（{0}件{1}）",
       keyPlain: " / APIキーあり（平文）", keyEnc: " / APIキーは暗号化されている",
       keyNoCrypto: " / 暗号化キーは復号できない（crypto.subtleが使えない）",
       passImport: "APIキーのパスフレーズ。使わない場合、キーは読み込まない",
@@ -980,7 +981,7 @@
       clearedCache: "キャッシュを消した（解決の再試行が可能）",
       noticeH1: "このページについて", noticeH2: "データの扱い",
       noticeP1: 'このページは YouTube API サービスを利用している。利用することで、利用者は<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 利用規約</a>に拘束されることに同意したものとする。Google のデータの取り扱いについては<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google プライバシーポリシー</a>を参照。',
-      noticeP2: "このページはサーバーを持たない。入力された YouTube API キー、チャンネル一覧、各種設定は、利用者のブラウザの localStorage にのみ保存され、作成者を含む第三者には送信されない。通信先は、YouTube Data API（googleapis.com）、YouTube のサムネイル配信（ytimg.com）、Twitch のサムネイル配信（jtvnw.net）、新しい版の確認のための GitHub（raw.githubusercontent.com）に限られる。新しい版の確認は「表示の設定」で止められる。閲覧履歴や個人情報の収集、解析、広告配信は行わない。保存内容はブラウザのサイトデータを削除すれば消える。API キーは各利用者が自分で発行したものを使用し、その利用は各自の Google Cloud プロジェクトの割り当てに対して計上される。"
+      noticeP2: "このページはサーバーを持たない。入力された YouTube API キー、チャンネル一覧、各種設定は、利用者のブラウザの localStorage にのみ保存され、作成者を含む第三者には送信されない。通信先は、YouTube Data API（googleapis.com）、YouTube のサムネイル配信（ytimg.com）、Twitch のサムネイル配信（jtvnw.net）、アップデートの確認のための GitHub（raw.githubusercontent.com）に限られる。アップデートの確認は「表示の設定」で止められる。閲覧履歴や個人情報の収集、解析、広告配信は行わない。保存内容はブラウザのサイトデータを削除すれば消える。API キーは各利用者が自分で発行したものを使用し、その利用は各自の Google Cloud プロジェクトの割り当てに対して計上される。"
     },
     en: {
       srcPh: "Twitch: name / twitch.tv/name / multitwitch.tv URL    YouTube: @handle, UC… (24-char channel ID), video URL    Force: tw:name / ytc:UC…",
@@ -1056,7 +1057,7 @@
       unresolved: "Unresolved: {0} (paste the /channel/UC… form instead)", searchIdFail: "Could not resolve the search result: {0}",
       noCrypto: "This environment cannot encrypt (crypto.subtle unavailable); exporting without the key",
       passExport: "Passphrase for this export. The same one is needed to import.",
-      passGen: "Generate", passCopy: "Copy", passShow: "Show", passHide: "Hide", passCancel: "Cancel", passSkip: "Import without it", passNeed: "Enter a passphrase", passLost: "If you lose it, the encrypted parts cannot be opened.", passMade: "Generated 15 characters. Use Copy or Show to save it before exporting.", passCopied: "Copied", passCopyFail: "Could not copy. Select the text and copy it.",
+      passGen: "Generate", passCopy: "Copy", passShow: "Show", passHide: "Hide", passCancel: "Cancel", passSkip: "Import without it", passNeed: "Enter a passphrase", passLost: "If you lose it, the encrypted parts cannot be opened.", passMade: "Generated 15 characters. Use Copy or Show to save it before exporting.", passKey: "Once a passphrase is entered, click the key icon at the right of the address bar to save it as a browser password", passCopied: "Copied", passCopyFail: "Could not copy. Select the text and copy it.",
       exportAbort: "Export cancelled", savedAs: " / File: {0}", saveFail: "Could not save {0}: {1}", saveDiff: "the saved content does not match", passEmpty: "Empty passphrase; export cancelled",
       encFail: "Encryption failed: {0}",
       exportedEnc: "Settings exported (API key encrypted)",
@@ -2324,7 +2325,7 @@
       }
       var pr = ownerOf("tw:" + t.dataset.id);
       var icon = pr ? personIcon(pr) : "";       // 手で貼った画像を優先し、無ければYouTubeのアイコン
-      var fromYT = !!icon && !pr.icon;             // YouTube由来のときは、その旨の印を付ける
+      var fromYT = !!icon && !pr.icon;             // YouTube由来のときは、その旨のチェックを付ける
       var name = pr && pr.name !== t.dataset.id ? pr.name : "";
       if (icon || name) setIdent(t, icon, name || t.dataset.id);
       else setIdent(t, "", "");
@@ -2754,7 +2755,9 @@
     await new Promise(function (ok) { setTimeout(ok, 800); });
     try { await navigator.credentials.store(new PasswordCredential({ id: file.replace(/\.json$/, ""), password: pass, name: file })); } catch (e) {}
   }
-  function askPass(text, isNew) {
+  // file＝これから書き出すファイルの名前。書き出しのときだけ渡す
+  function askPass(text, file) {
+    var isNew = !!file;
     var g = function (id) { return document.getElementById(id); };
     var d = g("passdlg"), inp = g("passin"), note = g("passnote");
     if (d.open) return Promise.resolve(null);
@@ -2765,6 +2768,8 @@
     g("passgen").hidden = g("passcopy").hidden = !isNew;
     inp.autocomplete = isNew ? "new-password" : "current-password";
     inp.value = ""; show(false);
+    g("passuser").value = isNew ? file.replace(/\.json$/, "") : "stream_tile";   // ブラウザに保存したときの名前。書き出すたびに分かれ、前のものを上書きしない
+    g("passkey").hidden = !(isNew && window.PasswordCredential && window.isSecureContext && /^https?:$/.test(location.protocol));
     note.textContent = isNew ? T("passLost") : "";
     return new Promise(function (done) {
       var out = null;
@@ -2895,10 +2900,13 @@
   // ---- リスト別の書き出しと読み込み ----
   // 書き出し。保存先はブラウザの画面で毎回選ぶ。保存した名前を返し、取りやめ・失敗なら空を返す
   var saving = false;
-  async function saveFile(o, name) {
-    var d = new Date(), z = function (x) { return ("0" + x).slice(-2); }, text = JSON.stringify(o, null, 1);
-    var fn = "stream_tile_" + (name ? name.replace(/[\\\/:*?"<>|\s]+/g, "_").slice(0, 60) + "_" : "") + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) +
+  function exportName(name) {
+    var d = new Date(), z = function (x) { return ("0" + x).slice(-2); };
+    return "stream_tile_" + (name ? name.replace(/[\\\/:*?"<>|\s]+/g, "_").slice(0, 60) + "_" : "") + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) +
       z(d.getHours()) + z(d.getMinutes()) + ".json";
+  }
+  async function saveFile(o, fn) {
+    var text = JSON.stringify(o, null, 1);
     if (window.showSaveFilePicker) {
       if (saving) return "";                    // 保存の画面を二重に出さない
       saving = true;
@@ -2945,6 +2953,7 @@
   async function exportLists() {
     var ps = presets.filter(function (p) { return exChosen().indexOf(p.name) >= 0; }), inn = {};
     if (!ps.length) return;
+    var xfile = exportName(ps.length === 1 ? ps[0].name : ps.length + "lists");
     ps.forEach(function (p) { (p.items || []).forEach(function (it) { inn[key(it)] = 1; }); });
     syncRoster();
     var people = roster.map(function (pr) {
@@ -2972,7 +2981,7 @@
       if (Object.keys(ts).length || memos.length || rp.length) {
         if (!hasCrypto()) msg("noCryptoTags");
         else {
-          pass = await askPass(T("passExport"), true);
+          pass = await askPass(T("passExport"), xfile);
           if (pass === null) { msg("exportAbort"); return; }
           if (!pass) { msg("passEmpty"); return; }
           try {
@@ -2984,7 +2993,7 @@
         }
       }
     }
-    var fn = await saveFile(o, ps.length === 1 ? ps[0].name : ps.length + "lists");
+    var fn = await saveFile(o, xfile);
     if (!fn) return;
     keepPass(fn, enc && pass);
     var t = F(enc ? "expListsTag" : "expLists", ps.length) + F("savedAs", fn);
@@ -3042,6 +3051,7 @@
 
   // ---- 設定の書き出しと読み込み ----
   async function exportSettings() {
+    var xfile = exportName("");
     var o = {
       app: "stream_tile", v: 1, exported: new Date().toISOString(),
       items: items, cols: el.cols.value, iv: el.iv.value,
@@ -3075,7 +3085,7 @@
     }
     var pass = "";
     if (wantKey || wantTags) {
-      pass = await askPass(T("passExport"), true);
+      pass = await askPass(T("passExport"), xfile);
       if (pass === null) { msg("exportAbort"); return; }
       if (!pass) { msg("passEmpty"); return; }
       try {
@@ -3086,7 +3096,7 @@
       }
       catch (e) { msg("encFail", e.message); return; }
     }
-    var fn = await saveFile(o, "");
+    var fn = await saveFile(o, xfile);
     if (!fn) return;
     keepPass(fn, pass);
     var t = T("exp" + (o.apikeyEnc ? 1 : 0) + (o.tagSetsEnc || o.memosEnc || o.rtagsEnc ? 1 : 0)) + F("savedAs", fn);
@@ -4197,11 +4207,11 @@
       "<h3>リストのタグ</h3>",
       "<p>タイルにタグを付けると、リストの上にタグの帯が出る。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。並びはその場で保存される。前の並びにするには、別のリストへ移る前に「元の順に戻す」を押す。</p>",
       "<h3>見た目を変える</h3>",
-      "<p>テーマ（ライト、ダーク）と背景画像は、「すべて」とリストで別々に選べる。「すべて」の分は左の列の「見た目」、リストの分は「表示の設定」にある。「見た目」の「リストも同じにする」に印を付けると、全リストが「すべて」と同じになる。印を外すと、リストの元の設定に戻る。「タイルの透明度」は、「すべて」のタイルに敷いたアイコンの絵の濃さを変える。</p>",
-      "<p>リストの背景画像は、リストを開き、左の列の「表示の設定」にある「画像を選ぶ」で、手元の画像を選ぶ。左の列を含む画面全体に敷かれる。「適用先」で、全リスト共通か、開いているリストだけかを選ぶ。「このリストだけ」にして画像を選ばなければ、そのリストには何も敷かない。共通に戻しても、リストの画像は残る。目立ちすぎる時は「画像の透明度」を右へ動かすと薄くなる。やめる時は「画像を外す」を押す。画像はそのブラウザの中にだけ保存され、エクスポートには入らない。</p>",
+      "<p>テーマ（ライト、ダーク）と背景画像は、「すべて」とリストで別々に選べる。「すべて」の分は左の列の「見た目」、リストの分は「表示の設定」にある。「見た目」の「リストも同じにする」にチェックを付けると、全リストが「すべて」と同じになる。チェックを外すと、リストの元の設定に戻る。「タイルの透明度」は、「すべて」のタイルに敷いたアイコンの絵の濃さを変える。</p>",
+      "<p>リストの背景画像は、リストを開き、左の列の「表示の設定」にある「画像を選ぶ」で、手元の画像を選ぶ。左の列を含む画面全体に敷かれる。「適用先」で、全リスト共通か、開いているリストだけかを選ぶ。「このリストだけ」にして画像を選ばなければ、そのリストには何も敷かない。共通に戻しても、リストの画像は残る。目立ちすぎる時は「画像の透明度」を右へ動かすと薄くなる。やめる時は「画像を削除」を押す。画像はそのブラウザの中にだけ保存され、エクスポートには入らない。</p>",
       "<h3>エクスポートとパスフレーズ</h3>",
-      "<p>「タグとメモも入れる」か「APIキーも入れる」に印を付けてエクスポートすると、パスフレーズを聞かれる。タグ、メモ、APIキーは、それで暗号化してファイルに入る。登録の名前、リスト、アイコンは暗号化されない。</p>",
-      "<ul><li>保存先は毎回選ぶ。Google ドライブなどのフォルダーが保存の画面に出ていれば、そこに直接置ける。Firefox や Safari のように保存の画面を出せないブラウザでは、ダウンロードのフォルダーに入る</li><li>「生成」を押すと、15文字の英数字を作る。文字は伏せて出し、「表示」を押すと見える。自分で決めた文字列も使える</li><li>https のサイトで開いた Chrome などでは、エクスポートの後に、ブラウザがパスワードとして保存するかを聞くことがある。保存される名前はファイル名と同じになる。聞かれない場合は「コピー」で控える</li><li>インポートの時に、同じパスフレーズを入れる。「使わずにインポート」を押すと、暗号化した分を除いて読み込む</li><li>パスフレーズはこのページにもファイルにも残らない。忘れると、暗号化した分は開けない</li><li>ゴミ箱の中身と背景画像は、エクスポートに入らない</li></ul>",
+      "<p>「タグとメモも入れる」か「APIキーも入れる」にチェックを付けてエクスポートすると、パスフレーズを聞かれる。タグ、メモ、APIキーは、それで暗号化してファイルに入る。登録の名前、リスト、アイコンは暗号化されない。</p>",
+      "<ul><li>保存先は毎回選ぶ。Google ドライブなどのフォルダーが保存の画面に出ていれば、そこに直接置ける。Firefox や Safari のように保存の画面を出せないブラウザでは、ダウンロードのフォルダーに入る</li><li>「生成」を押すと、15文字の英数字を作る。文字は伏せて出し、「表示」を押すと見える。自分で決めた文字列も使える</li><li>https のサイトで開いた Chrome などでは、パスフレーズをブラウザのパスワードとして保存できる。パスフレーズを入れた後、アドレス欄の右側に出る鍵のアイコンを押す。エクスポートの後に、ブラウザの方から聞くこともある。保存される名前はファイル名と同じになる。鍵が出ない場合は「コピー」で控える</li><li>インポートの時に、同じパスフレーズを入れる。「使わずにインポート」を押すと、暗号化した分を除いて読み込む</li><li>パスフレーズはこのページにもファイルにも残らない。忘れると、暗号化した分は開けない</li><li>ゴミ箱の中身と背景画像は、エクスポートに入らない</li></ul>",
       "<h3>手元のファイルで開く場合と、サイトに置く場合</h3>",
       "<div class=\"tw\"><table><thead><tr><th></th><th>手元のファイル（file://）</th><th>サイトに置く（https://）</th></tr></thead><tbody><tr><th>始め方</th><td>stream_tile.html をブラウザで開く</td><td>stream_tile.html を1つ置き、その URL を開く。サーバー側のプログラムは要らない</td></tr><tr><th>サムネイルの一覧、リスト、タグ</th><td><span class=\"y\">○</span>使える</td><td><span class=\"y\">○</span>使える</td></tr><tr><th>YouTube API での取得</th><td><span class=\"y\">○</span>使える</td><td><span class=\"y\">○</span>使える</td></tr><tr><th>YouTube をタイルの中で再生</th><td><span class=\"n\">×</span>できない。YouTube の埋め込みは参照元の情報を必要とし、手元のファイルはそれを送れない</td><td><span class=\"y\">○</span>できる（埋め込みを禁止した動画を除く）</td></tr><tr><th>スマホで開く</th><td><span class=\"m\">△</span>HTML ファイルを開けるブラウザが要る</td><td><span class=\"y\">○</span>URL を開くだけ</td></tr><tr><th>APIキーやタグを暗号化してエクスポート</th><td><span class=\"y\">○</span>使える</td><td><span class=\"y\">○</span>https なら使える。http では使えない</td></tr><tr><th>登録と設定の保存先</th><td>そのブラウザの中</td><td>見る人それぞれのブラウザの中。置いた人の登録や APIキーは、ほかの人には見えない</td></tr></tbody></table></div>",
       "<p>手元とサイトの保存先は別になっている。片方の内容をもう片方で使うには、エクスポートしたファイルをインポートする。ブラウザのサイトデータを消すと、登録も消える。</p>",
@@ -4236,7 +4246,7 @@
       "<p>For a list’s background, open a list and press “Choose image” under Display settings in the sidebar to choose an image from your device. It covers the whole screen, sidebar included. “Apply to” sets whether it is shared by all lists or used for the open list only. With “This list only” and no image chosen, that list has no background. Switching back to “All lists” keeps the list’s own image for later. If it stands out too much, move “Transparency” to the right to fade it. Press “Remove image” to remove it. The image is kept only in that browser and is not exported.</p>",
       "<h3>Export and passphrase</h3>",
       "<p>If you tick “Include tags and memos” or “Include API key” when exporting, you are asked for a passphrase. Tags, memos and the API key are encrypted with it. Channel names, lists and icons are not encrypted.</p>",
-      "<ul><li>You choose where to save each time. If a folder such as Google Drive appears in the save dialog, the file can go straight there. Browsers without this dialog, such as Firefox and Safari, use the download folder</li><li>Generate makes 15 letters and digits, hidden until you press Show. You can also type your own</li><li>On an https site, Chrome and similar browsers may ask to save it as a password after the export, under the same name as the file. If you are not asked, use Copy and keep it yourself</li><li>Enter the same passphrase when importing. “Import without it” loads everything except the encrypted parts</li><li>The passphrase is not kept in this page or in the file. If you lose it, the encrypted parts cannot be opened</li><li>The trash and the background image are not exported</li></ul>",
+      "<ul><li>You choose where to save each time. If a folder such as Google Drive appears in the save dialog, the file can go straight there. Browsers without this dialog, such as Firefox and Safari, use the download folder</li><li>Generate makes 15 letters and digits, hidden until you press Show. You can also type your own</li><li>On an https site, Chrome and similar browsers can keep it as a password: after entering it, click the key icon at the right of the address bar. The browser may also ask after the export. It is saved under the same name as the file. If there is no key icon, use Copy and keep it yourself</li><li>Enter the same passphrase when importing. “Import without it” loads everything except the encrypted parts</li><li>The passphrase is not kept in this page or in the file. If you lose it, the encrypted parts cannot be opened</li><li>The trash and the background image are not exported</li></ul>",
       "<h3>Local file or website</h3>",
       "<div class=\"tw\"><table><thead><tr><th></th><th>Local file (file://)</th><th>Website (https://)</th></tr></thead><tbody><tr><th>Getting started</th><td>Open stream_tile.html in a browser</td><td>Upload stream_tile.html and open its URL. No server-side program is needed</td></tr><tr><th>Thumbnails, lists, tags</th><td><span class=\"y\">○</span>Works</td><td><span class=\"y\">○</span>Works</td></tr><tr><th>YouTube API lookups</th><td><span class=\"y\">○</span>Works</td><td><span class=\"y\">○</span>Works</td></tr><tr><th>Playing YouTube inside a tile</th><td><span class=\"n\">×</span>Does not work. YouTube embeds need referrer information, which a local file cannot send</td><td><span class=\"y\">○</span>Works, unless the video disallows embedding</td></tr><tr><th>Phones</th><td><span class=\"m\">△</span>Needs a browser that can open HTML files</td><td><span class=\"y\">○</span>Just open the URL</td></tr><tr><th>Encrypted export of the API key and tags</th><td><span class=\"y\">○</span>Works</td><td><span class=\"y\">○</span>Works on https, not on http</td></tr><tr><th>Where your data is kept</th><td>In that browser</td><td>In each visitor’s own browser. Nobody else sees your channels or API key</td></tr></tbody></table></div>",
       "<p>The local file and the website store data separately. To move data between them, export a file and import it. Clearing the browser’s site data also deletes your channels.</p>",
@@ -5372,6 +5382,7 @@
       <button type="button" id="passshow"></button>
     </div>
     <p id="passnote" aria-live="polite"></p>
+    <p id="passkey" data-i18n="passKey" hidden></p>
     <div class="pwrow pwend">
       <button type="button" id="passno"></button>
       <button type="submit" id="passok"></button>
