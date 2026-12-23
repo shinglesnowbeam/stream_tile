@@ -82,7 +82,7 @@ More detail is on the **Help** page in the sidebar.
 | Detect by image | Recognises Twitch's "offline" picture |
 | YouTube API key | Enter your key here. The button turns green when it works |
 | API interval | How often YouTube is queried. This drives quota use |
-| Notify about new versions | Checks GitHub once a day and marks **Help** when there is a new version |
+| Notify about new versions | Checks GitHub once a day and shows a notice when there is a new version. **Update** downloads it and reopens the page |
 
 ### Still frame on hover
 
@@ -151,7 +151,9 @@ hosting all qualify. `index.html` only forwards to `stream_tile.html`, and
   privacy policy (the two sections below)
 - Data is stored separately for each site. To bring over data from a local file,
   export it there and import it on the site
-- To update, replace `stream_tile.html`. Channels and settings stay in the browser
+- To update, press **Update** on the notice. Channels and settings stay.
+  This affects only the browser you pressed it in; the file itself is unchanged, and you can go back from the top of **Help**
+- To update every browser, replace `stream_tile.html`
 
 Opened as a local file (`file://`), the page cannot play YouTube inside a tile.
 
@@ -174,7 +176,7 @@ are never sent to the author or any third party. The page connects only to:
 | `i.ytimg.com` · `yt3.ggpht.com` · `yt3.googleusercontent.com` | YouTube thumbnails and icons |
 | `static-cdn.jtvnw.net` | Twitch thumbnails |
 | `www.youtube.com` | Embedded player |
-| `raw.githubusercontent.com` | Checking for new versions. Can be turned off in **Display settings** |
+| `raw.githubusercontent.com` | Checking for and downloading new versions. Checking can be turned off in **Display settings** |
 | The site it is hosted on | Checking for new versions. Turned off by the same setting |
 
 There is no tracking, analytics or advertising. Clearing the browser's site data
