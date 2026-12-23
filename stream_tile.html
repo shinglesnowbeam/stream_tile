@@ -886,7 +886,7 @@
       noCrypto: "この環境では暗号化できない（crypto.subtleが使えない）ためキーを含めずに書き出す",
       passExport: "書き出し用のパスフレーズ。読み込み時に同じものが要る",
       passGen: "生成", passCopy: "コピー", passShow: "表示", passHide: "隠す", passCancel: "中止", passSkip: "使わずにインポート", passNeed: "パスフレーズを入れる", passLost: "忘れると、暗号化した分は開けなくなる", passMade: "生成した。書き出す前に控える", passCopied: "コピーした", passCopyFail: "コピーできなかった。欄の文字を選んでコピーする",
-      exportAbort: "書き出しを中止した", passEmpty: "パスフレーズが空のため中止した",
+      exportAbort: "書き出しを中止した", savedAs: " / ファイル名：{0}", saveFail: "{0} に保存できなかった：{1}", saveDiff: "書いた内容が一致しない", passEmpty: "パスフレーズが空のため中止した",
       encFail: "暗号化に失敗: {0}",
       exportedEnc: "設定を書き出した（APIキーは暗号化して同梱）",
       exportedPlain: "設定を書き出した（APIキーは含めない）",
@@ -994,7 +994,7 @@
       noCrypto: "This environment cannot encrypt (crypto.subtle unavailable); exporting without the key",
       passExport: "Passphrase for this export. The same one is needed to import.",
       passGen: "Generate", passCopy: "Copy", passShow: "Show", passHide: "Hide", passCancel: "Cancel", passSkip: "Import without it", passNeed: "Enter a passphrase", passLost: "If you lose it, the encrypted parts cannot be opened.", passMade: "Generated. Save it before exporting.", passCopied: "Copied", passCopyFail: "Could not copy. Select the text and copy it.",
-      exportAbort: "Export cancelled", passEmpty: "Empty passphrase; export cancelled",
+      exportAbort: "Export cancelled", savedAs: " / File: {0}", saveFail: "Could not save {0}: {1}", saveDiff: "the saved content does not match", passEmpty: "Empty passphrase; export cancelled",
       encFail: "Encryption failed: {0}",
       exportedEnc: "Settings exported (API key encrypted)",
       exportedPlain: "Settings exported (API key not included)",
@@ -2738,14 +2738,34 @@
   }
 
   // ---- リスト別の書き出しと読み込み ----
-  function saveFile(o, name) {
-    var a = document.createElement("a"), d = new Date(), z = function (x) { return ("0" + x).slice(-2); };
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], { type: "application/json" }));
-    a.download = "stream_tile_" + (name ? name.replace(/[\\\/:*?"<>|\s]+/g, "_").slice(0, 60) + "_" : "") + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) +
+  // 書き出し。保存先はブラウザの画面で毎回選ぶ。保存した名前を返し、取りやめ・失敗なら空を返す
+  var saving = false;
+  async function saveFile(o, name) {
+    var d = new Date(), z = function (x) { return ("0" + x).slice(-2); }, text = JSON.stringify(o, null, 1);
+    var fn = "stream_tile_" + (name ? name.replace(/[\\\/:*?"<>|\s]+/g, "_").slice(0, 60) + "_" : "") + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) +
       z(d.getHours()) + z(d.getMinutes()) + ".json";
+    if (window.showSaveFilePicker) {
+      if (saving) return "";                    // 保存の画面を二重に出さない
+      saving = true;
+      try {
+        var h = await window.showSaveFilePicker({ id: "stream_tile", suggestedName: fn, types: [{ description: "JSON", accept: { "application/json": [".json"] } }] });
+        try {
+          var w = await h.createWritable();
+          await w.write(text); await w.close();
+          if (await (await h.getFile()).text() !== text) throw new Error(T("saveDiff"));   // 控えなので、読み戻して確かめる
+          return h.name;
+        } catch (e) { msg("saveFail", h.name, e.message); return ""; }
+      } catch (e) {
+        if (e.name === "AbortError") { msg("exportAbort"); return ""; }
+        // 保存の画面を出せない環境では、下のダウンロードにする
+      } finally { saving = false; }
+    }
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    a.download = fn;
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    return a.download;
+    return fn;
   }
   function paintExport() {                     // 範囲（すべて／リスト別）に合わせて欄を整える
     var some = document.getElementById("exsome").checked, box = document.getElementById("exlists");
@@ -2809,8 +2829,11 @@
         }
       }
     }
-    keepPass(saveFile(o, ps.length === 1 ? ps[0].name : ps.length + "lists"), enc && pass);
-    msg(enc ? "expListsTag" : "expLists", ps.length);
+    var fn = await saveFile(o, ps.length === 1 ? ps[0].name : ps.length + "lists");
+    if (!fn) return;
+    keepPass(fn, enc && pass);
+    var t = F(enc ? "expListsTag" : "expLists", ps.length) + F("savedAs", fn);
+    msgRaw(t); dataMsg(t);
   }
 
   async function importLists(o) {              // 今あるリスト・設定・APIキーには触れず、足すだけ
@@ -2907,8 +2930,11 @@
       }
       catch (e) { msg("encFail", e.message); return; }
     }
-    keepPass(saveFile(o, ""), pass);
-    msg("exp" + (o.apikeyEnc ? 1 : 0) + (o.tagSetsEnc || o.memosEnc || o.rtagsEnc ? 1 : 0));
+    var fn = await saveFile(o, "");
+    if (!fn) return;
+    keepPass(fn, pass);
+    var t = T("exp" + (o.apikeyEnc ? 1 : 0) + (o.tagSetsEnc || o.memosEnc || o.rtagsEnc ? 1 : 0)) + F("savedAs", fn);
+    msgRaw(t); dataMsg(t);
   }
 
   function plain(o) {                     // 継承汚染を避けて自前の対応表にする
@@ -3898,13 +3924,13 @@
       "<ol class=\"steps\"><li><b>1. 登録する</b>「すべて」の「＋ 追加」に、Twitch の名前や URL、YouTube の @ハンドルや動画 URL を貼る。空白で区切ると一度に入る。</li>",
       "<li><b>2. リストに入れる</b>タイルの丸を押して選び、「リストに入れる」で行き先を選ぶ。左の列のリストへドラッグしてもよい。</li>",
       "<li><b>3. 見る</b>左の列でリストを押すと、配信のサムネイルが並ぶ。画像を押すと配信ページが開き、名前を押すと登録の編集に移る。</li>",
-      "<li><b>4. 控えを取る</b>「すべて」の右上 ⋮ の「エクスポート」でファイルに保存する。別の端末では「インポート」で読み込む。</li></ol>",
+      "<li><b>4. 控えを取る</b>「すべて」の右上 ⋮ の「エクスポート」で、保存先を選んでファイルに保存する。別の端末では「インポート」で読み込む。</li></ol>",
       "<p>列の数、自動更新、オフラインを隠す、タイトル条件は、リストを開いた時の左の列「表示の設定」にある。リストは左の列でドラッグすると順番が変わり、ゴミ箱に落とすとリストだけが消え、登録は「すべて」に残る。登録のパネルを「すべて」からゴミ箱に落とすと、全リストからも外れる。</p>",
       "<h3>リストの背景に画像を貼る</h3>",
       "<p>リストを開き、左の列の「表示の設定」にある「画像を選ぶ」で、手元の画像を選ぶ。左の列を含む画面全体に敷かれ、どのリストでも同じ画像になる。目立ちすぎる時は「画像の透明度」を右へ動かすと薄くなる。やめる時は「画像を外す」を押す。画像はそのブラウザの中にだけ保存され、エクスポートには入らない。</p>",
       "<h3>エクスポートとパスフレーズ</h3>",
       "<p>「タグとメモも入れる」か「APIキーも入れる」に印を付けてエクスポートすると、パスフレーズを聞かれる。タグ、メモ、APIキーは、それで暗号化してファイルに入る。登録の名前、リスト、アイコンは暗号化されない。</p>",
-      "<ul><li>「生成」を押すと、15文字の英数字を作る。自分で決めた文字列も使える</li><li>https のサイトで開いた Chrome などでは、エクスポートの後に、ブラウザがパスワードとして保存するかを聞くことがある。保存される名前はファイル名と同じになる。聞かれない場合は「コピー」で控える</li><li>インポートの時に、同じパスフレーズを入れる。「使わずにインポート」を押すと、暗号化した分を除いて読み込む</li><li>パスフレーズはこのページにもファイルにも残らない。忘れると、暗号化した分は開けない</li><li>ゴミ箱の中身と背景画像は、エクスポートに入らない</li></ul>",
+      "<ul><li>保存先は毎回選ぶ。Google ドライブなどのフォルダーが保存の画面に出ていれば、そこに直接置ける。Firefox や Safari のように保存の画面を出せないブラウザでは、ダウンロードのフォルダーに入る</li><li>「生成」を押すと、15文字の英数字を作る。自分で決めた文字列も使える</li><li>https のサイトで開いた Chrome などでは、エクスポートの後に、ブラウザがパスワードとして保存するかを聞くことがある。保存される名前はファイル名と同じになる。聞かれない場合は「コピー」で控える</li><li>インポートの時に、同じパスフレーズを入れる。「使わずにインポート」を押すと、暗号化した分を除いて読み込む</li><li>パスフレーズはこのページにもファイルにも残らない。忘れると、暗号化した分は開けない</li><li>ゴミ箱の中身と背景画像は、エクスポートに入らない</li></ul>",
       "<h3>手元のファイルで開く場合と、サイトに置く場合</h3>",
       "<div class=\"tw\"><table><thead><tr><th></th><th>手元のファイル（file://）</th><th>サイトに置く（https://）</th></tr></thead><tbody><tr><th>始め方</th><td>stream_tile.html をブラウザで開く</td><td>stream_tile.html を1つ置き、その URL を開く。サーバー側のプログラムは要らない</td></tr><tr><th>サムネイルの一覧、リスト、タグ</th><td><span class=\"y\">○</span>使える</td><td><span class=\"y\">○</span>使える</td></tr><tr><th>YouTube API での取得</th><td><span class=\"y\">○</span>使える</td><td><span class=\"y\">○</span>使える</td></tr><tr><th>YouTube をタイルの中で再生</th><td><span class=\"n\">×</span>できない。YouTube の埋め込みは参照元の情報を必要とし、手元のファイルはそれを送れない</td><td><span class=\"y\">○</span>できる（埋め込みを禁止した動画を除く）</td></tr><tr><th>スマホで開く</th><td><span class=\"m\">△</span>HTML ファイルを開けるブラウザが要る</td><td><span class=\"y\">○</span>URL を開くだけ</td></tr><tr><th>APIキーやタグを暗号化してエクスポート</th><td><span class=\"y\">○</span>使える</td><td><span class=\"y\">○</span>https なら使える。http では使えない</td></tr><tr><th>登録と設定の保存先</th><td>そのブラウザの中</td><td>見る人それぞれのブラウザの中。置いた人の登録や APIキーは、ほかの人には見えない</td></tr></tbody></table></div>",
       "<p>手元とサイトの保存先は別になっている。片方の内容をもう片方で使うには、エクスポートしたファイルをインポートする。ブラウザのサイトデータを消すと、登録も消える。</p>",
@@ -3930,13 +3956,13 @@
       "<ol class=\"steps\"><li><b>1. Add channels</b>In All, press “+ Add” and paste Twitch names or URLs, YouTube @handles or video URLs. Separate them with spaces to add several at once.</li>",
       "<li><b>2. Put them in a list</b>Select tiles with the circles and choose a list from the bar at the top, or drag tiles onto a list in the sidebar.</li>",
       "<li><b>3. Watch</b>Press a list in the sidebar to see its stream thumbnails. Press an image to open the stream, or a name to edit the entry.</li>",
-      "<li><b>4. Back up</b>In All, use Export in the ⋮ menu to save a file. Use Import to load it on another device.</li></ol>",
+      "<li><b>4. Back up</b>In All, use Export in the ⋮ menu and choose where to save the file. Use Import to load it on another device.</li></ol>",
       "<p>Columns, auto refresh, hiding offline tiles and the title filter are under “Display settings” in the sidebar while a list is open. Drag lists in the sidebar to reorder them, or onto the trash to remove only the list; its entries stay in All. Dropping entry tiles from All onto the trash removes them from every list too.</p>",
       "<h3>Background image for lists</h3>",
       "<p>Open a list and press “Choose image” under Display settings in the sidebar to choose an image from your device. It covers the whole screen, sidebar included, and is the same for every list. If it stands out too much, move “Transparency” to the right to fade it. Press “Remove image” to remove it. The image is kept only in that browser and is not exported.</p>",
       "<h3>Export and passphrase</h3>",
       "<p>If you tick “Include tags and memos” or “Include API key” when exporting, you are asked for a passphrase. Tags, memos and the API key are encrypted with it. Channel names, lists and icons are not encrypted.</p>",
-      "<ul><li>Generate makes 15 letters and digits. You can also type your own</li><li>On an https site, Chrome and similar browsers may ask to save it as a password after the export, under the same name as the file. If you are not asked, use Copy and keep it yourself</li><li>Enter the same passphrase when importing. “Import without it” loads everything except the encrypted parts</li><li>The passphrase is not kept in this page or in the file. If you lose it, the encrypted parts cannot be opened</li><li>The trash and the background image are not exported</li></ul>",
+      "<ul><li>You choose where to save each time. If a folder such as Google Drive appears in the save dialog, the file can go straight there. Browsers without this dialog, such as Firefox and Safari, use the download folder</li><li>Generate makes 15 letters and digits. You can also type your own</li><li>On an https site, Chrome and similar browsers may ask to save it as a password after the export, under the same name as the file. If you are not asked, use Copy and keep it yourself</li><li>Enter the same passphrase when importing. “Import without it” loads everything except the encrypted parts</li><li>The passphrase is not kept in this page or in the file. If you lose it, the encrypted parts cannot be opened</li><li>The trash and the background image are not exported</li></ul>",
       "<h3>Local file or website</h3>",
       "<div class=\"tw\"><table><thead><tr><th></th><th>Local file (file://)</th><th>Website (https://)</th></tr></thead><tbody><tr><th>Getting started</th><td>Open stream_tile.html in a browser</td><td>Upload stream_tile.html and open its URL. No server-side program is needed</td></tr><tr><th>Thumbnails, lists, tags</th><td><span class=\"y\">○</span>Works</td><td><span class=\"y\">○</span>Works</td></tr><tr><th>YouTube API lookups</th><td><span class=\"y\">○</span>Works</td><td><span class=\"y\">○</span>Works</td></tr><tr><th>Playing YouTube inside a tile</th><td><span class=\"n\">×</span>Does not work. YouTube embeds need referrer information, which a local file cannot send</td><td><span class=\"y\">○</span>Works, unless the video disallows embedding</td></tr><tr><th>Phones</th><td><span class=\"m\">△</span>Needs a browser that can open HTML files</td><td><span class=\"y\">○</span>Just open the URL</td></tr><tr><th>Encrypted export of the API key and tags</th><td><span class=\"y\">○</span>Works</td><td><span class=\"y\">○</span>Works on https, not on http</td></tr><tr><th>Where your data is kept</th><td>In that browser</td><td>In each visitor’s own browser. Nobody else sees your channels or API key</td></tr></tbody></table></div>",
       "<p>The local file and the website store data separately. To move data between them, export a file and import it. Clearing the browser’s site data also deletes your channels.</p>",
