@@ -2,15 +2,34 @@
 
 *日本語版: [README.ja.md](README.ja.md)*
 
-A single-file web page that shows Twitch and YouTube live streams as a grid of
-still thumbnails. Open `stream_tile.html` in a browser — no server, no build, no
-install. By default nothing is played back, so bandwidth and CPU stay low. Your
-channel list and settings are kept in the browser's localStorage.
+A single HTML file that shows Twitch and YouTube live streams as a grid of still
+thumbnails. Open `stream_tile.html` in a browser: no server, no build, no
+install. By default nothing is played back, so bandwidth and CPU use stay low.
+Your channels and settings are kept in your browser.
+
+## Where the author publishes it
+
+There are only two places:
+
+- GitHub (the file): <https://github.com/shinglesnowbeam/stream_tile>
+- Cloudflare (a site ready to use): <https://stream-tile.cokeraita.workers.dev/>
+
+shinglesnowbeam and cokeraita are the same person, as stated in the X profile
+(<https://x.com/shinglesnowbeam>).
+
+A copy anywhere else was put there by someone else. It may have been modified to
+send what you enter elsewhere. Do not enter an API key on a site if you do not
+know who runs it.
 
 ## Quick start
 
-Paste channels into the text box and press **Show**. Separate entries with
-spaces, newlines or commas.
+1. Add channels: in **All**, press **+ Add** and paste channels, separated by
+   spaces
+2. Put them in a list: select tiles with the circles and choose **Add to list…**,
+   or drag tiles onto a list in the sidebar
+3. Watch: press a list in the sidebar to see its thumbnails. Press an image to
+   open the stream, or a name to edit the entry
+4. Back up: in **All**, use **Export** in the ⋮ menu
 
 | Source | Accepted input |
 | --- | --- |
@@ -18,126 +37,119 @@ spaces, newlines or commas.
 | YouTube channel | `@YouTube` · `youtube.com/@YouTube` · `UCBR8-60-B28hp2BmDPdntcQ` |
 | YouTube video | `youtu.be/<11-char id>` · `youtube.com/watch?v=<11-char id>` |
 | Force a platform | `tw:<name>` · `ytc:UC…` |
+| Several channels of one streamer | `tw:aaa+@bbb` (joined with `+`) |
 
-Twitch needs no credentials. What YouTube shows depends on the API key (below).
+More detail is on the **Help** page in the sidebar.
 
-## YouTube needs an API key
+## Screens
 
-Without a key, the only thing that works is the cover image of tiles entered as a
-video ID. Everything else is unavailable.
+**All** is where you manage entries. A list is where you watch streams.
 
-| Feature | No key | With key |
-| --- | --- | --- |
-| Channel entries (`@handle` / `UC…`) | nothing shown | live frame shown |
-| Video entries (`youtu.be/…`) | cover image | cover image plus name and avatar |
-| Channel name and avatar | no | yes |
-| Live / not live detection | no | yes |
-| Title filter | no | yes |
-| Still frame on hover | video entries only | all tiles |
+### All
 
-Twitch is fully functional without a key, including offline detection by image
-comparison.
+- One entry holds a streamer's Twitch and YouTube channels, reading, tags, memo
+  and icon
+- While the first channel (★) of an entry is live, its other channels are hidden
+- Filter, sort, and switch between tile view and list view
+- Trash: deleted entries and lists can be restored
+- **Appearance**: theme (light or dark), background image and tile transparency.
+  **Use the same look in lists** applies it to every list
 
-## Controls
+### Lists
 
-- **Show / Refresh** — rebuild tiles from the text box / refetch images only
-- **Columns** — how many tiles per row (narrow screens are capped at 2 or 1 automatically)
-- **Auto refresh** — image refresh interval; costs no API quota
-- **Hide offline** — hide tiles that are not live
-- **Detect by image** — detect Twitch's "offline" placeholder by comparing images
-- **Play all** — play every tile in an embedded player; this is the heavy mode
-- **Title filter** — filter YouTube streams by title, e.g. `VCR STORY -clips`
-  (space-separated terms match as OR; a leading `-` excludes)
-- **API interval** — how often the YouTube API is queried; this drives quota use
-- **Collection** — save up to five named channel lists
-- **Resolved handles** — the `@handle → channel ID` pairs the API returned
-- **Language** — UI language; **Auto** follows the browser
-- Tiles: click to open the stream, drag to reorder (touch: long-press ~0.4 s),
-  `x` to remove (**Remove**), `▶` to keep playing (`⏸` while playing)
+- The order, the channels in the list and the title filter are saved as soon as
+  you change them
+- Tags: add them with **+** on a tile. Click a tag in the band at the top to
+  filter, Ctrl-click to add one, Shift-click to select a range, drag to reorder
+- **Remove from list** is at the bottom of the **+** menu on a tile
+- Tiles: drag to reorder (touch: long-press for about 0.4 s), `▶` to play in place
+
+**Display settings** in the sidebar
+
+| Item | What it does |
+| --- | --- |
+| Sort by tag | Arranges tiles in tag order. Can be undone right afterwards |
+| Hide offline | Hides tiles that are not live |
+| Play all YT | Plays every YouTube tile in an embedded player. This is the heavy mode |
+| Columns | Tiles per row. Narrow screens are limited to 2 or 1 |
+| Auto refresh | How often images are refetched. Uses no API quota |
+| Title filter | Filters YouTube streams by title, e.g. `VCR STORY -clip` (any term may match; a leading `-` excludes) |
+| Theme, background image | Light or dark, and an image for all lists or the open list only |
+| Detect by image | Recognises Twitch's "offline" picture |
+| YouTube API key | Enter your key here. The button turns green when it works |
+| API interval | How often YouTube is queried. This drives quota use |
+| Notify about new versions | Checks GitHub once a day and marks **Help** when there is a new version |
 
 ### Still frame on hover
 
 Hovering a YouTube tile loads the embedded player and stops it on the first
-frame, leaving that moment as a still. This shows the current scene even for
-streams whose cover image is stale. Up to 30 stills are kept, and each reverts to
-the cover image 60 seconds after it appears. Videos whose owner disabled
-embedding show the player's own notice instead.
+frame, so you can see the current scene even when the cover image is stale. Up to
+30 stills are kept. This does not work when the page is opened as a local file.
 
 ## YouTube API key
 
-1. Sign in to the Google Cloud console and create a project
-2. Enable **YouTube Data API v3** in the API library
-3. Credentials → Create credentials → API key
-4. Paste it into the **YouTube API key** field; the button turns green on success
-   and brick red on failure
+Twitch works fully without a key. The key only matters for YouTube.
 
-The key is stored in localStorage in plain text, so clear the field before
-handing the file to someone else.
+| Feature | No key | With key |
+| --- | --- | --- |
+| Channels (`@handle` / `UC…`) | not shown | finds and shows the live video |
+| Videos (`youtu.be/…`) | cover image only | name and icon too |
+| Live / not live detection | no | yes |
+| Title filter | no | yes |
 
-Quota is 10,000 units/day on the free tier and resets at midnight Pacific Time.
-One pass costs `channels + ceil(channels × 3 ÷ 50)` units — 69 channels is 74 per
-pass, or 5,328/day at a 20-minute interval. The page shows the estimate for your
-current settings. On overrun it stops calling the API until the next reset;
-Twitch is unaffected.
+Getting a key
 
-Names and avatars for video entries cost 2 units per 50 videos and are not
-fetched again afterwards (kept for 30 days).
+1. Sign in to the [Google Cloud console](https://console.cloud.google.com/) and
+   create a project
+2. Under APIs & Services, open Library and enable **YouTube Data API v3**
+3. Under Credentials, choose Create credentials, then API key
+4. Under API restrictions, select only YouTube Data API v3. Do not choose
+   Websites under Application restrictions: this page sends no referrer, so the
+   key would be refused
+5. Paste it into **YouTube API key** in **Display settings**
 
-If a handle cannot be resolved, paste the channel ID (`UC…`, 24 chars) instead —
-that form needs no resolution and costs nothing.
+The key is stored in the browser's localStorage without encryption.
+
+The free quota is 10,000 units a day and resets at midnight Pacific Time. One
+pass costs `channels + ceil(channels × 3 ÷ 50) + ceil(videos ÷ 50)` units. For
+69 channels and no videos that is 69 + 5 = 74, or 74 × 72 = 5,328 a day at a
+20-minute interval. **Display settings** shows the estimate for your setup. When
+the quota runs out, the page stops calling the API until the next reset. Twitch
+is not affected.
+
+## Export and import
+
+Both are in the ⋮ menu of **All**.
+
+- Export everything to one file, or only the lists you select
+- You choose where to save each time. Browsers without a save dialog use the
+  download folder
+- Tags, memos and the API key are included only if you tick them, and are then
+  encrypted with a passphrase (AES-GCM-256, PBKDF2-SHA256, 200,000 iterations).
+  Entry names, lists and icons are not encrypted
+- The passphrase is not kept anywhere. If you lose it, the encrypted parts cannot
+  be opened
+- The trash and background images are not exported
 
 ## Hosting it on a site
 
-Any host that serves static files will do. No PHP or Node.js runtime, no
-database, no build step and no CORS proxy are needed — put `stream_tile.html`
-somewhere and serve it. GitHub Pages, object storage and ordinary shared hosting
-all qualify.
+Any host that serves static files will do. Put `stream_tile.html` there; nothing
+else is needed. Cloudflare, Firebase Hosting, GitHub Pages and ordinary shared
+hosting all qualify. `index.html` only forwards to `stream_tile.html`, and
+`wrangler.jsonc` is the Cloudflare configuration. Both are optional.
 
-What the operator has to provide
-
-- HTTPS. Exporting the API key in encrypted form uses Web Crypto, which requires
-  a secure context; over plain HTTP that feature is unavailable
-- For a public deployment, keep the links to the YouTube Terms of Service and the
+- Serve it over HTTPS. Encryption uses Web Crypto, so over plain HTTP the API
+  key, tags and memos cannot be exported
+- Do not put an API key in the page. Each visitor enters their own key, which
+  stays in their own browser. A key written into the page can be read in the
+  source, and every visitor's usage would land on one quota
+- For a public site, keep the links to the YouTube Terms of Service and the
   privacy policy (the two sections below)
+- Data is stored separately for each site. To bring over data from a local file,
+  export it there and import it on the site
+- To update, replace `stream_tile.html`. Channels and settings stay in the browser
 
-What the operator does not have to provide
-
-- An API key. Do not put one in the page. Each visitor enters their own key,
-  which stays in their own browser and is billed to their own project. A key
-  written into the page is readable in the source, and every visitor's usage
-  would land on that single quota
-
-What changes for visitors
-
-- localStorage is per origin. A key or list entered locally does not carry over
-  to the site; enter it again there, or import an exported file
-- If the API key is restricted by HTTP referrer, register the site's origin. For
-  local use from `file://`, use no restriction or an IP restriction
-- `file://` has no origin, so the embedded player may not run there
-
-## Settings export / import
-
-**Export** saves the channel list, settings and resolved channel IDs as
-JSON. The API key is excluded unless you tick the box, in which case a passphrase
-is requested and the key is encrypted with AES-GCM-256 (PBKDF2-SHA256, 200,000
-iterations). **Import** restores a file and asks for the passphrase if one is
-embedded; the file is validated before anything is applied.
-
-## Recent changes
-
-- Hover loads the embedded player and stops it on the first frame as a still
-- `▶` keeps a tile playing, `⏸` stops it; a "play all" checkbox was added
-- Channel name and avatar for tiles entered as a video ID
-- Resolved `@handle → channel ID` pairs listed on the page
-- API key status (green / brick red) settled as soon as the key is entered
-- Collections: up to five saved channel lists
-- YouTube channels resolved through the Data API (handle → channel ID → live video)
-- Bare 24-character channel IDs accepted; `tw:` / `ytc:` prefixes to force a platform
-- Title filter for YouTube streams
-- Offline detection by image comparison, including Twitch's placeholder image
-- Quota guards: separate API interval, concurrency limit, failure cache, auto stop
-- Layout for phones and tablets; long-press drag to reorder on touch
-- Settings export / import with optional encrypted API key
+Opened as a local file (`file://`), the page cannot play YouTube inside a tile.
 
 ## This page and YouTube API Services
 
@@ -148,14 +160,23 @@ handles data.
 
 ## Data handling
 
-There is no server-side storage. The API key, channel list and settings are
-stored only in your browser's localStorage and are never sent to the author or
-any third party. Requests go to googleapis.com (YouTube Data API), ytimg.com,
-jtvnw.net and yt3.ggpht.com (images) and www.youtube.com (embedded player) only.
-No tracking, analytics or advertising. Clearing the browser's site data removes
-everything. Each user supplies their own API key, and usage is counted against
-that user's own Google Cloud project.
+There is no server-side storage. Channels, settings and the API key are stored in
+your browser's localStorage, and per-list background images in IndexedDB. They
+are never sent to the author or any third party. The page connects only to:
+
+| Host | Purpose |
+| --- | --- |
+| `www.googleapis.com` | YouTube Data API |
+| `i.ytimg.com` · `yt3.ggpht.com` · `yt3.googleusercontent.com` | YouTube thumbnails and icons |
+| `static-cdn.jtvnw.net` | Twitch thumbnails |
+| `www.youtube.com` | Embedded player |
+| `raw.githubusercontent.com` | Checking for new versions. Can be turned off in **Display settings** |
+| The site it is hosted on | Checking for new versions. Turned off by the same setting |
+
+There is no tracking, analytics or advertising. Clearing the browser's site data
+removes everything. Each user supplies their own API key, and usage is counted
+against that user's own Google Cloud project.
 
 ## License
 
-MIT
+[MIT](LICENSE)
