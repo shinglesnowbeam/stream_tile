@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 109 -->
+<!-- stream-tile-version: 110 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -905,7 +905,7 @@
       tagBtn: "\uff0b", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
       tagDel: "このタグを全タイルから削除",
       tagUp: "上へ", tagDown: "下へ", playHere: "この枠で再生",
-      sortTag: "タグ順に並べ替え", wtagTip: "押すと絞り込む。つかんで動かすと順番が変わる", sortTagTip: "タイルを、先頭のタグの順（上の帯の並び）に並べ替える。タグ無しは末尾",
+      sortTag: "タグ順に並べ替え", wtagTip: "押すと絞り込む。Ctrl を押しながらで1つずつ、Shift を押しながらで範囲を選ぶ。つかんで動かすと順番が変わる", sortTagTip: "タイルを、先頭のタグの順（上の帯の並び）に並べ替える。タグ無しは末尾",
       sortUndo: "元の順に戻す", sortUndoTip: "「タグ順に並べ替え」を押す前の順序に戻す",
       tagRename: "タグ名を変更", tagRenameAsk: "新しいタグ名",
      
@@ -1012,7 +1012,7 @@
       tagBtn: "\uff0b", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
       tagDel: "Delete this tag from every tile",
       tagUp: "Move up", tagDown: "Move down", playHere: "Play here",
-      sortTag: "Sort by tag", wtagTip: "Click to filter, drag to reorder", sortTagTip: "Order tiles by the first tag's place in the tag list; untagged last",
+      sortTag: "Sort by tag", wtagTip: "Click to filter, Ctrl-click to add one, Shift-click for a range, drag to reorder", sortTagTip: "Order tiles by the first tag's place in the tag list; untagged last",
       sortUndo: "Undo sort", sortUndoTip: "Restore the order from just before the sort",
       tagRename: "Rename tag", tagRenameAsk: "New tag name",
      
@@ -1696,7 +1696,7 @@
     var terms = q ? q.split(/[\s,\u3001]+/).filter(Boolean) : [];
     Array.prototype.slice.call(el.wall.querySelectorAll(".tile")).forEach(function (t) {
       var tg = tagsOf(tkey(t));
-      if (wTagF !== null && (wTagF ? tg.indexOf(wTagF) < 0 : tg.length)) { t.classList.add("nomatch"); return; }
+      if (wTagF.length && !wTagF.some(function (f) { return f ? tg.indexOf(f) >= 0 : !tg.length; })) { t.classList.add("nomatch"); return; }
       if (!terms.length) { t.classList.remove("nomatch"); return; }
       var nm = t.querySelector(".nm2"), lab = t.querySelector(".name");
       var hay = [t.dataset.id, srcName({ p: t.dataset.p, k: t.dataset.id }), nm ? nm.textContent : "", lab ? lab.textContent : "",
@@ -1707,23 +1707,38 @@
   }
 
   // タグの帯。順番は「タグ順に並べ替え」と、タイルの「＋」で開くタグの一覧に効く
-  var wTagF = null, wTagOf = "";               // 絞り込み中のタグ（null＝なし、空文字＝タグなし）と、そのリスト名
+  var wTagF = [], wTagOf = "", wTagAt = null;                 // 絞り込み中のタグ（空文字＝タグなし。複数ならどれかに当てはまるもの）と、そのリスト名
   function paintWallTags() {
     var box = document.getElementById("walltags"), ln = tagScope().list;
-    if (wTagOf !== (curPreset || "") || (wTagF && ln.indexOf(wTagF) < 0)) wTagF = null;
+    wTagF = wTagOf !== (curPreset || "") ? [] : wTagF.filter(function (t) { return !t || ln.indexOf(t) >= 0; });
     wTagOf = curPreset || "";
     var ks = Array.prototype.map.call(el.wall.querySelectorAll(".tile"), tkey);
     box.textContent = "";
     box.hidden = !ln.length || !ks.length;
-    if (box.hidden) { wTagF = null; return; }
+    if (box.hidden) { wTagF = []; return; }
+    if (wTagAt && ln.indexOf(wTagAt) < 0 || !wTagF.length) wTagAt = null;   // Shift で選ぶ範囲の起点
     var chip = function (label, val, n) {
       var c = document.createElement("span");
       c.textContent = label + " " + n;
-      c.setAttribute("role", "button"); c.tabIndex = 0; c.setAttribute("aria-pressed", wTagF === val ? "true" : "false");
-      if (wTagF === val) c.className = "on";
-      var go = function () { wTagF = wTagF === val ? null : val; keepScroll(function () { paintWallTags(); applyFind(); }); };
-      c.onclick = function () { if (!c.moved) go(); c.moved = false; };
-      c.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+      var on = wTagF.indexOf(val) >= 0;
+      c.setAttribute("role", "button"); c.tabIndex = 0; c.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on) c.className = "on";
+      var go = function (e) {                  // Shift＝起点からここまで、Ctrl＝1つずつ足す・外す
+        var one = e.ctrlKey || e.metaKey;
+        if (e.shiftKey && wTagAt !== null) {
+          var all = tagScope().list.concat([""]), a = all.indexOf(wTagAt), b = all.indexOf(val);
+          var rg = all.slice(Math.min(a, b), Math.max(a, b) + 1);
+          wTagF = one ? wTagF.concat(rg.filter(function (t) { return wTagF.indexOf(t) < 0; })) : rg;
+        } else {
+          if (one) wTagF = on ? wTagF.filter(function (t) { return t !== val; }) : wTagF.concat([val]);
+          else wTagF = on && wTagF.length === 1 ? [] : [val];
+          wTagAt = val;
+        }
+        keepScroll(function () { paintWallTags(); applyFind(); });
+      };
+      c.onclick = function (e) { if (!c.moved) go(e); c.moved = false; };
+      c.oncontextmenu = function (e) { if (e.ctrlKey) { e.preventDefault(); go(e); } };   // Mac の Ctrl クリックは右クリック扱いで届く
+      c.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(e); } };
       box.appendChild(c);
       if (val) { c.dataset.tag = val; c.title = T("wtagTip"); c.classList.add("drag"); dragTag(box, c); }
     };
@@ -4167,7 +4182,7 @@
       "<li><b>4. 控えを取る</b>「すべて」の右上 ⋮ の「エクスポート」で、保存先を選んでファイルに保存する。別の端末では「インポート」で読み込む。</li></ol>",
       "<p>列の数、自動更新、オフラインを隠す、タイトル条件は、リストを開いた時の左の列「表示の設定」にある。リストは左の列でドラッグすると順番が変わり、ゴミ箱に落とすとリストだけが消え、登録は「すべて」に残る。登録のパネルを「すべて」からゴミ箱に落とすと、全リストからも外れる。</p>",
       "<h3>リストのタグ</h3>",
-      "<p>タイルにタグを付けると、リストの上にタグの帯が出る。押すとそのタグのタイルだけになり、もう一度押すと戻る。つかんで動かすとタグの順番が変わる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。</p>",
+      "<p>タイルにタグを付けると、リストの上にタグの帯が出る。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。</p>",
       "<h3>見た目を変える</h3>",
       "<p>テーマ（ライト、ダーク）と背景画像は、「すべて」とリストで別々に選べる。「すべて」の分は左の列の「見た目」、リストの分は「表示の設定」にある。「見た目」の「リストも同じにする」に印を付けると、全リストが「すべて」と同じになる。印を外すと、リストの元の設定に戻る。「タイルの透明度」は、「すべて」のタイルに敷いたアイコンの絵の濃さを変える。</p>",
       "<p>リストの背景画像は、リストを開き、左の列の「表示の設定」にある「画像を選ぶ」で、手元の画像を選ぶ。左の列を含む画面全体に敷かれる。「適用先」で、全リスト共通か、開いているリストだけかを選ぶ。「このリストだけ」にして画像を選ばなければ、そのリストには何も敷かない。共通に戻しても、リストの画像は残る。目立ちすぎる時は「画像の透明度」を右へ動かすと薄くなる。やめる時は「画像を外す」を押す。画像はそのブラウザの中にだけ保存され、エクスポートには入らない。</p>",
@@ -4202,7 +4217,7 @@
       "<li><b>4. Back up</b>In All, use Export in the ⋮ menu and choose where to save the file. Use Import to load it on another device.</li></ol>",
       "<p>Columns, auto refresh, hiding offline tiles and the title filter are under “Display settings” in the sidebar while a list is open. Drag lists in the sidebar to reorder them, or onto the trash to remove only the list; its entries stay in All. Dropping entry tiles from All onto the trash removes them from every list too.</p>",
       "<h3>Tags in a list</h3>",
-      "<p>Once a tile has a tag, a tag band appears at the top of the list. Click a tag to show only its tiles; click again to go back. Drag a tag to change the order. “Sort by tag” in Display settings arranges the tiles in that order.</p>",
+      "<p>Once a tile has a tag, a tag band appears at the top of the list. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. “Sort by tag” in Display settings arranges the tiles in that order.</p>",
       "<h3>Changing the look</h3>",
       "<p>All and the lists each have their own theme (light or dark) and background image. For All, use Appearance in its sidebar; for lists, use Display settings. Tick “Use the same look in lists” under Appearance to make every list match All; untick it to return to the lists’ own settings. “Tile transparency” sets how strongly the icon picture shows on tiles in All.</p>",
       "<p>For a list’s background, open a list and press “Choose image” under Display settings in the sidebar to choose an image from your device. It covers the whole screen, sidebar included. “Apply to” sets whether it is shared by all lists or used for the open list only. With “This list only” and no image chosen, that list has no background. Switching back to “All lists” keeps the list’s own image for later. If it stands out too much, move “Transparency” to the right to fade it. Press “Remove image” to remove it. The image is kept only in that browser and is not exported.</p>",
