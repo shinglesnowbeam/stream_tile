@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 112 -->
+<!-- stream-tile-version: 113 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -111,6 +111,9 @@
   frame-src https://www.youtube.com;
   base-uri 'none';
   form-action 'none'">
+<link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAACVBMVEWRRv//AAAtLCz88UfVAAAAK0lEQVR42mNcxcDAwPL6AOMqJgYGBgZsBOMqBgYGhgYGplD8SlheH2BcBQAtkgehmX7ecwAAAABJRU5ErkJggg==">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAgMAAAAOFJJnAAAACVBMVEWRRv//AAAtLCz88UfVAAAATElEQVR42q3PsQmAMABE0ZeQwrncQXEbcZ3oDM6VQtRCC0ELQa+5g198LmRH4tnSNqFpxQXmC/o6EtSEu3TtkEexQP+jtILhUfri6Q7J8g9TBcsnmAAAAABJRU5ErkJggg==">
+<link rel="icon" type="image/png" sizes="48x48" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwAgMAAAAqbBEUAAAACVBMVEWRRv//AAAtLCz88UfVAAAASklEQVR42tWSMQ6AMAwDzxZPRH0jon9MGDLAUtSpAi+RT8pysk7umFHZ6ABob+AsmPH68+miujKgWQet4NHBUTDyvw78cKFFO7gAcbYPtVSZNS0AAAAASUVORK5CYII=">
 <title>stream tile</title>
 <style>
   :root { --cols: 4; --bg: #121214; --panel: #1d1d21; --line: #33333a; --fg: #e6e6e8; --sub: #8e8e96; color-scheme: dark;
@@ -4230,7 +4233,10 @@
       "<ul><li>リストを開いた直後に枠が少ない：「オフラインを隠す」が入の時は、配信中と確かめた分から順に出る。確かめている数は、上の件数の隣に「確認中」と出る</li>",
       "<li>YouTube のチャンネルが出ない：「YouTube APIキー」が緑か確かめる。1件だけ出ない場合は、「すべて」の ⋮ の「YouTubeのチャンネル情報を取り直す」にある「出ないチャンネルを再試行」を押す</li>",
       "<li>使い始めなのに「割り当て超過」と出る：API を有効にしていないか、キーの制限で断られた場合にも同じ表示になる。手順の2と4を確かめる。直した後も、取得が再開するのは次の17時（日本時間）になる</li>",
-      "<li>配信中なのにオフラインになる（Twitch）：「画像比較で判定」を外して確かめる</li></ul>"
+      "<li>配信中なのにオフラインになる（Twitch）：「画像比較で判定」を外して確かめる</li></ul>",
+      "<h3>気に入ったら</h3>",
+      "<p>まずは手元のファイルで開いて、試しに使ってみてほしい。気に入ったら、次のような使い方もある。</p>",
+      "<ul><li>YouTube の APIキーを取って入れる。YouTube のチャンネルも並べられる</li><li>無料で使える置き場所（<a href=\"https://developers.cloudflare.com/workers/static-assets/\" target=\"_blank\" rel=\"noopener noreferrer\">Cloudflare</a>、<a href=\"https://firebase.google.com/docs/hosting\" target=\"_blank\" rel=\"noopener noreferrer\">Firebase Hosting</a>、<a href=\"https://docs.github.com/pages\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub Pages</a> など）に stream_tile.html をアップロードし、自分のサイトとして開く</li><li>すでに公開されているサイトで見ているなら、そのまま使う。登録、APIキー、設定は見ている人のブラウザの中にだけ保存され、サイトには残らない</li></ul>"
     ],
     en: [
       "<h3>Quick start</h3>",
@@ -4265,7 +4271,10 @@
       "<ul><li>Few tiles right after opening a list: while “Hide offline” is on, tiles appear once they are confirmed live. The number still being checked is shown next to the count at the top</li>",
       "<li>YouTube channels do not appear: check that the API key button is green. If only one is missing, use “Refetch YouTube channel info” in the ⋮ menu of All, then “Retry missing channels”</li>",
       "<li>Quota exceeded on a new key: the same message appears if the API is not enabled or a key restriction refuses the request. Check steps 2 and 4. Lookups resume at the next 08:00 UTC even after you fix it</li>",
-      "<li>A live Twitch stream shows as offline: turn off “Detect by image” and check again</li></ul>"
+      "<li>A live Twitch stream shows as offline: turn off “Detect by image” and check again</li></ul>",
+      "<h3>If you like it</h3>",
+      "<p>Try it from a local file first. If you like it, there is more you can do:</p>",
+      "<ul><li>Get a YouTube API key and enter it, so that YouTube channels can be shown too</li><li>Upload stream_tile.html to a host with a free plan (<a href=\"https://developers.cloudflare.com/workers/static-assets/\" target=\"_blank\" rel=\"noopener noreferrer\">Cloudflare</a>, <a href=\"https://firebase.google.com/docs/hosting\" target=\"_blank\" rel=\"noopener noreferrer\">Firebase Hosting</a>, <a href=\"https://docs.github.com/pages\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub Pages</a> and others) and open it as your own site</li><li>If you are viewing it on a site that is already published, just keep using it. Your channels, API key and settings are saved only in your own browser and are not kept by the site</li></ul>"
     ]
   };
   // ---- 新しい版のお知らせ。版の番号は先頭のコメントに1か所だけ書き、比べる相手も先頭だけ読む ----
