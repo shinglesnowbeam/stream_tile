@@ -506,9 +506,12 @@
   body.sidehide #wallside { display: none; }
   #bgmsg { color: var(--rsub); font-size: 11px; line-height: 1.6; }
   /* リスト画面の背景画像。文字が読めるように暗い膜を重ね、スクロールしても動かさない */
-  body.hasbg:not(.rosteropen)::before { content: ""; position: fixed; inset: 0 0 0 216px; z-index: -1; pointer-events: none;
+  body.hasbg:not(.rosteropen)::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
           background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)), var(--bgimg) center / cover no-repeat; }
-  body.hasbg.sidehide:not(.rosteropen)::before { left: 0; }
+  /* 左の列と上の帯は、下の説明文と同じ濃さの半透明にして画像を透かす。帯の下をタイルが通るので、帯だけは後ろをぼかす */
+  body.hasbg:not(.rosteropen) #wallside { background: rgba(38,38,38,.8); --rline: rgba(255,255,255,.22); --rsub: #e6e6ea; --b14: rgba(255,255,255,.16); }
+  body.hasbg:not(.rosteropen) #wallside :is(.sitem, #wallctl) { text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  body.hasbg:not(.rosteropen) header { background: rgba(38,38,38,.8); border-bottom-color: rgba(255,255,255,.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
   body.hasbg:not(.rosteropen) :is(#notice, #emptyhint) { background: rgba(38,38,38,.8); }
   #wallham { background: none; border-color: transparent; padding: 2px 6px; display: inline-grid; place-content: center; }
   #roster .rham, #roster .rshade { display: none; }
@@ -520,7 +523,8 @@
     #roster.sideopen .rshade { display: block; position: absolute; inset: 0; z-index: 19; background: rgba(0,0,0,.4); }
     :is(#roster, #wallside) .sitem { padding: 12px 14px; }
     body, body:not(.sidehide) { padding-left: 0; }
-    body.hasbg:not(.rosteropen)::before { left: 0; }
+    body.hasbg:not(.rosteropen) #wallside { background: rgba(38,38,38,.94); }
+    body.hasbg:not(.rosteropen) #wallside .rside { background: none; }   /* スマホではタイルの上に重なるので、ほぼ不透明にする */
     #wallside, body.sidehide #wallside { display: block; transform: translateX(-102%); visibility: hidden; transition: transform .16s, visibility .16s; width: min(280px, 80vw); font-size: 15px; }
     #wallctl { font-size: 14px; }
     #wallctl label { min-height: 40px; }
