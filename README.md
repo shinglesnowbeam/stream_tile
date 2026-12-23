@@ -59,8 +59,8 @@ More detail is on the **Help** page in the sidebar.
 
 - The order, the channels in the list and the title filter are saved as soon as
   you change them
-- Tags: add them with **+** on a tile. Click a tag in the band at the top to
-  filter, Ctrl-click to add one, Shift-click to select a range, drag to reorder
+- Tags: add them with **+** on a tile. The band at the top shows one row; press
+  the button at its right end for the rest. Click a tag to filter, Ctrl-click to add one, Shift-click to select a range, drag to reorder
 - **Remove from list** is at the bottom of the **+** menu on a tile
 - Tiles: drag to reorder (touch: long-press for about 0.4 s), `▶` to play in place
 
@@ -70,7 +70,7 @@ More detail is on the **Help** page in the sidebar.
 | --- | --- |
 | Sort by tag | Arranges tiles in tag order. Can be undone right afterwards |
 | Hide offline | Hides tiles that are not live |
-| Play all YT | Plays every YouTube tile in an embedded player. This is the heavy mode |
+| Play all YT | Plays the live YouTube tiles on screen in embedded players; tiles scrolled out of view are stopped. This is the heavy mode |
 | Columns | Tiles per row. Narrow screens are limited to 2 or 1 |
 | Auto refresh | How often images are refetched. Uses no API quota |
 | Title filter | Filters YouTube streams by title, e.g. `VCR STORY -clip` (any term may match; a leading `-` excludes) |

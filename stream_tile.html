@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 115 -->
+<!-- stream-tile-version: 116 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -112,12 +112,24 @@
           https://yt3.googleusercontent.com data: blob:;
   connect-src 'self' https://www.googleapis.com https://raw.githubusercontent.com;
   frame-src https://www.youtube.com;
+  manifest-src data:;
   base-uri 'none';
   form-action 'none'">
 <link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAACVBMVEWRRv//AAAtLCz88UfVAAAAK0lEQVR42mNcxcDAwPL6AOMqJgYGBgZsBOMqBgYGhgYGplD8SlheH2BcBQAtkgehmX7ecwAAAABJRU5ErkJggg==">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAgMAAAAOFJJnAAAACVBMVEWRRv//AAAtLCz88UfVAAAATElEQVR42q3PsQmAMABE0ZeQwrncQXEbcZ3oDM6VQtRCC0ELQa+5g198LmRH4tnSNqFpxQXmC/o6EtSEu3TtkEexQP+jtILhUfri6Q7J8g9TBcsnmAAAAABJRU5ErkJggg==">
 <link rel="icon" type="image/png" sizes="48x48" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwAgMAAAAqbBEUAAAACVBMVEWRRv//AAAtLCz88UfVAAAASklEQVR42tWSMQ6AMAwDzxZPRH0jon9MGDLAUtSpAi+RT8pysk7umFHZ6ABob+AsmPH68+miujKgWQet4NHBUTDyvw78cKFFO7gAcbYPtVSZNS0AAAAASUVORK5CYII=">
 <title>stream tile</title>
+<script>
+  // サイトに置いた時だけ、シェルフやホーム画面用のアイコンを渡す。maskable は丸などの形いっぱいに切り抜かれる絵
+  if (/^https?:$/.test(location.protocol)) (function () {
+    var png = "data:image/png;base64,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";
+    var url = location.origin + location.pathname, icon = function (p) { return { src: png, sizes: "512x512", type: "image/png", purpose: p }; };
+    var m = { name: "stream tile", id: url, start_url: url, scope: new URL("./", url).href, display: "browser", icons: [icon("maskable"), icon("any")] };
+    var l = document.createElement("link");
+    l.rel = "manifest"; l.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(m));
+    document.head.appendChild(l);
+  })();
+</script>
 <style>
   :root { --cols: 4; --bg: #121214; --panel: #1d1d21; --line: #33333a; --fg: #e6e6e8; --sub: #8e8e96; color-scheme: dark;
     /* b＝背景 f＝文字 l＝線。明るい画面の値は下の light で上書きする */
@@ -195,7 +207,10 @@
   #err:empty { display: none; }
   /* minmax(0,1fr) にしないと、タグの文字数で列幅が広がり段違いになる */
   /* リストのタグの帯。押すと絞り込み、つかんで動かすと順番が変わる */
-  #walltags { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 8px 2px; }
+  #walltags { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px; position: relative; }
+  #walltags.shut { overflow: hidden; }
+  #walltags.shut .over { visibility: hidden; }              /* 1段に収まらない札。選べないようにもする */
+  #walltags button { position: absolute; top: 6px; right: 8px; font-size: 12px; line-height: inherit; padding: 2px 10px; border-radius: 12px; }
   #walltags[hidden] { display: none; }
   #walltags span { font-size: 12px; padding: 2px 10px; border-radius: 12px; border: 1px solid var(--rline); background: var(--b1); color: var(--rfg); cursor: pointer; user-select: none; -webkit-user-select: none; }
   #walltags .drag { cursor: grab; touch-action: none; }
@@ -554,7 +569,7 @@
   body.hasbg:not(.rosteropen) #wallside, body.hasbg.rosteropen #roster .rside { background: var(--veil); --rline: var(--vline); --rsub: var(--vsub); --b14: var(--vhov); }
   body.hasbg :is(#roster, #wallside) :is(.sitem, #wallctl, #allctl) { text-shadow: var(--vshadow); }
   body.hasbg:not(.rosteropen) header { background: var(--veil); border-bottom-color: var(--vline); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-  body.hasbg:not(.rosteropen) :is(#notice, #emptyhint) { background: var(--veil); }
+  body.hasbg:not(.rosteropen) :is(#notice, #emptyhint, #walltags) { background: var(--veil); }
   body.hasbg.rosteropen #roster .rmain { background: none; margin: 0; border-radius: 0; }
   body.hasbg.rosteropen #roster .rmain > :is(.rhead, .rtools, .rhelp) { background: var(--veil); }
   body.hasbg.rosteropen #roster :is(.rdetail, .rline) { background: var(--veil); }
@@ -710,9 +725,19 @@
       <button id="unsort" data-i18n="sortUndo" data-i18n-title="sortUndoTip" hidden>元の順に戻す</button>
     </div>
     <label><input type="checkbox" id="hideoff"> <span data-i18n="hideOff">オフラインを隠す</span></label>
-    <label><input type="checkbox" id="playall"> <span data-i18n="playAll">YT窓全て再生</span></label>
+    <label data-i18n-title="playAllTip"><input type="checkbox" id="playall"> <span data-i18n="playAll">YT窓全て再生</span></label>
     <label><span data-i18n="cols">列</span>
-      <input type="number" id="cols" min="1" max="8" value="4" style="width:52px"></label>
+      <select id="cols">
+        <option>1</option>
+        <option>2</option>
+        <option>3</option>
+        <option selected>4</option>
+        <option>5</option>
+        <option>6</option>
+        <option>7</option>
+        <option>8</option>
+      </select>
+    </label>
     <label><span data-i18n="autoRefresh">自動更新</span>
       <select id="iv">
         <option value="0" data-i18n="ivNone">なし</option>
@@ -892,7 +917,7 @@
       refreshTip: "画像を取り直す。APIも1巡ぶん消費する", cols: "列", autoRefresh: "自動更新",
       ivNone: "なし", iv30: "30秒", iv60: "60秒", iv180: "3分", iv600: "10分",
       hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
-      playAll: "YT窓全て再生",
+      playAll: "YT窓全て再生", playAllTip: "画面に見えている配信中のYouTubeを再生する。スクロールで外れた分は止める",
       mapTitle: "変換結果（@ハンドル → チャンネルID）",
       pinOn: "再生する", pinOff: "再生を止める",
       apiKey: "YouTube APIキー",
@@ -915,7 +940,7 @@
       tagBtn: "\uff0b", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
       tagDel: "このタグを全タイルから削除",
       tagUp: "上へ", tagDown: "下へ", playHere: "この枠で再生",
-      sortTag: "タグ順に並べ替え", wtagTip: "押すと絞り込む。Ctrl を押しながらで1つずつ、Shift を押しながらで範囲を選ぶ。つかんで動かすと順番が変わる", sortTagTip: "タイルを、先頭のタグの順（上の帯の並び）に並べ替える。タグ無しは末尾",
+      sortTag: "タグ順に並べ替え", wtagMore: "他{0} ▾", wtagLess: "1段に畳む ▴", wtagTip: "押すと絞り込む。Ctrl を押しながらで1つずつ、Shift を押しながらで範囲を選ぶ。つかんで動かすと順番が変わる", sortTagTip: "タイルを、先頭のタグの順（上の帯の並び）に並べ替える。タグ無しは末尾",
       sortUndo: "元の順に戻す", sortUndoTip: "「タグ順に並べ替え」を押す前の順序に戻す",
       tagRename: "タグ名を変更", tagRenameAsk: "新しいタグ名",
      
@@ -999,7 +1024,7 @@
       refreshTip: "Refetch the images; costs one API pass", cols: "Columns", autoRefresh: "Auto refresh",
       ivNone: "off", iv30: "30 s", iv60: "60 s", iv180: "3 min", iv600: "10 min",
       hideOff: "Hide offline", detect: "Detect by image", language: "Language",
-      playAll: "Play all YT",
+      playAll: "Play all YT", playAllTip: "Plays the live YouTube tiles on screen; tiles scrolled out of view are stopped",
       mapTitle: "Resolved handles (@handle to channel ID)",
       pinOn: "Keep playing", pinOff: "Stop playing",
       apiKey: "YouTube API key",
@@ -1022,7 +1047,7 @@
       tagBtn: "\uff0b", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
       tagDel: "Delete this tag from every tile",
       tagUp: "Move up", tagDown: "Move down", playHere: "Play here",
-      sortTag: "Sort by tag", wtagTip: "Click to filter, Ctrl-click to add one, Shift-click for a range, drag to reorder", sortTagTip: "Order tiles by the first tag's place in the tag list; untagged last",
+      sortTag: "Sort by tag", wtagMore: "{0} more ▾", wtagLess: "Show less ▴", wtagTip: "Click to filter, Ctrl-click to add one, Shift-click for a range, drag to reorder", sortTagTip: "Order tiles by the first tag's place in the tag list; untagged last",
       sortUndo: "Undo sort", sortUndoTip: "Restore the order from just before the sort",
       tagRename: "Rename tag", tagRenameAsk: "New tag name",
      
@@ -1522,11 +1547,32 @@
     return Array.prototype.slice.call(el.wall.querySelectorAll(".tile"));
   }
 
-  function applyPlayAll() {
-    allTiles().forEach(function (t) {
-      if (el.playall.checked) { unlist(t); play(t, "live"); }
-      else if (!t.classList.contains("pin")) drop(t);
+  // 全て再生。画面に入っている配信中のタイルだけを1秒ごとに拾い、外れて3回続いたら止める。
+  // 個別に再生したもの（pin）には触らず、個別に止めたもの（nop）は入れ直すまで再生しない
+  var playT = null;
+  function onScreen(t) {
+    if (t.classList.contains("off") || t.classList.contains("wait")) return false;
+    var r = t.getBoundingClientRect();         // 絞り込みなどで消えているタイルは大きさが0になる
+    return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
+  }
+  function playTick() {
+    if (document.hidden) return;
+    allTiles().map(function (t) { return [t, onScreen(t)]; }).forEach(function (x) {
+      var t = x[0];
+      if (t.classList.contains("pin")) return;
+      if (x[1]) {
+        t.outN = 0;
+        if (!t.nop && t.dataset.mode !== "live" && embedUrl(t, "live")) { unlist(t); play(t, "live"); }
+      } else if (t.dataset.mode === "live" && (t.outN = (t.outN || 0) + 1) >= 3) drop(t);
     });
+  }
+  function applyPlayAll() {
+    clearInterval(playT);
+    allTiles().forEach(function (t) {
+      t.nop = false;
+      if (!el.playall.checked && !t.classList.contains("pin")) drop(t);
+    });
+    if (el.playall.checked) { playTick(); playT = setInterval(playTick, 1000); }
   }
 
   // 解決済みのハンドルとチャンネルIDの対応を出す
@@ -1778,7 +1824,36 @@
     };
     ln.forEach(function (t) { chip(t, t, ks.filter(function (k) { return hasTag(k, t); }).length); });
     chip(T("rtagNone"), "", ks.filter(function (k) { return !tagsOf(k).length; }).length);
+    fitWallTags();
   }
+  // 帯は1段だけ見せ、入り切らない分は右端のボタンで開く。絞り込みに使っている札は、隠れる段にあれば先頭へ出す
+  var wTagOpen = false, wTagW = 0;
+  function fitWallTags() {
+    var box = document.getElementById("walltags"), cs = Array.prototype.slice.call(box.querySelectorAll("span"));
+    var bt = box.querySelector("button");
+    if (bt) bt.remove();
+    wTagW = box.clientWidth;
+    box.classList.remove("shut"); box.style.height = box.style.paddingRight = "";
+    cs.forEach(function (c) { c.classList.remove("over"); c.style.order = ""; c.tabIndex = 0; });
+    if (box.hidden || !cs.length || !wTagW) return;
+    var top = cs[0].offsetTop, hid = function () { return cs.filter(function (c) { return c.offsetTop > top + 4; }); };
+    if (!hid().length) return;
+    bt = document.createElement("button");
+    bt.type = "button"; bt.setAttribute("aria-expanded", wTagOpen ? "true" : "false");
+    bt.textContent = wTagOpen ? T("wtagLess") : F("wtagMore", cs.length);
+    bt.onclick = function () { wTagOpen = !wTagOpen; save(); fitWallTags(); var n = box.querySelector("button"); if (n) n.focus(); };
+    box.appendChild(bt);
+    box.style.paddingRight = bt.offsetWidth + 16 + "px";
+    if (wTagOpen) return;
+    hid().forEach(function (c) { if (c.classList.contains("on")) c.style.order = -1; });
+    top = Math.min.apply(null, cs.map(function (c) { return c.offsetTop; }));
+    var ov = hid();
+    ov.forEach(function (c) { c.classList.add("over"); c.tabIndex = -1; });
+    bt.textContent = F("wtagMore", ov.length);
+    box.classList.add("shut");
+    box.style.height = top + cs[0].offsetHeight + 6 + "px";
+  }
+  new ResizeObserver(function () { if (document.getElementById("walltags").clientWidth !== wTagW) fitWallTags(); }).observe(document.getElementById("walltags"));
   function dragTag(box, c) {                   // マウスでも指でも同じ動きにするため、ポインターで動かす
     c.onpointerdown = function (e) {
       if (e.button) return;
@@ -1804,7 +1879,7 @@
         if (!on) return;
         if (m.type === "pointercancel") { paintWallTags(); return; }
         tagScope().list = Array.prototype.map.call(box.querySelectorAll("[data-tag]"), function (z) { return z.dataset.tag; });
-        save();
+        save(); fitWallTags();
       };
       window.addEventListener("pointermove", move); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
     };
@@ -1998,7 +2073,7 @@
       pin.title = T("pinOn");
       pin.onclick = function (ev) {
         ev.preventDefault(); ev.stopPropagation();
-        if (tile.dataset.mode === "live") { tile.classList.remove("pin"); drop(tile); }
+        if (tile.dataset.mode === "live") { tile.classList.remove("pin"); tile.nop = true; drop(tile); }
         else { tile.classList.add("pin"); unlist(tile); play(tile, "live"); }
       };
       media.appendChild(pin);
@@ -2675,7 +2750,7 @@
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify({
-        items: items, cols: el.cols.value, iv: el.iv.value,
+        items: items, cols: el.cols.value, iv: el.iv.value, wtagopen: wTagOpen,
         hideoff: el.hideoff.checked, detect: el.detect.checked,
         apikey: el.apikey.value, chCache: chCache, vidCache: vidCache, tagSets: tagSets, titlefilter: el.titlefilter.value, apiiv: el.apiiv.value, failCache: failCache,
         quotaUntil: quotaUntil, lang: el.lang.value, keyOk: keyOk,
@@ -2694,7 +2769,8 @@
     if (o.items) items = o.items;
     else if (o.names) items = o.names.map(function (n) { return { p: "tw", k: n }; });
     el.src.value = toText(items);
-    if (o.cols) el.cols.value = o.cols;
+    wTagOpen = o.wtagopen === true;
+    if (o.cols) el.cols.value = Math.min(8, Math.max(1, parseInt(o.cols, 10) || 4));   // 選べるのは1〜8
     if (o.iv) el.iv.value = o.iv;
     el.hideoff.checked = !!o.hideoff;
     if (o.detect !== undefined) el.detect.checked = !!o.detect;
@@ -4251,7 +4327,7 @@
       "<li><b>4. 控えを取る</b>「すべて」の右上 ⋮ の「エクスポート」で、保存先を選んでファイルに保存する。別の端末では「インポート」で読み込む。</li></ol>",
       "<p>列の数、自動更新、オフラインを隠す、タイトル条件は、リストを開いた時の左の列「表示の設定」にある。リストは左の列でドラッグすると順番が変わり、ゴミ箱に落とすとリストだけが消え、登録は「すべて」に残る。登録のパネルを「すべて」からゴミ箱に落とすと、全リストからも外れる。</p>",
       "<h3>リストのタグ</h3>",
-      "<p>タイルにタグを付けると、リストの上にタグの帯が出る。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。並びはその場で保存される。同じ「＋」のメニューの下に「リストから外す」がある。再生中や、再生できない枠でも使える。前の並びにするには、別のリストへ移る前に「元の順に戻す」を押す。</p>",
+      "<p>タイルにタグを付けると、リストの上にタグの帯が出る。1段に収まらない分は、右端の「他…」を押すと開く。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。並びはその場で保存される。同じ「＋」のメニューの下に「リストから外す」がある。再生中や、再生できない枠でも使える。前の並びにするには、別のリストへ移る前に「元の順に戻す」を押す。</p>",
       "<h3>見た目を変える</h3>",
       "<p>テーマ（ライト、ダーク）と背景画像は、「すべて」とリストで別々に選べる。「すべて」の分は左の列の「見た目」、リストの分は「表示の設定」にある。「見た目」の「リストも同じにする」にチェックを付けると、全リストが「すべて」と同じになる。チェックを外すと、リストの元の設定に戻る。「タイルの透明度」は、「すべて」のタイルに敷いたアイコンの絵の濃さを変える。</p>",
       "<p>リストの背景画像は、リストを開き、左の列の「表示の設定」にある「画像を選ぶ」で、手元の画像を選ぶ。左の列を含む画面全体に敷かれる。「適用先」で、全リスト共通か、開いているリストだけかを選ぶ。「このリストだけ」にして画像を選ばなければ、そのリストには何も敷かない。共通に戻しても、リストの画像は残る。目立ちすぎる時は「画像の透明度」を右へ動かすと薄くなる。やめる時は「画像を削除」を押す。画像はそのブラウザの中にだけ保存され、エクスポートには入らない。</p>",
@@ -4289,7 +4365,7 @@
       "<li><b>4. Back up</b>In All, use Export in the ⋮ menu and choose where to save the file. Use Import to load it on another device.</li></ol>",
       "<p>Columns, auto refresh, hiding offline tiles and the title filter are under “Display settings” in the sidebar while a list is open. Drag lists in the sidebar to reorder them, or onto the trash to remove only the list; its entries stay in All. Dropping entry tiles from All onto the trash removes them from every list too.</p>",
       "<h3>Tags in a list</h3>",
-      "<p>Once a tile has a tag, a tag band appears at the top of the list. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. “Sort by tag” in Display settings arranges the tiles in that order. The same + menu on a tile has “Remove from list” at the bottom; it works while a tile is playing or cannot play. The order is saved at once; to go back, press “Undo sort” before leaving the list.</p>",
+      "<p>Once a tile has a tag, a tag band appears at the top of the list. If the tags do not fit in one row, press the “more” button at the right end to see the rest. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. “Sort by tag” in Display settings arranges the tiles in that order. The same + menu on a tile has “Remove from list” at the bottom; it works while a tile is playing or cannot play. The order is saved at once; to go back, press “Undo sort” before leaving the list.</p>",
       "<h3>Changing the look</h3>",
       "<p>All and the lists each have their own theme (light or dark) and background image. For All, use Appearance in its sidebar; for lists, use Display settings. Tick “Use the same look in lists” under Appearance to make every list match All; untick it to return to the lists’ own settings. “Tile transparency” sets how strongly the icon picture shows on tiles in All.</p>",
       "<p>For a list’s background, open a list and press “Choose image” under Display settings in the sidebar to choose an image from your device. It covers the whole screen, sidebar included. “Apply to” sets whether it is shared by all lists or used for the open list only. With “This list only” and no image chosen, that list has no background. Switching back to “All lists” keeps the list’s own image for later. If it stands out too much, move “Transparency” to the right to fade it. Press “Remove image” to remove it. The image is kept only in that browser and is not exported.</p>",
@@ -5328,7 +5404,7 @@
     chCache = {}; vidCache = {}; failCache = {}; apiMemo = {}; save();
     msg("clearedCache");
   };
-  el.cols.oninput = function () { applyCols(); save(); };
+  el.cols.onchange = function () { applyCols(); save(); };
   el.iv.onchange = function () { setTimer(); save(); };
   el.apiiv.onchange = function () { estimate(); save(); };
   el.hideoff.onchange = function () {
