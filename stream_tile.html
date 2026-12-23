@@ -366,10 +366,10 @@
   #roster .rrow:hover { background: var(--b2); }
   #roster .rrow { position: relative; box-sizing: border-box; aspect-ratio: 1 / 1; gap: 4px; padding: 12px 6px 8px; }   /* 正方形。タグと付箋は1行ずつ */
   #roster .rrow .rpick { position: absolute; top: 6px; left: 6px; }
-  /* 拡大してぼかしたアイコンを薄く敷く。選択中とドラッグ中は、その印の色が見えるように外す */
+  /* 拡大してぼかしたアイコンを薄く敷く。左上を起点に約150%へ広げ、枠からはみ出た分は切る。10pxのずらしは、端がぼけて白く抜けるのを隠すため。選択中とドラッグ中は、その印の色が見えるように外す */
   #roster .rrow { isolation: isolate; }
   #roster .rblur { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: 11px; pointer-events: none; will-change: transform; }   /* 別の層に置き、スクロールのたびにぼかし直さない */
-  #roster .rblur img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.4); filter: blur(9px) saturate(1.4); opacity: .28; }
+  #roster .rblur img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 0 0; transform: translate(-10px, -10px) scale(1.56); filter: blur(4.2px) saturate(1.4); opacity: .28; }
   :root.light #roster .rblur img { opacity: .22; }
   #roster .rrow:hover .rblur img, :root.light #roster .rrow:hover .rblur img { opacity: .36; }
   #roster .rrow.blurred { --rsub: var(--rfg); }
