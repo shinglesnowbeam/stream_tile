@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 125 -->
+<!-- stream-tile-version: 126 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -89,6 +89,7 @@
     APIキーが未入力か、キーの制限で弾かれている。ヘッダー右の赤い文字を確認する
   「割り当て超過」と出る
     その日の枠を使い切っている。17時まで待つ。API更新間隔を延ばして再発を防ぐ
+    キーの誤りや設定で断られた時は、別の文で理由を出す
   特定のチャンネルだけ出ない
     ハンドルの解決に失敗している。「出ないチャンネルを再試行」を押す。
     直らない場合はチャンネルID（UCで始まる24文字）を直接貼る
@@ -1109,7 +1110,12 @@
       costMain: "YouTube チャンネル{0}件＋動画{1}件 / 1巡 {2}ユニット",
       costDay: " / {0}分間隔なら1日 {1}×{2}＝{3}（上限10,000）", costManual: " / 手動のみ",
       quotaStop: "割り当て超過でAPI停止中。回復 {0}",
-      quotaHit: "割り当て超過。回復は {0} まで待つ（太平洋時間の深夜）",
+      keyBad: "APIキーが正しくない。Google Cloud の「認証情報」からコピーし直し、「YouTube APIキー」に入れ直す",
+      keyOff: "YouTube Data API v3 が有効になっていない。Google Cloud の「ライブラリ」で有効にした後、「YouTube APIキー」を押して OK を押す",
+      keySvc: "このキーは YouTube Data API v3 を使えない設定になっている。キーの「API の制限」で選んだ後、「YouTube APIキー」を押して OK を押す",
+      keyRef: "キーの「アプリケーションの制限」で断られた。「なし」にした後、「YouTube APIキー」を押して OK を押す",
+      keyDeny: "このキーでの利用を YouTube に断られた：{0}",
+      rateStop: "短い時間に問い合わせが集中したため、1分ほど止めている。割り当ては残っている",
       retryNote: "（しばらく再試行しない。すぐ試すには「すべて」の ⋮ の「YouTubeのチャンネル情報を取り直す」から）",
       unresolved: "このURLの名前ではチャンネルを探せない。YouTubeでチャンネルを開き、@ で始まる名前を貼り直す", unresolvedAt: "この名前のチャンネルが見つからない。YouTubeでチャンネルを開き、今の @ の名前を確かめる", searchIdFail: "検索結果のID解決に失敗: {0}",
       noCrypto: "この環境では暗号化できない（crypto.subtleが使えない）ためキーを含めずにエクスポートする",
@@ -1217,7 +1223,12 @@
       costMain: "YouTube: {0} channels + {1} videos / {2} units per pass",
       costDay: " / every {0} min: {1}×{2}={3} per day (limit 10,000)", costManual: " / manual only",
       quotaStop: "API paused, quota exceeded. Recovers {0}",
-      quotaHit: "Quota exceeded. Wait until {0} (midnight Pacific Time)",
+      keyBad: "The API key is not valid. Copy it again from Credentials in Google Cloud and enter it under “YouTube API key”",
+      keyOff: "YouTube Data API v3 is not enabled. Enable it in the Library in Google Cloud, then press “YouTube API key” and OK",
+      keySvc: "This key is not allowed to use YouTube Data API v3. Select it under the key’s “API restrictions”, then press “YouTube API key” and OK",
+      keyRef: "The key’s “Application restrictions” refused this page. Set them to “None”, then press “YouTube API key” and OK",
+      keyDeny: "YouTube refused this key: {0}",
+      rateStop: "Too many requests in a short time, so lookups are paused for about a minute. Your quota is not used up",
       retryNote: " (not retried for a while; to retry now, use “Refetch YouTube channel info” in the ⋮ menu of All)",
       unresolved: "This URL name cannot be looked up. Open the channel on YouTube and paste its @handle instead", unresolvedAt: "No channel with this name. Open the channel on YouTube and check its current @handle", searchIdFail: "Could not resolve the search result: {0}",
       noCrypto: "This environment cannot encrypt (crypto.subtle unavailable); exporting without the key",
@@ -1271,7 +1282,7 @@
   function msg() {
     lastMsg = Array.prototype.slice.call(arguments);
     el.err.textContent = F.apply(null, lastMsg);
-    if (lastMsg[0] !== "quotaStop") dataMsg(el.err.textContent);
+    if (lastMsg[0] !== "quotaStop" && lastMsg[0] !== "rateStop") dataMsg(el.err.textContent);
   }
 
   function dataMsg(text) {            // 「すべて」を開いている間は本体の表示欄が見えないので、データの欄に出す
@@ -1311,16 +1322,42 @@
   function checkKey() {
     if (!el.apikey.value.trim()) { keyOk = null; keyState(); return; }
     api("i18nLanguages", { part: "snippet" }).then(function () { save(); },
-                                                   function () { save(); });
+      function () { save(); if (stopped()) msg.apply(null, stopArgs()); });    // リストを開いていなくても、断られた理由を出す
   }
 
-  function stopped() { return Date.now() < quotaUntil; }
-  // 割り当てのリセットは太平洋時間の深夜＝08:00 UTC
+  // APIを止めている間。割り当て超過は次のリセットまで（保存する）。キーの誤りなどは pause に理由を持ち、保存しない
+  var pause = null;            // { why: 文言のキー, until: 時刻, more: YouTubeの返した文 }
+  function paused() { return !!pause && Date.now() < pause.until; }
+  function stopped() { return Date.now() < quotaUntil || paused(); }
+  function stopArgs() { return Date.now() < quotaUntil ? ["quotaStop", hhmm(quotaUntil)] : pause ? [pause.why, pause.more] : ["apiStopped"]; }
+  // 断られた理由を分ける。理由の名前は、YouTube Data API の「Global domain errors」と、Google API 共通の ErrorReason（error_reason.proto）による
+  function refusal(status, j) {
+    var e = j && j.error || {}, why = {}, one = false, m = String(e.message || "");
+    (Array.isArray(e.errors) ? e.errors : []).forEach(function (x) {
+      if (!x) return;
+      why[x.reason] = 1;
+      if (/^youtube\.(?!quota)/.test(x.domain || "")) one = true;       // そのチャンネルや再生リストだけの事情
+    });
+    (Array.isArray(e.details) ? e.details : []).forEach(function (x) { if (x && x.reason) why[x.reason] = 1; });
+    var has = function () { return Array.prototype.some.call(arguments, function (x) { return why[x]; }); };
+    if (has("API_KEY_INVALID", "keyInvalid", "keyExpired")) return "keyBad";
+    if (has("SERVICE_DISABLED", "accessNotConfigured")) return "keyOff";
+    if (has("API_KEY_SERVICE_BLOCKED")) return "keySvc";
+    if (has("API_KEY_HTTP_REFERRER_BLOCKED", "API_KEY_IP_ADDRESS_BLOCKED", "API_KEY_ANDROID_APP_BLOCKED", "API_KEY_IOS_APP_BLOCKED", "ipRefererBlocked")) return "keyRef";
+    if (has("quotaExceeded", "dailyLimitExceeded") || (status === 429 || has("RATE_LIMIT_EXCEEDED", "rateLimitExceeded")) && /per day/i.test(m)) return "quota";
+    if (status === 429 || has("RATE_LIMIT_EXCEEDED", "rateLimitExceeded", "userRateLimitExceeded", "servingLimitExceeded")) return "rate";
+    if (status === 401 || status === 403 && !one) return "keyDeny";
+    return "";                                  // 1件だけの失敗。ほかの確認は続ける
+  }
+  // 割り当てのリセットは太平洋時間の深夜。冬は 08:00 UTC、夏時間の間は 07:00 UTC
   function nextReset() {
-    var d = new Date();
-    var r = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 8, 0, 0);
-    if (r <= Date.now()) r += 86400000;
-    return r;
+    var d = new Date(), la = null;
+    try { la = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", hourCycle: "h23" }); } catch (e) {}
+    for (var n = 0; n < 3; n++) for (var h = 7; h < 9; h++) {
+      var r = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n, h, 0, 0);
+      if (r > Date.now() && (la ? +la.format(r) === 0 : h === 8)) return r;
+    }
+    return Date.now() + 86400000;
   }
   function hhmm(ms) {
     var d = new Date(ms), z = function (x) { return ("0" + x).slice(-2); };
@@ -2586,19 +2623,19 @@
     var u = new URL(API + path);
     Object.keys(params).forEach(function (k) { u.searchParams.set(k, params[k]); });
     u.searchParams.set("key", el.apikey.value.trim());
-    if (stopped()) return Promise.reject(new Error(F("quotaStop", hhmm(quotaUntil))));
+    if (stopped()) return Promise.reject(new Error(F.apply(null, stopArgs())));
+    var used = el.apikey.value.trim();
     units += (cost || 1);
     return fetch(u.toString()).then(function (r) {
-      return r.json().then(function (j) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok) {
-          keyOk = false; keyState();
-          var msg = (j.error && j.error.message) || (path + " " + r.status);
-          if (/quota/i.test(msg) || r.status === 403) {
-            quotaUntil = nextReset();
-            save();
-            msg = F("quotaHit", hhmm(quotaUntil));
-          }
-          throw new Error(msg.replace(/<[^>]+>/g, ""));
+          var m = String((j.error && j.error.message) || (path + " " + r.status)).replace(/<[^>]+>/g, ""), no = refusal(r.status, j);
+          if (!no || used !== el.apikey.value.trim()) throw new Error(m);      // 途中でキーを入れ替えた時は、前のキーの返事で止めない
+          if (no === "quota") { quotaUntil = nextReset(); keyOk = false; }
+          else if (no === "rate") { pause = { why: "rateStop", until: Date.now() + 60000, more: "" }; lastApi = 0; }   // 1分待てば、次の更新でまた確かめる
+          else { pause = { why: no, until: Date.now() + 600000, more: m }; keyOk = false; }
+          keyState(); save();
+          throw new Error(F.apply(null, stopArgs()));
         }
         keyOk = true; keyState();
         return j;
@@ -2721,7 +2758,8 @@
       dumpMap();
       var et = tiles.filter(function (t) { return t.dataset.apierr; });
       var eo = et.length && tileOwner(et[0]), en = eo && eo.pr.name !== et[0].dataset.id ? eo.pr.name + " / " : "";
-      if (et.length) msgRaw(en + et[0].dataset.id + ": " + et[0].dataset.apierr + (et.length > 1 ? F("moreErr", et.length - 1) : ""));   // どのチャンネルかを添える
+      if (et.length && stopped()) msg.apply(null, stopArgs());      // 全部に効く事情なので、チャンネルの名前は添えない
+      else if (et.length) msgRaw(en + et[0].dataset.id + ": " + et[0].dataset.apierr + (et.length > 1 ? F("moreErr", et.length - 1) : ""));   // どのチャンネルかを添える
       else msgRaw("");
     });
   }
@@ -2974,7 +3012,7 @@
       });
       ytv.forEach(function (x) { x.dataset.ask = "1"; });
     }
-    if (due && stopped()) { msg("quotaStop", hhmm(quotaUntil)); ytcMark(); }
+    if (due && stopped()) { msg.apply(null, stopArgs()); ytcMark(); }
     if (memo) { ytcMark(); applyVid(); }
 
     var left = imgTiles.length;
@@ -5231,7 +5269,7 @@
       "<h3>困った時</h3>",
       "<ul><li>リストを開いた直後に枠が少ない：「オフラインを隠す」が入の時は、配信中と確かめた分から順に出る。確かめている数は、上の件数の隣に「確認中」と出る</li>",
       "<li>YouTube のチャンネルが出ない：「YouTube APIキー」が緑か確かめる。1件だけ出ない場合は、「すべて」の ⋮ の「YouTubeのチャンネル情報を取り直す」にある「出ないチャンネルを再試行」を押す</li>",
-      "<li>使い始めなのに「割り当て超過」と出る：API を有効にしていないか、キーの制限で断られた場合にも同じ表示になる。手順の2と4を確かめる。直した後も、取得が再開するのは次の17時（日本時間）になる</li>",
+      "<li>「割り当て超過」と出る：その日の分を使い切っている。17時（日本時間、米国が夏時間の間は16時）に戻る。キーの誤りや設定で断られた時は、直す場所が別の文で出る。直したら「YouTube APIキー」を押して OK を押すと、すぐに確かめ直す</li>",
       "<li>配信中なのにオフラインになる（Twitch）：「画像比較で判定」を外して確かめる</li></ul>",
       "<h3>気に入ったら</h3>",
       "<p>まずは手元のファイルで開いて、試しに使ってみてほしい。気に入ったら、次のような使い方もある。</p>",
@@ -5270,7 +5308,7 @@
       "<h3>Troubleshooting</h3>",
       "<ul><li>Few tiles right after opening a list: while “Hide offline” is on, tiles appear once they are confirmed live. The number still being checked is shown next to the count at the top</li>",
       "<li>YouTube channels do not appear: check that the API key button is green. If only one is missing, use “Refetch YouTube channel info” in the ⋮ menu of All, then “Retry missing channels”</li>",
-      "<li>Quota exceeded on a new key: the same message appears if the API is not enabled or a key restriction refuses the request. Check steps 2 and 4. Lookups resume at the next 08:00 UTC even after you fix it</li>",
+      "<li>“Quota exceeded”: today’s quota is used up. It resets at midnight Pacific Time. If the key itself or its settings are refused, a different message says what to fix. After fixing it, press “YouTube API key” and OK to check again at once</li>",
       "<li>A live Twitch stream shows as offline: turn off “Detect by image” and check again</li></ul>",
       "<h3>If you like it</h3>",
       "<p>Try it from a local file first. If you like it, there is more you can do:</p>",
@@ -5389,6 +5427,8 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [126, ["YouTube に断られた時、キーの誤り、API が有効でない、キーの制限、割り当て超過を分けて表示する。直した後はすぐに再開できる"],
+          ["When YouTube refuses a request, the page now says why: invalid key, API not enabled, key restrictions or quota. Lookups resume as soon as you fix it"]],
     [125, ["「すべて」の TW・YT を押すと、配信ページが開く"], ["Press TW or YT in All to open that channel"]],
     [124, ["「すべて」で、配信中の TW・YT の文字が光る。YouTube は、リストで調べた結果が新しい間だけ。「見た目」で切れる"],
           ["In All, the letters TW or YT glow while that channel is live. For YouTube, only while a check made in a list is still recent. You can turn it off under Appearance"]],
@@ -6442,7 +6482,7 @@
 
   document.getElementById("apply").onclick = applySrc;
   el.src.addEventListener("input", markPending);
-  document.getElementById("reload").onclick = function () { refresh(true); };
+  document.getElementById("reload").onclick = function () { pause = null; refresh(true); };
   document.getElementById("export").onclick = function () { if (document.getElementById("exsome").checked) exportLists(); else exportSettings(); };
   ["exall", "exsome"].forEach(function (id) { document.getElementById(id).onchange = paintExport; });
   document.getElementById("import").onclick = function () { el.file.click(); };
@@ -6467,7 +6507,7 @@
   document.getElementById("clearfail").onclick = function () {
     failCache = {}; apiMemo = {}; save();
     dataMsg(T("clearedFail"));
-    msgRaw(T("clearedFail") + (stopped() ? F("stillStopped", hhmm(quotaUntil)) : ""));
+    msgRaw(T("clearedFail") + (Date.now() < quotaUntil ? F("stillStopped", hhmm(quotaUntil)) : ""));
   };
   document.getElementById("clearcache").onclick = function () {
     chCache = {}; vidCache = {}; failCache = {}; apiMemo = {}; save();
@@ -6495,6 +6535,7 @@
     if (v === null) return;
     el.apikey.value = v.trim();
     keyOk = null;
+    pause = null; quotaUntil = 0;              // 入れ直した時は確かめ直す。割り当てが本当に切れていれば、1回で元の表示に戻る
     keyState(); save();
     if (el.apikey.value) { checkKey(); refresh(true); }
   };
@@ -6552,7 +6593,7 @@
   applyCols();
   initDrag();
   estimate();
-  if (stopped()) msg("quotaStop", hhmm(quotaUntil));
+  if (stopped()) msg.apply(null, stopArgs());
   document.body.classList.toggle("hideoff", el.hideoff.checked);
   setTimer();
   if (items.length) build();

@@ -134,6 +134,7 @@ pass costs `channels + ceil(channels × 3 ÷ 50) + ceil(videos ÷ 50)` units. Fo
 20-minute interval. **Display settings** shows the estimate for your setup. When
 the quota runs out, the page stops calling the API until the next reset. Twitch
 is not affected.
+If the key itself or its settings are refused, a separate message says what to fix.
 
 ## Export and import
 
