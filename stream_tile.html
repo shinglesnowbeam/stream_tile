@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 129 -->
+<!-- stream-tile-version: 130 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -39,7 +39,7 @@
   ==================================================================
   表示          テキスト欄を読み直してタイルを組み直す。追加や削除はこれで反映
   更新          今あるタイルの画像を取り直す（テキスト欄は読まない）
-  列            横に並べる数。画面が狭い端末では自動で2列または1列に制限される
+  列            横に並べる数。狭い画面では別に覚え、選ぶまでは幅に合わせて2列か1列
   自動更新      画像を取り直す間隔。APIは使わないので費用はかからない
                 Twitchも配信中のYouTubeも、ここで配信映像が新しくなる
   オフラインを隠す   配信していないタイルを消す
@@ -396,16 +396,12 @@
   :where(:root.light) body:not(.rosteropen) header { background: var(--bg); }
   :where(:root.light) body:not(.rosteropen) :is(#notice, #emptyhint, #hiddenbar .hlabel) { color: var(--sub); }
   :where(:root.light) body:not(.rosteropen) #notice :is(h2, a) { color: var(--fg); }
-  /* 狭い画面向け。列数の設定より優先する */
+  /* 狭い画面向け。列数は applyCols が狭い画面用の値を入れる */
   @media (max-width: 760px) {
     header { position: static; }
-    #wall { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     #status { margin-left: 0; flex: 1 1 70%; min-width: 0; }
     textarea { height: 72px; }
     .row { gap: 6px; }
-  }
-  @media (max-width: 430px) {
-    #wall { grid-template-columns: minmax(0, 1fr) !important; }
   }
   /* ホバーのない端末では、外すボタンを常に出す */
   @media (hover: none) {
@@ -1040,6 +1036,7 @@
   var items = [];            // {p:"tw"|"yt"|"ytc", k:string}
   var chCache = {};          // ytcのキー -> {cid, uploads}
   var vidCache = {};         // 動画ID -> {cid, name, icon, ts}
+  var colsW = "4", colsN = "", narrow = window.matchMedia("(max-width: 760px)");
   var timer = null, lastT = "", refHash = null, units = 0, filtered = 0;
   var lastApi = 0, quotaUntil = 0;
   var failCache = {};        // 解決に失敗したキー -> {msg, ts}
@@ -3212,7 +3209,7 @@
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify({
-        items: items, cols: el.cols.value, iv: el.iv.value, wtagopen: wTagOpen,
+        items: items, cols: colsW, colsn: colsN, iv: el.iv.value, wtagopen: wTagOpen,
         hideoff: el.hideoff.checked, detect: el.detect.checked,
         apikey: el.apikey.value, chCache: chCache, vidCache: vidCache, tagSets: tagSets, titlefilter: el.titlefilter.value, apiiv: el.apiiv.value, failCache: failCache,
         quotaUntil: quotaUntil, lang: el.lang.value, keyOk: keyOk,
@@ -3232,7 +3229,8 @@
     else if (o.names) items = o.names.map(function (n) { return { p: "tw", k: n }; });
     el.src.value = toText(items);
     wTagOpen = o.wtagopen === true;
-    if (o.cols) el.cols.value = Math.min(10, Math.max(1, parseInt(o.cols, 10) || 4));   // 選べるのは1〜10
+    if (o.cols) colsW = String(Math.min(10, Math.max(1, parseInt(o.cols, 10) || 4)));   // 選べるのは1〜10
+    if (o.colsn >= 1 && o.colsn <= 10) colsN = String(parseInt(o.colsn, 10));
     if (o.iv) el.iv.value = o.iv;
     el.hideoff.checked = !!o.hideoff;
     if (o.detect !== undefined) el.detect.checked = !!o.detect;
@@ -3898,7 +3896,7 @@
     var xfile = exportName("");
     var o = {
       app: "stream_tile", v: 1, exported: new Date().toISOString(),
-      items: items, cols: el.cols.value, iv: el.iv.value,
+      items: items, cols: colsW, iv: el.iv.value,
       hideoff: el.hideoff.checked, detect: el.detect.checked,
       titlefilter: el.titlefilter.value, apiiv: el.apiiv.value,
       chCache: chCache,
@@ -4023,7 +4021,7 @@
     items = ok.slice(0, 500);                            // 件数の上限
     el.src.value = toText(items);
     var c = parseInt(o.cols, 10);
-    if (c >= 1 && c <= 10) el.cols.value = c;
+    if (c >= 1 && c <= 10) colsW = String(c);
     if (o.iv !== undefined) el.iv.value = pick(el.iv, o.iv, el.iv.value);
     if (o.apiiv !== undefined) el.apiiv.value = pick(el.apiiv, o.apiiv, el.apiiv.value);
     if (typeof o.titlefilter === "string") el.titlefilter.value = o.titlefilter.slice(0, 200);
@@ -5582,6 +5580,8 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [130, ["スマートフォンなどの狭い画面でも、リストの列の数を選べる。広い画面とは別に覚える"],
+          ["Columns can now be chosen on phones and other narrow screens too, remembered separately from wide screens"]],
     [129, ["「配信中」の一覧で、YouTube の画面だけが縦に長く出ていたのを直した", "「配信中 N件」にカーソルを合わせると、文字が見えなくなるのを直した"],
           ["Fixed YouTube screens being shown too tall in Live", "Fixed the text of “N live” vanishing under the pointer"]],
     [128, ["「このバージョンについて」は、枠の外を押しても閉じる。変更点は新しい5つだけを出す", "左の列に「配信中」を加えた。今配信している登録だけを、画面つきで並べる。「配信中 N件」を押しても開く。調べ直しは隣の丸い矢印", "ダイアログを Esc で閉じた時に、後ろの「すべて」まで閉じるのを直した"],
@@ -5589,8 +5589,7 @@
     [127, ["「すべて」に「配信中？」を追加した。押すと、登録した YouTube を1回調べ、配信中の YT を光らせる"],
           ["Added “Live now?” to All. Press it to check every registered YouTube channel once and light up YT for the live ones"]],
     [126, ["YouTube に断られた時、キーの誤り、API が有効でない、キーの制限、割り当て超過を分けて表示する。直した後はすぐに再開できる"],
-          ["When YouTube refuses a request, the page now says why: invalid key, API not enabled, key restrictions or quota. Lookups resume as soon as you fix it"]],
-    [125, ["「すべて」の TW・YT を押すと、配信ページが開く"], ["Press TW or YT in All to open that channel"]]
+          ["When YouTube refuses a request, the page now says why: invalid key, API not enabled, key restrictions or quota. Lookups resume as soon as you fix it"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -6661,9 +6660,13 @@
     if (!e.target.closest || !e.target.closest(".dd")) closeRosterMenus();
   });
 
+  // 列の数は、広い画面と狭い画面（スマートフォンの縦など）で別に覚える。狭い方は、選ぶまでは幅に合わせて2列か1列。書き出しには入れない
   function applyCols() {
+    el.cols.value = narrow.matches ? colsN || (window.matchMedia("(max-width: 430px)").matches ? "1" : "2") : colsW;
     document.documentElement.style.setProperty("--cols", el.cols.value || 4);
   }
+  narrow.addEventListener("change", applyCols);
+  window.addEventListener("resize", function () { if (narrow.matches && !colsN) applyCols(); });
 
   document.getElementById("apply").onclick = applySrc;
   el.src.addEventListener("input", markPending);
@@ -6698,7 +6701,7 @@
     chCache = {}; vidCache = {}; failCache = {}; apiMemo = {}; save();
     msg("clearedCache");
   };
-  el.cols.onchange = function () { applyCols(); save(); };
+  el.cols.onchange = function () { if (narrow.matches) colsN = el.cols.value; else colsW = el.cols.value; applyCols(); save(); };
   el.iv.onchange = function () { setTimer(); save(); };
   el.apiiv.onchange = function () { estimate(); save(); };
   el.hideoff.onchange = function () {
