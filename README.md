@@ -65,6 +65,7 @@ More detail is on the **Help** page in the sidebar.
 - **Appearance**: theme (light or dark), background image and tile transparency.
   **Use the same look in lists** applies it to every list
 - Press TW or YT on a tile to open that channel
+- **Live** in the sidebar shows only the entries streaming now, with their screens
 - The letters TW and YT glow while that channel is live. For YouTube, only while a
   check made in a list or with the **Live now?** button is still recent. Turn it off with **Glow when live** under
   **Appearance**
