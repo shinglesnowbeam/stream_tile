@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 128 -->
+<!-- stream-tile-version: 129 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -469,13 +469,13 @@
   #roster .rtools button { white-space: nowrap; }
   #asknote { white-space: normal; min-width: 0; }
   #asknote[hidden], #askbtn[hidden] { display: none; }
-  #askbtn.on { background: #5c7ed4; border-color: #b9ceff; color: #fff; }
+  #roster #askbtn.on, #roster #askbtn.on:hover { background: #5c7ed4; border-color: #b9ceff; color: #fff; }
   #roster #askre[hidden] { display: none; }
   /* 「配信中」の一覧。上が配信の画面、下が名前 */
   #roster .rul.lives { grid-template-columns: repeat(auto-fill, minmax(min(240px, 46%), 1fr)); }
   #roster .rrow.rlive { aspect-ratio: auto; padding: 0; gap: 0; align-items: stretch; overflow: hidden; }
-  #roster .rshot { display: block; aspect-ratio: 16 / 9; background: #18181b; }
-  #roster .rshot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #roster .rshot { display: block; position: relative; aspect-ratio: 16 / 9; background: #18181b; }
+  #roster .rshot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   #roster .rlnm { display: flex; align-items: center; gap: 8px; padding: 6px 10px; min-width: 0; }
   #roster .rrow .rlnm .ricon { flex: none; width: 24px; height: 24px; font-size: 12px; line-height: 24px; }
   #roster .rlnm .rnm { flex: 0 1 auto; min-width: 0; } #roster .rlnm .rtl { flex: 1 1 0; text-align: right; min-width: 0; }
@@ -5582,15 +5582,15 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [129, ["「配信中」の一覧で、YouTube の画面だけが縦に長く出ていたのを直した", "「配信中 N件」にカーソルを合わせると、文字が見えなくなるのを直した"],
+          ["Fixed YouTube screens being shown too tall in Live", "Fixed the text of “N live” vanishing under the pointer"]],
     [128, ["「このバージョンについて」は、枠の外を押しても閉じる。変更点は新しい5つだけを出す", "左の列に「配信中」を加えた。今配信している登録だけを、画面つきで並べる。「配信中 N件」を押しても開く。調べ直しは隣の丸い矢印", "ダイアログを Esc で閉じた時に、後ろの「すべて」まで閉じるのを直した"],
           ["Click outside About this version to close it. It now lists only the five latest versions", "Added Live to the sidebar: only the entries streaming now, with their screens. “N live” in All opens it too. The round arrow beside it checks again", "Closing a dialog with Esc no longer closes All behind it"]],
     [127, ["「すべて」に「配信中？」を追加した。押すと、登録した YouTube を1回調べ、配信中の YT を光らせる"],
           ["Added “Live now?” to All. Press it to check every registered YouTube channel once and light up YT for the live ones"]],
     [126, ["YouTube に断られた時、キーの誤り、API が有効でない、キーの制限、割り当て超過を分けて表示する。直した後はすぐに再開できる"],
           ["When YouTube refuses a request, the page now says why: invalid key, API not enabled, key restrictions or quota. Lookups resume as soon as you fix it"]],
-    [125, ["「すべて」の TW・YT を押すと、配信ページが開く"], ["Press TW or YT in All to open that channel"]],
-    [124, ["「すべて」で、配信中の TW・YT の文字が光る。YouTube は、リストで調べた結果が新しい間だけ。「見た目」で切れる"],
-          ["In All, the letters TW or YT glow while that channel is live. For YouTube, only while a check made in a list is still recent. You can turn it off under Appearance"]]
+    [125, ["「すべて」の TW・YT を押すと、配信ページが開く"], ["Press TW or YT in All to open that channel"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
