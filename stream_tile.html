@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 130 -->
+<!-- stream-tile-version: 131 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -468,13 +468,20 @@
   #roster #askbtn.on, #roster #askbtn.on:hover { background: #5c7ed4; border-color: #b9ceff; color: #fff; }
   #roster #askre[hidden] { display: none; }
   /* 「配信中」の一覧。上が配信の画面、下が名前 */
-  #roster .rul.lives { grid-template-columns: repeat(auto-fill, minmax(min(240px, 46%), 1fr)); }
-  #roster .rrow.rlive { aspect-ratio: auto; padding: 0; gap: 0; align-items: stretch; overflow: hidden; }
+  #roster .rul.lives { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+  #roster .rrow.rlive { container-type: inline-size; aspect-ratio: auto; padding: 0; gap: 0; align-items: stretch; overflow: hidden; }
   #roster .rshot { display: block; position: relative; aspect-ratio: 16 / 9; background: #18181b; }
   #roster .rshot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   #roster .rlnm { display: flex; align-items: center; gap: 8px; padding: 6px 10px; min-width: 0; }
   #roster .rrow .rlnm .ricon { flex: none; width: 24px; height: 24px; font-size: 12px; line-height: 24px; }
   #roster .rlnm .rnm { flex: 0 1 auto; min-width: 0; } #roster .rlnm .rtl { flex: 1 1 0; text-align: right; min-width: 0; }
+  @container (max-width: 190px) {              /* 列が多くて狭い時は、名前を先に残す */
+    #roster .rrow .rlnm { padding: 4px 6px; gap: 5px; }
+    #roster .rrow .rlnm .rtl { display: none; }
+    #roster .rrow .rlnm .ricon { width: 18px; height: 18px; font-size: 10px; line-height: 18px; }
+    #roster .rrow .rlnm .rnm { font-size: 12px; }
+  }
+  @container (max-width: 100px) { #roster .rrow .rlnm .ricon { display: none; } }
   #askbtn { font-variant-numeric: tabular-nums; white-space: nowrap; }
   #roster .rrow .rtwin { margin-top: auto; font-size: 11px; max-width: 100%; padding: 1px 8px; border-radius: 6px; background: var(--ntb); color: var(--ntf);
           overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-sizing: border-box; }
@@ -863,7 +870,7 @@
     </div>
     <label><input type="checkbox" id="hideoff"> <span data-i18n="hideOff">オフラインを隠す</span></label>
     <label data-i18n-title="playAllTip"><input type="checkbox" id="playall"> <span data-i18n="playAll">YT窓全て再生</span></label>
-    <label><span data-i18n="cols">列</span>
+    <label data-i18n-title="colsTip"><span data-i18n="cols">列</span>
       <select id="cols">
         <option>1</option>
         <option>2</option>
@@ -942,6 +949,7 @@
 <div id="allhold" hidden>
   <details id="allctl" open>
     <summary data-i18n="looks">見た目</summary>
+    <label id="lcolrow" data-i18n-title="colsTip" hidden><span data-i18n="cols">列</span><select id="livecols"></select></label>
     <label><span data-i18n="theme">テーマ</span>
       <select id="themeall"><option value="light" data-i18n="themeL">ライト</option><option value="dark" data-i18n="themeD">ダーク</option></select>
     </label>
@@ -1056,7 +1064,7 @@
       srcPh: "Twitch: チャンネル名 / twitch.tv/名前 / multitwitch.tv のURL　　YouTube: @ハンドル, UC…（24文字のチャンネルID）, 動画URL　　強制指定: tw:名前 / ytc:UC…",
       show: "リストに反映", refresh: "\u21bb",
       showTip: "テキスト欄を読み直してタイルを作り直す",
-      refreshTip: "画像を取り直す。APIも1巡ぶん消費する", cols: "列", autoRefresh: "自動更新",
+      refreshTip: "画像を取り直す。APIも1巡ぶん消費する", cols: "列", colsTip: "横に並べる数。リストと「配信中」で同じ数を使う", autoRefresh: "自動更新",
       ivNone: "なし", iv30: "30秒", iv60: "60秒", iv180: "3分", iv600: "10分",
       hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
       playAll: "YT窓全て再生", playAllTip: "画面に見えている配信中のYouTubeを再生する。スクロールで外れた分は止める",
@@ -1171,7 +1179,7 @@
       srcPh: "Twitch: name / twitch.tv/name / multitwitch.tv URL    YouTube: @handle, UC… (24-char channel ID), video URL    Force: tw:name / ytc:UC…",
       show: "Apply to list", refresh: "\u21bb",
       showTip: "Rebuild the tiles from the text box",
-      refreshTip: "Refetch the images; costs one API pass", cols: "Columns", autoRefresh: "Auto refresh",
+      refreshTip: "Refetch the images; costs one API pass", cols: "Columns", colsTip: "Tiles per row, shared by your lists and Live", autoRefresh: "Auto refresh",
       ivNone: "off", iv30: "30 s", iv60: "60 s", iv180: "3 min", iv600: "10 min",
       hideOff: "Hide offline", detect: "Detect by image", language: "Language",
       playAll: "Play all YT", playAllTip: "Plays the live YouTube tiles on screen; tiles scrolled out of view are stopped",
@@ -5500,7 +5508,12 @@
       go.title = self ? "" : F("verGoTip", verDist);
     }
     if (document.getElementById("verdlg").open) paintAbout();
-    if (el.roster.hidden) paintWallSide(); else if (!commitBusy()) paintRoster();
+    if (el.roster.hidden) paintWallSide();
+    else if (!commitBusy()) {
+      var u = el.roster.querySelector(".rul");
+      if (u && !el.roster.classList.contains("detail")) rScroll = u.scrollTop;      // 人が何もしていない時の描き直しなので、見ている位置を動かさない
+      paintRoster();
+    }
   }
   var verBusy = false, verErr = "", APP_KEY = "twitch-thumb-wall-app";
   function appDb(fn) {
@@ -5580,6 +5593,8 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [131, ["「配信中」でも、列の数を選べる。左の列の「見た目」にあり、リストと同じ数を使う", "新しい版の知らせが出た時に、「すべて」の見ている位置が一番上に戻るのを直した"],
+          ["Columns can be chosen in Live too, under Appearance in the sidebar. The number is shared with your lists", "All no longer jumps to the top when the new version notice appears"]],
     [130, ["スマートフォンなどの狭い画面でも、リストの列の数を選べる。広い画面とは別に覚える"],
           ["Columns can now be chosen on phones and other narrow screens too, remembered separately from wide screens"]],
     [129, ["「配信中」の一覧で、YouTube の画面だけが縦に長く出ていたのを直した", "「配信中 N件」にカーソルを合わせると、文字が見えなくなるのを直した"],
@@ -5587,9 +5602,7 @@
     [128, ["「このバージョンについて」は、枠の外を押しても閉じる。変更点は新しい5つだけを出す", "左の列に「配信中」を加えた。今配信している登録だけを、画面つきで並べる。「配信中 N件」を押しても開く。調べ直しは隣の丸い矢印", "ダイアログを Esc で閉じた時に、後ろの「すべて」まで閉じるのを直した"],
           ["Click outside About this version to close it. It now lists only the five latest versions", "Added Live to the sidebar: only the entries streaming now, with their screens. “N live” in All opens it too. The round arrow beside it checks again", "Closing a dialog with Esc no longer closes All behind it"]],
     [127, ["「すべて」に「配信中？」を追加した。押すと、登録した YouTube を1回調べ、配信中の YT を光らせる"],
-          ["Added “Live now?” to All. Press it to check every registered YouTube channel once and light up YT for the live ones"]],
-    [126, ["YouTube に断られた時、キーの誤り、API が有効でない、キーの制限、割り当て超過を分けて表示する。直した後はすぐに再開できる"],
-          ["When YouTube refuses a request, the page now says why: invalid key, API not enabled, key restrictions or quota. Lookups resume as soon as you fix it"]]
+          ["Added “Live now?” to All. Press it to check every registered YouTube channel once and light up YT for the live ones"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -5845,7 +5858,7 @@
     item("strash", "trash", T("trashLabel"), trash.length + ltrash.length, !wall && rView === "trash", function () { at("trash", ""); }, function (g) { if (g.list) trashList(g.list); else if (g.prs) { if (rList && !wall) outOfList(g.prs, rList); else trashPeople(g.prs); } });
     item("shelp", "help", T("helpLabel"), null, !wall && rView === "help", function () { at("help", ""); });
     if (distNew()) { var hb = side.querySelector(".shelp"); if (hb) hb.appendChild(mk("span", "vernew", T("verBadge"))); }
-    if (!wall) side.appendChild(allctl);
+    if (!wall) { allctl.querySelector("#lcolrow").hidden = !onLive(); side.appendChild(allctl); }
     return side;
   }
 
@@ -6664,7 +6677,12 @@
   function applyCols() {
     el.cols.value = narrow.matches ? colsN || (window.matchMedia("(max-width: 430px)").matches ? "1" : "2") : colsW;
     document.documentElement.style.setProperty("--cols", el.cols.value || 4);
+    lcols.value = el.cols.value;
   }
+  // 「配信中」にも同じ欄を置く。数はリストと共通
+  var lcols = allctl.querySelector("#livecols");
+  lcols.innerHTML = el.cols.innerHTML;
+  lcols.onchange = function () { el.cols.value = lcols.value; el.cols.onchange(); };
   narrow.addEventListener("change", applyCols);
   window.addEventListener("resize", function () { if (narrow.matches && !colsN) applyCols(); });
 
