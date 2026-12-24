@@ -37,7 +37,17 @@ know who runs it.
 | YouTube channel | `@YouTube` · `youtube.com/@YouTube` · `UCBR8-60-B28hp2BmDPdntcQ` |
 | YouTube video | `youtu.be/<11-char id>` · `youtube.com/watch?v=<11-char id>` |
 | Force a platform | `tw:<name>` · `ytc:UC…` |
-| Several channels of one streamer | `tw:aaa+@bbb` (joined with `+`) |
+| Several channels of one streamer | `tw:aaa+@bbb` (joined with `+`), or as below |
+
+You can also paste plain text with names and URLs. Each name becomes one entry.
+
+```
+Taro Yamada
+https://www.youtube.com/@yamada_sample
+https://www.twitch.tv/yamada_sample
+
+Hanako: https://www.twitch.tv/hanako_sample
+```
 
 More detail is on the **Help** page in the sidebar.
 
@@ -134,6 +144,9 @@ Both are in the ⋮ menu of **All**.
 - The passphrase is not kept anywhere. If you lose it, the encrypted parts cannot
   be opened
 - The trash and background images are not exported
+- When an import overlaps with what you have, choose to merge, skip, replace or keep
+  both. You are asked about each channel whose URL differs. Display settings and your
+  API key stay as they are, and **Undo** is offered right after
 
 ## Hosting it on a site
 

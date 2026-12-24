@@ -36,7 +36,17 @@ APIキーを入れない。
 | YouTubeチャンネル | `@YouTube` · `youtube.com/@YouTube` · `UCBR8-60-B28hp2BmDPdntcQ` |
 | YouTube動画 | `youtu.be/（11文字のID）` · `youtube.com/watch?v=（11文字のID）` |
 | 種別の指定 | `tw:名前` · `ytc:UC…` |
-| 同じ配信者の配信先をまとめる | `tw:aaa+@bbb`（`+` でつなぐ） |
+| 同じ配信者の配信先をまとめる | `tw:aaa+@bbb`（`+` でつなぐ）、または下の書き方 |
+
+名前とURLを書いた普通の文も、そのまま貼れる。名前ごとに1件にまとまる。
+
+```
+山田太郎
+https://www.youtube.com/@yamada_sample
+https://www.twitch.tv/yamada_sample
+
+鈴木花子　https://www.twitch.tv/hanako_sample
+```
 
 細かい説明は、画面の左の列の「ヘルプ」にある。
 
@@ -126,6 +136,9 @@ Twitchはキーなしで全部の機能が動く。キーが関わるのはYouTu
   （AES-GCM-256、PBKDF2-SHA256 60万回）。登録の名前、リスト、アイコンは暗号化されない
 - パスフレーズはどこにも残らない。忘れると、暗号化した分は開けない
 - ゴミ箱の中身と背景画像は入らない
+- インポートした物が今あるものと重なった時は、結合、スキップ、置き換え、両方残すから選ぶ。
+  配信先のURLが食い違う時は1件ずつ聞く。表示の設定とAPIキーは手元のものが残り、
+  直後なら「元に戻す」で戻せる
 
 ## サイトに置く場合
 
