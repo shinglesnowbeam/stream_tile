@@ -153,6 +153,7 @@ hosting all qualify. `index.html` only forwards to `stream_tile.html`, and
   export it there and import it on the site
 - To update, press **Update** on the notice. Channels and settings stay.
   This affects only the browser you pressed it in; the file itself is unchanged, and you can go back from the top of **Help**
+- What changed is listed in **About this version**, in the ⋮ menu of **All**. You can check for updates there too
 - To update every browser, replace `stream_tile.html`
 
 Opened as a local file (`file://`), the page cannot play YouTube inside a tile.
