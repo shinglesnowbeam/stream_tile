@@ -129,7 +129,7 @@ Both are in the ⋮ menu of **All**.
 - You choose where to save each time. Browsers without a save dialog use the
   download folder
 - Tags, memos and the API key are included only if you tick them, and are then
-  encrypted with a passphrase (AES-GCM-256, PBKDF2-SHA256, 200,000 iterations).
+  encrypted with a passphrase (AES-GCM-256, PBKDF2-SHA256, 600,000 iterations).
   Entry names, lists and icons are not encrypted
 - The passphrase is not kept anywhere. If you lose it, the encrypted parts cannot
   be opened
