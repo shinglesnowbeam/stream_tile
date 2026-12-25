@@ -60,7 +60,7 @@ More detail is on the **Help** page in the sidebar.
 - One entry holds a streamer's Twitch and YouTube channels, reading, tags, memo
   and icon
 - While the first channel (★) of an entry is live, its other channels are hidden
-- Filter, sort, and switch between tile view and list view
+- Filter (by tag, list or text), sort, and switch between tile view and list view
 - Trash: deleted entries and lists can be restored
 - **Appearance**: theme (light or dark), color (from a chart or an
   eyedropper), background image and tile transparency.
@@ -164,6 +164,8 @@ else is needed. Cloudflare, Firebase Hosting, GitHub Pages and ordinary shared
 hosting all qualify. `index.html` only forwards to `stream_tile.html`, and
 `wrangler.jsonc` is the Cloudflare configuration. Both are optional.
 
+- If you edit the script, update its hash in the CSP `script-src` too, or the page
+  will not run. The browser console shows the correct value
 - Serve it over HTTPS. Encryption uses Web Crypto, so over plain HTTP the API
   key, tags and memos cannot be exported
 - Do not put an API key in the page. Each visitor enters their own key, which
