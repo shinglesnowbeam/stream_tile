@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 134 -->
+<!-- stream-tile-version: 135 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -528,6 +528,9 @@
   #verpill { position: fixed; right: 16px; bottom: 16px; z-index: 120; display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; font-size: 13px;
           background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
   #verpill[hidden] { display: none; }
+  #fullpill { position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 121; box-sizing: border-box; width: max-content; max-width: min(560px, 94vw); padding: 10px 14px; font-size: 13px; line-height: 1.6;
+          background: #7a1f1f; color: #fff; border: 1px solid #e08a8a; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+  #fullpill[hidden] { display: none; }
   :is(#roster, #wallside) .vernew { margin-left: auto; padding: 1px 7px; border-radius: 9px; background: #3f6fd8; color: #fff; font-size: 11px; }
   #roster .rhelp .verbox { margin: 0 24px 14px; font-size: 13px; line-height: 2; }
   #passdlg { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 16px; width: min(420px, 92vw); box-sizing: border-box; }
@@ -1204,6 +1207,9 @@
       impBadJson: "読み込み失敗: JSONとして解釈できない",
       impNotOurs: "読み込み失敗: このツールの設定ファイルではない",
       impFileFail: "読み込み失敗: ファイルを開けない",
+      impTooBig: "読み込み失敗: 大きすぎる。このツールのファイルではない可能性がある", impBroken: "読み込み失敗: ファイルの中身が壊れている。手元のデータは変えていない",
+      impFull: "ブラウザの保存容量を超えるため、インポートを取りやめた。手元のデータは変えていない",
+      saveFull: "ブラウザの保存容量がいっぱいで、直前の変更を保存できていない。再読み込みすると消える。アイコンの画像を減らすか、ゴミ箱を空にする。",
       impOk: "設定をインポートした（{0}件{1}）",
       keyPlain: " / APIキーあり（平文）", keyEnc: " / APIキーは暗号化されている",
       keyNoCrypto: " / 暗号化キーは復号できない（crypto.subtleが使えない）",
@@ -1320,6 +1326,9 @@
       impBadJson: "Import failed: not valid JSON",
       impNotOurs: "Import failed: not a settings file for this tool",
       impFileFail: "Import failed: cannot read the file",
+      impTooBig: "Import failed: too large. It may not be a file from this tool", impBroken: "Import failed: the contents are damaged. Your data was not changed",
+      impFull: "Import cancelled: it would not fit in this browser’s storage. Your data was not changed",
+      saveFull: "This browser’s storage is full, so your latest change is not saved and will be lost on reload. Remove some icon images or empty the trash.",
       impOk: "Settings imported ({0} items{1})",
       keyPlain: " / API key included (plain text)", keyEnc: " / API key is encrypted",
       keyNoCrypto: " / cannot decrypt the key (crypto.subtle unavailable)",
@@ -3343,6 +3352,13 @@
     if (s > 0) timer = setInterval(function () { if (!document.hidden) refresh(); }, s * 1000);
   }
 
+  // 保存できなかった時の知らせ。次に保存できるまで出しておく
+  var saveBad = 0;
+  function saveNote(on) {
+    var p = document.getElementById("fullpill");
+    if (on) p.textContent = T("saveFull");
+    p.hidden = !on;
+  }
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify({
@@ -3355,14 +3371,16 @@
        
         presets: presets, preset: curPreset, findSets: findSets, roster: roster, trash: trash, ltrash: ltrash, rtagList: rtagList, rosterUi: rUi
       }));
-    } catch (e) {}
+      saveNote(false);
+    } catch (e) { if (e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED")) { saveBad++; saveNote(true); } }
   }
 
   function load() {
     var o = null;
     try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
     if (!o) return;
-    if (o.items) items = o.items;
+    var okItem = function (it) { return it && typeof it.p === "string" && typeof it.k === "string"; };
+    if (o.items) items = (Array.isArray(o.items) ? o.items : []).filter(okItem);
     else if (o.names) items = o.names.map(function (n) { return { p: "tw", k: n }; });
     el.src.value = toText(items);
     wTagOpen = o.wtagopen === true;
@@ -3391,7 +3409,8 @@
     look = { light: !!lk.light, same: !!lk.same, tile: lk.tile >= 0 && lk.tile <= 100 ? +lk.tile : 56, bg: lk.bg && typeof lk.bg === "object" ? lk.bg : {}, glow: lk.glow !== false, col: colOk(lk.col), lcol: colOk(lk.lcol) };
     if (o.ctlshut) document.getElementById("wallctl").open = false;
     if (o.sidehide) document.body.classList.add("sidehide");
-    if (Array.isArray(o.presets)) presets = o.presets;
+    if (Array.isArray(o.presets)) presets = o.presets.filter(function (p) { return p && typeof p.name === "string"; });
+    presets.forEach(function (p) { p.items = (Array.isArray(p.items) ? p.items : []).filter(okItem); });
     if (Array.isArray(o.roster)) roster = o.roster.filter(function (x) {
       return x && typeof x.id === "string" && typeof x.name === "string" && Array.isArray(x.srcs);
     });
@@ -3757,11 +3776,7 @@
   function mgRead(o, sec) {                      // ファイルの中身を検査して、リストと人に直す
     var str = function (v, n) { return typeof v === "string" ? v.trim().slice(0, n) : ""; };
     var strs = function (a) { return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string" && x; }) : []; };
-    var good = function (a, n) {
-      var l = [];
-      addKeys(l, (Array.isArray(a) ? a : []).filter(function (it) { return it && (it.p === "tw" || it.p === "yt" || it.p === "ytc") && typeof it.k === "string" && it.k && it.k.length <= 200; }).slice(0, n));
-      return l;
-    };
+    var good = goodItems;
     var lists = [], people = [], used = bare();
     (Array.isArray(o.presets) ? o.presets : []).forEach(function (x) {
       var nm = x && str(x.name, 100);
@@ -3771,7 +3786,7 @@
       var v = sec.tags && Object.prototype.hasOwnProperty.call(sec.tags, x.name) ? sec.tags[x.name] : null;
       if (v && typeof v === "object") {
         var m = plain(v.map), out = {};
-        Object.keys(m).forEach(function (k) { var a = strs(m[k]); if (a.length) out[k] = a; });
+        Object.keys(m).forEach(function (k) { var a = TAGKEY.test(k) ? strs(m[k]) : []; if (a.length) out[k] = a; });
         l.tags = { list: strs(v.list), map: out };
         if (Array.isArray(v.pf) && v.pf.length === 2 && v.pf.every(Number.isInteger)) l.tags.pf = v.pf.slice();
       }
@@ -3846,7 +3861,7 @@
   }
   async function mgImport(o, sec, key0, quiet) {      // quiet：貼った文から。結合と決めて、同じ名前とURLの食い違いだけ聞く
     syncRoster();
-    var inc = mgRead(o, sec), say = function (t) { msgRaw(t); dataMsg(t); };
+    var inc = mgRead(scrub(o), sec), say = function (t) { msgRaw(t); dataMsg(t); };
     if (!inc.lists.length && !inc.people.length) { msg("impNotOurs"); return; }
     mgPlan(inc);
     var differs = function (x) { return x.hit && (x.gain || x.loss && !x.auto); };
@@ -4082,6 +4097,23 @@
     msgRaw(t); dataMsg(t);
   }
 
+  // 外から来たデータを写し直す。文字の並びを変える制御文字などを除き、深すぎる入れ子は断る
+  function scrub(v, d) {
+    d = d || 0;
+    if (typeof v === "string") return v.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, "");
+    if (!v || typeof v !== "object") return v;
+    if (d > 20) throw new Error("deep");
+    if (Array.isArray(v)) return v.map(function (x) { return scrub(x, d + 1); });
+    var r = bare();
+    Object.keys(v).forEach(function (k) { r[scrub(k)] = scrub(v[k], d + 1); });
+    return r;
+  }
+  function goodItems(a, n) {              // 配信先として読めるものだけを採る
+    var l = [];
+    addKeys(l, (Array.isArray(a) ? a : []).filter(function (it) { return it && (it.p === "tw" || it.p === "yt" || it.p === "ytc") && typeof it.k === "string" && it.k && it.k.length <= 200; }).slice(0, n));
+    return l;
+  }
+  var TAGKEY = /^(tw|ytc|yt):./;          // タグの対応表の見出し
   function plain(o) {                     // 継承汚染を避けて自前の対応表にする
     var r = {};
     if (!o || typeof o !== "object") return r;
@@ -4118,7 +4150,7 @@
       var pass = await askPass(T(hasS && hasK ? "passImportAll" : hasK ? "passImport" : "passImportTags"));
       if (pass) {
         try {
-          var dec = async function (e) { return isE(e) ? JSON.parse(await decKey(e, pass)) : null; };
+          var dec = async function (e) { return isE(e) ? scrub(JSON.parse(await decKey(e, pass))) : null; };
           var a = await dec(o.tagSetsEnc), b = await dec(o.memosEnc), c = await dec(o.rtagsEnc);
           if (a) sec.tags = a;
           sec.memos = b; sec.rtags = c;
@@ -4128,18 +4160,35 @@
       }
     }
     if (o.chCache) takeCache(o.chCache);
-    await mgImport(o, sec, key0);
+    return mgImport(o, sec, key0);
   }
 
+  // 読み込みに失敗した時や保存しきれない時は、読み込む前の状態に戻す
+  var IMP_MAX = 30 * 1024 * 1024;
   async function importSettings(text) {
     var o;
     try { o = JSON.parse(text); } catch (e) { msg("impBadJson"); return; }
-    if (o && o.app === "stream_tile" && o.kind === "lists" && Array.isArray(o.presets)) { await mgOpen(o); return; }
+    try { o = scrub(o); } catch (e) { msg("impBroken"); return; }
+    if (o && (Array.isArray(o.roster) && o.roster.length > 10000 || Array.isArray(o.presets) && o.presets.length > 1000)) { msg("impTooBig"); return; }
+    var back = JSON.stringify({ presets: presets, tagSets: tagSets, roster: roster, rtagList: rtagList, items: items, cc: chCache, tf: el.titlefilter.value, api: el.apikey.value }), bad = saveBad, why = "";
+    try { if (await importRun(o) === true && saveBad !== bad) why = "impFull"; } catch (e) { why = "impBroken"; }
+    if (!why) return;
+    var s = JSON.parse(back);
+    presets = s.presets; tagSets = bare(s.tagSets); roster = s.roster; rtagList = s.rtagList; items = s.items; chCache = s.cc; el.titlefilter.value = s.tf; el.apikey.value = s.api;
+    keyOk = null; keyState();
+    rSel = null; el.roster.classList.remove("detail");
+    if (curPreset && !presetOf(curPreset)) curPreset = "";
+    el.src.value = toText(items); syncRoster(); fillPresets(); save(); estimate();
+    if (el.roster.hidden) build(); else { keepScroll(paintTags); paintRoster(); }
+    msg(why);
+  }
+  async function importRun(o) {
+    if (o && o.app === "stream_tile" && o.kind === "lists" && Array.isArray(o.presets)) return mgOpen(o);
     if (!o || o.app !== "stream_tile" || !Array.isArray(o.items)) {
       msg("impNotOurs");
       return;
     }
-    if (presets.length || roster.length || items.length) { await mgOpen(o); return; }   // 何か入っている所へは、合わせ方を聞く。設定は手元のまま
+    if (presets.length || roster.length || items.length) return mgOpen(o);   // 何か入っている所へは、合わせ方を聞く。設定は手元のまま
     var encTags = o.tagSetsEnc && typeof o.tagSetsEnc === "object" ? o.tagSetsEnc : null;
     var encMemo = o.memosEnc && typeof o.memosEnc === "object" ? o.memosEnc : null;
     var encRt = o.rtagsEnc && typeof o.rtagsEnc === "object" ? o.rtagsEnc : null;
@@ -4149,13 +4198,7 @@
     if ((encKeyObj || encSec) && hasCrypto()) {     // 1つのパスフレーズで両方を解く。手元を書き換える前に聞く
       pass = await askPass(T(encKeyObj && encSec ? "passImportAll" : encKeyObj ? "passImport" : "passImportTags")) || "";
     }
-    var ok = [];
-    o.items.forEach(function (x) {
-      if (x && typeof x.k === "string" && (x.p === "tw" || x.p === "yt" || x.p === "ytc")) {
-        ok.push({ p: x.p, k: x.k });
-      }
-    });
-    items = ok.slice(0, 500);                            // 件数の上限
+    items = goodItems(o.items, 500);                     // 件数の上限
     el.src.value = toText(items);
     var c = parseInt(o.cols, 10);
     if (c >= 1 && c <= 10) colsW = String(c);
@@ -4178,8 +4221,8 @@
       var had = {};
       presets.forEach(function (p) { if (p.bg) had[p.name] = p.bg; });
       presets = o.presets.filter(function (x) {
-        return x && typeof x.name === "string" && Array.isArray(x.items);
-      });
+        return x && typeof x.name === "string" && x.name.trim() && x.name.length <= 1000 && Array.isArray(x.items);
+      }).map(function (x) { return { name: x.name, items: goodItems(x.items, 500), titlefilter: typeof x.titlefilter === "string" ? x.titlefilter.slice(0, 200) : "" }; });
       presets.forEach(function (p) { delete p.bg; if (Object.prototype.hasOwnProperty.call(had, p.name)) p.bg = had[p.name]; });   // 同じ名前のリストには、手元の背景を残す
       fillPresets("");
     }
@@ -4189,7 +4232,7 @@
     var scope1 = function (v) {                          // 1コレクション分を検査して作り直す
       var m = plain(v && v.map), out = {};
       Object.keys(m).forEach(function (k) {
-        var a = strs(m[k]);
+        var a = TAGKEY.test(k) ? strs(m[k]) : [];
         if (a.length) out[k] = a;
       });
       var sc = { list: strs(v && v.list), map: out }, pf = v && v.pf;
@@ -4228,9 +4271,9 @@
       }, function () { kOk = false; }) : Promise.resolve();
       var tagTxt = null, memoTxt = null, rtTxt = null;                 // 両方解けてから差し替える
       var pt = encSec ? Promise.all([
-        encTags ? decKey(encTags, pass).then(function (t) { tagTxt = JSON.parse(t); }) : null,
-        encMemo ? decKey(encMemo, pass).then(function (t) { memoTxt = JSON.parse(t); }) : null,
-        encRt ? decKey(encRt, pass).then(function (t) { rtTxt = JSON.parse(t); }) : null
+        encTags ? decKey(encTags, pass).then(function (t) { tagTxt = scrub(JSON.parse(t)); }) : null,
+        encMemo ? decKey(encMemo, pass).then(function (t) { memoTxt = scrub(JSON.parse(t)); }) : null,
+        encRt ? decKey(encRt, pass).then(function (t) { rtTxt = scrub(JSON.parse(t)); }) : null
       ]).then(function () {
         if (tagTxt) { takeTags(tagTxt); keepScroll(paintTags); }
         if (memoTxt) takeMemos(memoTxt);
@@ -4238,13 +4281,14 @@
         if (!el.roster.hidden) paintRoster();
         tOk = true;
       }).catch(function () { tOk = false; }) : Promise.resolve();
-      Promise.all([pk, pt]).then(function () {
+      await Promise.all([pk, pt]).then(function () {
         save();
         if (kOk !== null && tOk !== null) msg(kOk && tOk ? "decBothOk" : !kOk && !tOk ? "decBothFail" : kOk ? "tagDecFail" : "decFail");
         else if (kOk !== null) msg(kOk ? "decOk" : "decFail");
         else msg(tOk ? "tagDecOk" : "tagDecFail");
       });
     }
+    return true;
   }
 
   // ---- チャンネルのセット。件数の上限なし ----
@@ -5858,6 +5902,8 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [135, ["ブラウザの保存容量がいっぱいで保存できない時に、知らせを出す。インポートが入り切らない時は取りやめて、元の状態に戻す", "壊れたファイルや大きすぎるファイルをインポートした時に、途中で止まらず理由を出す", "外から読み込んだ名前から、見た目を変える制御文字を除く"],
+          ["You are told when the browser’s storage is full and a change could not be saved. An import that does not fit is cancelled and undone", "Damaged or oversized files are refused with a reason instead of stopping midway", "Control characters that disguise names are removed from imported data"]],
     [134, ["画面の地の色を、カラーチャートかスポイトで選べる。「すべて」は左の列の「見た目」、リストは「表示の設定」にある"],
           ["Pick the page color from a chart or with an eyedropper: under Appearance in All, and Display settings in lists"]],
     [133, ["「配信中？」で確認できなかった登録を、件数ではなく名前で出す。押すとその登録を開く", "配信先のURLや名前に問題がある時は、登録を開いた画面で、その配信先に印と説明が付く"],
@@ -5865,9 +5911,7 @@
     [132, ["見ていた位置を覚える。登録を開いて戻った時、タグを付けた時、別のリストや「配信中」から戻った時、再読み込みの後も、同じ所から続けられる", "「配信中」で列を多くした時に、TW・YT の札が名前に重なるのを直した", "「配信中？」で、動画のURLで登録した分のアイコンも取る", "「URL+URL」とつないで貼った時に、1つ目が壊れた名前で入るのを直した", "登録を開いた画面で、配信先をダブルクリックして直せる。入っているリストとタグはそのまま残る"],
           ["Your place is remembered: after opening an entry, adding a tag, switching lists or Live, or reloading, you return to where you were", "TW and YT no longer cover the name in Live when there are many columns", "“Live now?” also fetches the icons of entries added by video URL", "Fixed a broken first name when two URLs were pasted joined with +", "Double-click a channel on an entry’s page to edit it. Its lists and tags are kept"]],
     [131, ["「配信中」でも、列の数を選べる。左の列の「見た目」にあり、リストと同じ数を使う", "新しい版の知らせが出た時に、「すべて」の見ている位置が一番上に戻るのを直した"],
-          ["Columns can be chosen in Live too, under Appearance in the sidebar. The number is shared with your lists", "All no longer jumps to the top when the new version notice appears"]],
-    [130, ["スマートフォンなどの狭い画面でも、リストの列の数を選べる。広い画面とは別に覚える"],
-          ["Columns can now be chosen on phones and other narrow screens too, remembered separately from wide screens"]]
+          ["Columns can be chosen in Live too, under Appearance in the sidebar. The number is shared with your lists", "All no longer jumps to the top when the new version notice appears"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -6998,6 +7042,7 @@
   el.file.onchange = function () {
     var f = el.file.files && el.file.files[0];
     if (!f) return;
+    if (f.size > IMP_MAX) { msg("impTooBig"); el.file.value = ""; return; }
     var r = new FileReader();
     r.onload = function () { importSettings(String(r.result)); };
     r.onerror = function () { msg("impFileFail"); };
@@ -7114,6 +7159,7 @@
   document.addEventListener("DOMContentLoaded", function () { applyLang(); verInit(); });
 })();
 </script>
+<div id="fullpill" role="alert" hidden></div>
 <div id="verpill" role="status" hidden>
   <span id="vermsg"></span>
   <button type="button" id="vergo"></button>

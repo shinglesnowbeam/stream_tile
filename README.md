@@ -154,6 +154,8 @@ Both are in the ⋮ menu of **All**.
 - When an import overlaps with what you have, choose to merge, skip, replace or keep
   both. You are asked about each channel whose URL differs. Display settings and your
   API key stay as they are, and **Undo** is offered right after
+- If a file is damaged, or does not fit in the browser's storage, the import is
+  cancelled and your data stays as it was
 
 ## Hosting it on a site
 
