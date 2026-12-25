@@ -62,7 +62,8 @@ More detail is on the **Help** page in the sidebar.
 - While the first channel (★) of an entry is live, its other channels are hidden
 - Filter, sort, and switch between tile view and list view
 - Trash: deleted entries and lists can be restored
-- **Appearance**: theme (light or dark), background image and tile transparency.
+- **Appearance**: theme (light or dark), color (from a chart or an
+  eyedropper), background image and tile transparency.
   **Use the same look in lists** applies it to every list
 - Press TW or YT on a tile to open that channel
 - **Live** in the sidebar shows only the entries streaming now, with their screens
@@ -93,7 +94,7 @@ More detail is on the **Help** page in the sidebar.
 | Columns | Tiles per row, shared with **Live**. Phones and other narrow screens keep their own number, 2 or 1 until you choose |
 | Auto refresh | How often images are refetched. Uses no API quota |
 | Title filter | Filters YouTube streams by title, e.g. `VCR STORY -clip` (any term may match; a leading `-` excludes) |
-| Theme, background image | Light or dark, and an image for all lists or the open list only |
+| Theme, color, background image | Light or dark, a page color for all lists, and an image for all lists or the open list only |
 | Detect by image | Recognises Twitch's "offline" picture |
 | YouTube API key | Enter your key here. The button turns green when it works |
 | API interval | How often YouTube is queried. This drives quota use |
