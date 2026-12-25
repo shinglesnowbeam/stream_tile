@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 131 -->
+<!-- stream-tile-version: 132 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -463,7 +463,7 @@
   #roster .rtools.tall textarea.rbulk { overflow: auto; }
   #roster .rtools.tall > * { align-self: flex-start; }
   #roster .rtools button { white-space: nowrap; }
-  #asknote { white-space: normal; min-width: 0; }
+  #asknote { white-space: normal; min-width: 0; margin-right: 6px; }
   #asknote[hidden], #askbtn[hidden] { display: none; }
   #roster #askbtn.on, #roster #askbtn.on:hover { background: #5c7ed4; border-color: #b9ceff; color: #fff; }
   #roster #askre[hidden] { display: none; }
@@ -481,7 +481,23 @@
     #roster .rrow .rlnm .ricon { width: 18px; height: 18px; font-size: 10px; line-height: 18px; }
     #roster .rrow .rlnm .rnm { font-size: 12px; }
   }
-  @container (max-width: 100px) { #roster .rrow .rlnm .ricon { display: none; } }
+  @container (max-width: 130px) {              /* 選ぶ丸と札を小さくし、札は横に並べて、画面と名前に重ならないようにする */
+    #roster .rrow.rlive input.rpick { width: 16px; height: 16px; top: 4px; left: 4px; }
+    #roster .rrow.rlive .rpf { flex-direction: row; top: 4px; right: 4px; gap: 2px; }
+    #roster .rrow.rlive .rpf a { font-size: 8px; line-height: 12px; padding: 0 2px; }
+    #roster .rrow.rlive .rpf a.live::after { text-shadow: 0 0 2px #fff; }
+    #roster .rrow.rlive .rpf a::before { inset: -4px 0 -6px; }
+    #roster .rrow.rlive .rpf .tw.live::after { box-shadow: 0 0 4px 1px #9146ff; }
+    #roster .rrow.rlive .rpf .yt.live::after { box-shadow: 0 0 4px 1px #ff3030; }
+  }
+  @container (max-width: 80px) {
+    #roster .rrow .rlnm .ricon { display: none; }
+    #roster .rrow.rlive input.rpick { width: 12px; height: 12px; border-width: 1px; top: 2px; left: 2px; }
+    #roster .rrow.rlive .rpf { top: 2px; right: 2px; gap: 1px; }
+    #roster .rrow.rlive .rpf a { font-size: 7px; line-height: 10px; padding: 0 1px; }
+    #roster .rrow .rlnm { padding: 3px 4px; }
+    #roster .rrow .rlnm .rnm { font-size: 11px; }
+  }
   #askbtn { font-variant-numeric: tabular-nums; white-space: nowrap; }
   #roster .rrow .rtwin { margin-top: auto; font-size: 11px; max-width: 100%; padding: 1px 8px; border-radius: 6px; background: var(--ntb); color: var(--ntf);
           overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-sizing: border-box; }
@@ -760,6 +776,8 @@
   #emptyhint[hidden] { display: none; }
   #findnone { padding: 24px 16px; text-align: center; color: var(--rfg); }
   #roster .rtagedit { font-size: 12px; width: 110px; padding: 1px 4px; }
+  #roster .srcedit { width: 220px; max-width: 60vw; }
+  #roster .rchip a { touch-action: manipulation; }
   #roster .rhead .rlink { cursor: pointer; text-decoration: underline; color: var(--f3); }
   #roster .dditem.ddtrash { border-top: 1px solid var(--rline); }
   #roster .rrow.sel { border-color: var(--l3); }
@@ -1101,7 +1119,7 @@
       rosterBack: "\u2190 一覧へ", rosterAdd: "\uff0b 追加", rosterNew: "新しい登録", rosterEmpty: "左の一覧から選ぶ",
       candTw: "Twitch候補（名前・ID・ハンドルが3文字以上一致）", candYt: "YouTube候補（名前・ID・ハンドルが3文字以上一致。押すとそちらへまとめる）", candTip: "一致：{0}",
       nameLabel: "名前", srcLabel: "配信先", srcAddPh: "URL・@ハンドル・チャンネルID・Twitch IDを入力してEnter",
-      srcNote: "追加した配信先は、この登録が入っている全リストにも入る", srcDelTip: "この配信先を外す（全リストからも外す）",
+      srcNote: "追加した配信先は、この登録が入っている全リストにも入る。ダブルクリックで直した時は、リストとタグもそのまま引き継ぐ", srcDelTip: "この配信先を外す（全リストからも外す）", srcEditTip: "ダブルクリックで直接変える（Enterで確定、Escで戻す）",
       srcMoved: "{0} は別の登録に付いていたため、こちらへ移した",
       evLabel: "入っているリスト", ltagLabel: "リストのタグ", ltagPickL: "リストのタグ…", ltagPickT: "タグを選ぶ…", ltagOnDone: "「{0}」を{1}件に付けた", ltagOffDone: "「{0}」を{1}件から外した", ltagAdd: "\uff0b タグ", ltagOff: "このリストでのタグを外す", evAdd: "\uff0b リスト", evNew: "\uff0b 新しいリスト", evNone: "どのリストにも入っていない",
       evDelTip: "このリストから外す", evNewAsk: "新しいリストの名前を入力",
@@ -1216,7 +1234,7 @@
       rosterBack: "\u2190 List", rosterAdd: "+ Add", rosterNew: "New entry", rosterEmpty: "Pick someone on the left",
       candTw: "Twitch suggestions (3+ matching characters in ID or handle)", candYt: "YouTube suggestions (3+ matching characters; click to merge into it)", candTip: "Match: {0}",
       nameLabel: "Name", srcLabel: "Channels", srcAddPh: "Paste a URL, @handle, channel ID or Twitch ID and press Enter",
-      srcNote: "A channel added here is also added to every list this entry is in", srcDelTip: "Remove this channel (also from every list)",
+      srcNote: "A channel added here is also added to every list this entry is in. Double-click a channel to edit it; its lists and tags are kept", srcDelTip: "Remove this channel (also from every list)", srcEditTip: "Double-click to edit (Enter to save, Esc to cancel)",
       srcMoved: "{0} belonged to someone else and was moved here",
       evLabel: "In lists", ltagLabel: "Tags in lists", ltagPickL: "Tag in list\u2026", ltagPickT: "Choose a tag\u2026", ltagOnDone: "Added “{0}” to {1}", ltagOffDone: "Removed “{0}” from {1}", ltagAdd: "+ Tag", ltagOff: "Remove this tag in this list", evAdd: "+ List", evNew: "+ New list", evNone: "Not in any list",
       evDelTip: "Remove from this list", evNewAsk: "Name for the new list",
@@ -1415,7 +1433,7 @@
     var out = [], seen = {}, had = 0;
     var push = function (p, k) {
       if (!k) return;
-      if (bad && (p === "tw" ? !/^[a-z0-9_]{1,25}$/.test(k) : p === "ytc" && !CID.test(k) && !/^(@|u\/)[^\s<>"]{1,100}$/.test(k))) return;
+      if (bad && (p === "tw" ? !/^[a-z0-9_]{1,25}$/.test(k) : p === "ytc" && !CID.test(k) && !/^(@[^\s<>"+:\/]{1,100}|u\/[^\s<>"]{1,100})$/.test(k))) return;
       had++;
       var it = { p: p, k: k };
       if (!seen[key(it)]) { seen[key(it)] = 1; out.push(it); }
@@ -1467,7 +1485,7 @@
       if (bad && (!/^[A-Za-z0-9_]+$/.test(tok) || /^UC[A-Za-z0-9_]{22}$/.test(tok))) return;      // 知らないサイトのURLや、日本語の名前
       push("tw", twName(tok));
     };
-    text.split(/[\s,、]+/).forEach(function (tok) {
+    text.replace(/\+(?=https?:\/\/)/gi, " ").split(/[\s,、]+/).forEach(function (tok) {      // 「URL+URL」は2つに分ける
       if (!tok) return;
       had = 0; read(tok);
       if (bad && !had) bad.push(tok);
@@ -2937,6 +2955,28 @@
     return null;
   }
 
+  function vidIcons(ids) {                     // 動画URLで登録した分の、チャンネルのアイコン。まだ無いものだけ取る
+    var need = {};
+    ids.forEach(function (id) {
+      var v = vidCache[id];
+      if (v && v.cid && !v.icon) need[v.cid] = 1;
+    });
+    var cids = Object.keys(need), cc = [], k;
+    for (k = 0; k < cids.length; k += 50) cc.push(cids.slice(k, k + 50));
+    return pool(cc, 2, function (c) {          // 50件で1ユニット
+      return api("channels", { part: "snippet", id: c.join(",") })
+        .then(function (j) {
+          (j.items || []).forEach(function (ch) {
+            var th = ch.snippet.thumbnails || {};
+            var u = (th.default || th.medium || th.high || {}).url || "";
+            Object.keys(vidCache).forEach(function (x) {
+              if (vidCache[x].cid === ch.id) { vidCache[x].icon = u; vidCache[x].handle = ch.snippet.customUrl || ""; }
+            });
+          });
+        }, function (e) { msgRaw(e.message); });
+    });
+  }
+
   function ytvPass(tiles) {
     if (!tiles.length || !el.apikey.value.trim()) return Promise.resolve();
     var ids = tiles.map(function (t) { return t.dataset.id; });
@@ -2964,25 +3004,7 @@
         }, function (e) { msgRaw(e.message); });
     }).then(function () {
       ids.forEach(function (id) { if (!vidCache[id]) vidCache[id] = { ts: now }; });  // 取れない動画は再取得しない
-      var need = {};
-      ids.forEach(function (id) {
-        var v = vidCache[id];
-        if (v && v.cid && !v.icon) need[v.cid] = 1;
-      });
-      var cids = Object.keys(need), cc = [], k;
-      for (k = 0; k < cids.length; k += 50) cc.push(cids.slice(k, k + 50));
-      return pool(cc, 2, function (c) {          // 50件で1ユニット
-        return api("channels", { part: "snippet", id: c.join(",") })
-          .then(function (j) {
-            (j.items || []).forEach(function (ch) {
-              var th = ch.snippet.thumbnails || {};
-              var u = (th.default || th.medium || th.high || {}).url || "";
-              Object.keys(vidCache).forEach(function (x) {
-                if (vidCache[x].cid === ch.id) { vidCache[x].icon = u; vidCache[x].handle = ch.snippet.customUrl || ""; }
-              });
-            });
-          }, function (e) { msgRaw(e.message); });
-      });
+      return vidIcons(ids);
     }).then(function () { tiles.forEach(function (t) { delete t.dataset.ask; }); memoPut(tiles); applyVid(); evaluate(); save(); });
   }
 
@@ -4309,7 +4331,7 @@
   var tTagF = "";                            // ゴミ箱でタグで絞り込んでいるときのタグ
   var tPick = {};                            // ゴミ箱でチェックした項目（at+id → true）
   var rPick = {};                            // 「すべて」の一覧でチェックした人（id → true）。新しいリストを作るのに使う
-  var rSel = null, rDirty = false, rQuery = "", rScroll = 0, rIconF = "";
+  var rSel = null, rDirty = false, rQuery = "", rIconF = "";
   var KANA_ONLY = /^[\u3041-\u3096\u309d\u309e\u30a1-\u30fa\u30fc-\u30fe\u30fb\s]+$/;
   function autoKana(pr) {                    // よみがな未入力のとき、名前か @ハンドルがひらがな・カタカナだけならそれを読みとして使う
     var w = [pr.name];
@@ -4496,6 +4518,47 @@
     if (pr.name === T("rosterNew") && pr.srcs.length) pr.name = srcName(pr.srcs[0]);
     save(); fillPresets(); paintRoster();
   }
+  // 配信先の文言を直す。場所（順位、リストの中の並び）、リストのタグ、一時的に隠した分も新しい方へ引き継ぐ
+  function readSrc(it, text) {                  // 読めなければ null。Twitch か YouTube かを書いていない名前は、元の種類とみなす
+    var t = (text || "").trim(), bad = [];
+    if (it.p === "tw") t = t.replace(/^@/, "");
+    else if (it.p === "yt" ? VID.test(t) : false) t = "yt:" + t;
+    else if (/^u\//.test(t)) t = "https://www.youtube.com/user/" + t.slice(2);
+    else if (!CID.test(t) && !/^@|[\/:]/.test(t)) t = "@" + t;
+    var got = parse(t, bad);
+    return got.length === 1 && !bad.length ? got[0] : null;
+  }
+  function editSrc(pr, it, text) {
+    if (!(text || "").trim() || text.trim() === it.k) { paintRoster(); return; }
+    var to = readSrc(it, text);
+    if (!to) { rNote = T("srcUnread"); paintRoster(); return; }
+    var a = key(it), b = key(to);
+    if (a === b) { paintRoster(); return; }
+    var own = pr.name === srcName(it) || pr.name === it.k, other = ownerOf(b);
+    if (other && other !== pr) addSrc(pr, to.p === "tw" ? "tw:" + to.k : toText([to]));   // 別の登録に付いていたら、足す時と同じにまとめる
+    var swap = function (list) {
+      var i = list.map(key).indexOf(a);
+      if (i < 0) return list;
+      return list.map(function (x, n) { return n === i ? { p: to.p, k: to.k } : x; }).filter(function (x, n) { return n === i || key(x) !== b; });
+    };
+    pr.srcs = swap(pr.srcs);
+    presets.forEach(function (p) {
+      p.items = swap(p.items || []);
+      touchCurrent(p.name, swap);
+    });
+    if (!curPreset) touchCurrent("", swap);
+    var tags = function (t) {
+      if (!t || !t.map || !t.map[a]) return;
+      t.map[b] = (t.map[b] || []).concat(t.map[a].filter(function (v) { return (t.map[b] || []).indexOf(v) < 0; }));
+      delete t.map[a];
+    };
+    Object.keys(tagSets).forEach(function (n) { tags(tagSets[n]); });
+    ltrash.forEach(function (t) { t.p.items = swap(t.p.items || []); tags(t.tags); });   // ゴミ箱のリストを戻した時に、古い名前の登録ができないように
+    hidEdit(function (o) { Object.keys(o).forEach(function (n) { if (o[n][a]) { o[n][b] = o[n][a]; delete o[n][a]; } }); });
+    delete failCache[it.k];
+    if (own) pr.name = srcName(to);                // 名前が配信先のままだった登録は、名前も合わせる
+    save(); fillPresets(); paintRoster();
+  }
   function delSrc(pr, it) {
     var k = key(it);
     pr.srcs = pr.srcs.filter(function (x) { return key(x) !== k; });
@@ -4599,7 +4662,7 @@
     if (!u) return letter();
     e = document.createElement("img"); e.src = u; e.alt = ""; e.draggable = false; e.referrerPolicy = "no-referrer";
     e.className = "ricon" + (big ? " big" : "");
-    e.onerror = function () { if (e.parentNode) e.parentNode.replaceChild(letter(), e); };   // 読めないときは頭文字
+    e.onerror = function () { if (!e.parentNode) return; var x = letter(); x.dataset.bad = "1"; e.parentNode.replaceChild(x, e); };   // 読めないときは頭文字
     return e;
   }
 
@@ -4922,9 +4985,11 @@
       return askVideos(vs.map(function (it) { return it.k; })).then(function (got) {
         vs.forEach(function (it) {
           var m = { t: Date.now(), href: linkOf(it), ytlive: isLive(got[it.k]) ? "1" : "0" };
-          if (got[it.k]) m.title = got[it.k].snippet.title;
+          var sn = got[it.k] && got[it.k].snippet, old = vidCache[it.k] || {};
+          if (sn) { m.title = sn.title; vidCache[it.k] = { cid: sn.channelId, name: sn.channelTitle, icon: old.icon || "", ts: Date.now() }; }
           apiMemo[key(it)] = m;
         });
+        return vidIcons(vs.map(function (it) { return it.k; }));
       }, function () { bad = bad.concat(vs); }).then(function () { step(vs.length); });
     }).then(function () { return bad; });
   }
@@ -5022,14 +5087,72 @@
     var by = bare();
     roster.forEach(function (pr) { by[pr.id] = pr; });
     Array.prototype.forEach.call(el.roster.querySelectorAll("[data-prid]"), function (row) {
-      if (by[row.dataset.prid]) liveMark(row, by[row.dataset.prid]);
+      var pr = by[row.dataset.prid], ic = row.querySelector("span.ricon:not([data-bad])");
+      if (!pr) return;
+      liveMark(row, pr);
+      if (ic && personIcon(pr)) ic.parentNode.replaceChild(iconEl(pr), ic);      // 頭文字で描いた後にアイコンがわかった分
     });
     paintShots(by);
   }
   setInterval(function () { liveTick(); paintLive(); }, 30000);
   document.addEventListener("visibilitychange", function () { liveTick(); });
 
+  // 見ていた位置。場所（すべて、配信中、ゴミ箱、各リスト）と絞り込みごとに、画面の一番上にあったタイルと、そのずれを覚える。
+  // 高さの数字だけだと、名前を変えて並びが動いた時や、窓の幅が変わった時にずれる。再読み込みの後も使えるよう、タブを閉じるまで残す
+  var seen = { r: {}, w: {} }, seenAt = "", seenT = 0, wallT = [];
+  try { var sp = JSON.parse(sessionStorage.getItem(KEY + "-pos")); if (sp && sp.r && sp.w) seen = sp; } catch (e) {}
+  function placeName() { return JSON.stringify([rView, rList, onLive(), rTagF, rQuery.trim().toLowerCase(), rUi.by, rUi.desc, rUi.manual]); }
+  function topTile(els, y, id) {               // y より下に残っている最初のタイル
+    for (var i = 0; i < els.length; i++) {
+      var b = els[i].getBoundingClientRect();
+      if (b.height && b.bottom > y + 1) return { id: id(els[i]), off: b.top - y };
+    }
+    return {};
+  }
+  function seeRoster() {                       // 今の位置を覚える。登録を開いている間は一覧が無いので、覚えた分をそのまま残す
+    var u = el.roster.querySelector(".rul");
+    clearTimeout(seenT);
+    if (!u || !seenAt || !u.offsetParent) return;
+    if (!u.scrollTop) { delete seen.r[seenAt]; return; }
+    var t = topTile(u.querySelectorAll("[data-prid]"), u.getBoundingClientRect().top, function (x) { return x.dataset.prid; });
+    t.top = u.scrollTop; seen.r[seenAt] = t;
+  }
+  function backRoster(u) {                     // 覚えた位置へ戻す。覚えていなければ一番上
+    seenAt = placeName();
+    var t = seen.r[seenAt], x = null;
+    if (!u.onscroll) u.onscroll = function () { clearTimeout(seenT); seenT = setTimeout(seeRoster, 120); };
+    if (!u.offsetParent) { seenAt = ""; return; }        // 登録を開いている間。隠れた一覧の 0 で上書きしない
+    if (t && t.id) Array.prototype.some.call(u.querySelectorAll("[data-prid]"), function (e) { if (e.dataset.prid === t.id) x = e; return x; });
+    u.scrollTop = t ? t.top : 0;
+    if (x) u.scrollTop += x.getBoundingClientRect().top - u.getBoundingClientRect().top - t.off;
+  }
+  function seeWall() {                         // リストの画面の位置。リストごと
+    if (!el.roster.hidden || wallT.length) return;      // 戻している途中の位置は覚えない
+    var k = curPreset || "";
+    if (!window.scrollY) { delete seen.w[k]; return; }
+    var t = topTile(el.wall.querySelectorAll(".tile"), 0, tkey);
+    t.top = window.scrollY; seen.w[k] = t;
+  }
+  function stopBack() { wallT.forEach(clearTimeout); wallT = []; }
+  function backWall() {                        // 配信中かどうかの判定が済むと並びが詰まるので、少しの間は合わせ直す。人が動かしたらやめる
+    stopBack();
+    var t = seen.w[curPreset || ""], go = function () {
+      if (!el.roster.hidden) return;
+      var x = null;
+      if (t && t.id) Array.prototype.some.call(el.wall.querySelectorAll(".tile"), function (e) { if (tkey(e) === t.id && e.offsetHeight) x = e; return x; });
+      window.scrollTo(0, t ? x ? window.scrollY + x.getBoundingClientRect().top - t.off : t.top : 0);
+    };
+    go();
+    if (t) wallT = [200, 600, 1500, 3000].map(function (ms) { return setTimeout(function () { go(); if (ms === 3000) wallT = []; }, ms); });
+  }
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach(function (n) { window.addEventListener(n, stopBack, { passive: true, capture: true }); });
+  window.addEventListener("pagehide", function () {
+    if (el.roster.hidden) seeWall(); else seeRoster();
+    try { sessionStorage.setItem(KEY + "-pos", JSON.stringify(seen)); } catch (e) {}
+  });
+
   function openRoster() {
+    seeWall();
     rememberView("roster");
     syncRoster();
     rDirty = false;
@@ -5110,6 +5233,7 @@
   }
   function closeRoster() {
     rememberView("");
+    seeRoster(); seenAt = "";
     commitActive();
     if (rGuard) { rGuard = false; rIgnorePop = true; history.back(); }   // 積んだ分を戻しておく
     el.roster.hidden = true;
@@ -5392,6 +5516,7 @@
     });
     list.appendChild(tools); if (tagw) list.appendChild(tagw); list.appendChild(ul);
     body.appendChild(list); R.appendChild(body);
+    backRoster(ul);
     upd();
   }
 
@@ -5510,8 +5635,6 @@
     if (document.getElementById("verdlg").open) paintAbout();
     if (el.roster.hidden) paintWallSide();
     else if (!commitBusy()) {
-      var u = el.roster.querySelector(".rul");
-      if (u && !el.roster.classList.contains("detail")) rScroll = u.scrollTop;      // 人が何もしていない時の描き直しなので、見ている位置を動かさない
       paintRoster();
     }
   }
@@ -5593,6 +5716,8 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [132, ["見ていた位置を覚える。登録を開いて戻った時、タグを付けた時、別のリストや「配信中」から戻った時、再読み込みの後も、同じ所から続けられる", "「配信中」で列を多くした時に、TW・YT の札が名前に重なるのを直した", "「配信中？」で、動画のURLで登録した分のアイコンも取る", "「URL+URL」とつないで貼った時に、1つ目が壊れた名前で入るのを直した", "登録を開いた画面で、配信先をダブルクリックして直せる。入っているリストとタグはそのまま残る"],
+          ["Your place is remembered: after opening an entry, adding a tag, switching lists or Live, or reloading, you return to where you were", "TW and YT no longer cover the name in Live when there are many columns", "“Live now?” also fetches the icons of entries added by video URL", "Fixed a broken first name when two URLs were pasted joined with +", "Double-click a channel on an entry’s page to edit it. Its lists and tags are kept"]],
     [131, ["「配信中」でも、列の数を選べる。左の列の「見た目」にあり、リストと同じ数を使う", "新しい版の知らせが出た時に、「すべて」の見ている位置が一番上に戻るのを直した"],
           ["Columns can be chosen in Live too, under Appearance in the sidebar. The number is shared with your lists", "All no longer jumps to the top when the new version notice appears"]],
     [130, ["スマートフォンなどの狭い画面でも、リストの列の数を選べる。広い画面とは別に覚える"],
@@ -5600,9 +5725,7 @@
     [129, ["「配信中」の一覧で、YouTube の画面だけが縦に長く出ていたのを直した", "「配信中 N件」にカーソルを合わせると、文字が見えなくなるのを直した"],
           ["Fixed YouTube screens being shown too tall in Live", "Fixed the text of “N live” vanishing under the pointer"]],
     [128, ["「このバージョンについて」は、枠の外を押しても閉じる。変更点は新しい5つだけを出す", "左の列に「配信中」を加えた。今配信している登録だけを、画面つきで並べる。「配信中 N件」を押しても開く。調べ直しは隣の丸い矢印", "ダイアログを Esc で閉じた時に、後ろの「すべて」まで閉じるのを直した"],
-          ["Click outside About this version to close it. It now lists only the five latest versions", "Added Live to the sidebar: only the entries streaming now, with their screens. “N live” in All opens it too. The round arrow beside it checks again", "Closing a dialog with Esc no longer closes All behind it"]],
-    [127, ["「すべて」に「配信中？」を追加した。押すと、登録した YouTube を1回調べ、配信中の YT を光らせる"],
-          ["Added “Live now?” to All. Press it to check every registered YouTube channel once and light up YT for the live ones"]]
+          ["Click outside About this version to close it. It now lists only the five latest versions", "Added Live to the sidebar: only the entries streaming now, with their screens. “N live” in All opens it too. The round arrow beside it checks again", "Closing a dialog with Esc no longer closes All behind it"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -5762,8 +5885,8 @@
     dataMsg(F("dpApplied", rList, its.length) + (bad.length ? " " + badNote(bad) : ""));
   }
   function goView(view, list) {                // 左の列で場所を移る
-    commitActive();
-    rView = view; rList = list; rPick = {}; rScroll = 0; rTagF = ""; rData = ""; dataMsg("");
+    commitActive(); seeRoster();
+    rView = view; rList = list; rPick = {}; rTagF = ""; rData = ""; dataMsg("");
     el.roster.classList.remove("detail");
     paintRoster();
   }
@@ -5775,8 +5898,9 @@
       if (name !== curPreset) { commitActive(); rDirty = false; }   // すぐ読み込み直すので、閉じるときの作り直しは省く
       closeRoster();
     }
+    seeWall();
     if (name !== curPreset) loadPreset(name, true);
-    window.scrollTo(0, 0);
+    backWall();
   }
   function paintWallSide() {
     var w = document.getElementById("wallnav");
@@ -5818,7 +5942,11 @@
       return d;
     };
     var lv = onLive();
-    item("sall", "all", T("allChannels"), roster.length, !wall && !rView && !rList && !lv, function () { rLive = false; at("", ""); if (wall) paintRoster(); });
+    item("sall", "all", T("allChannels"), roster.length, !wall && !rView && !rList && !lv, function () {
+      var u = el.roster.querySelector(".rul");
+      if (!wall && !rView && !rList && !onLive() && u && u.offsetParent) u.scrollTop = 0;      // もう開いている時に押したら、一番上へ
+      rLive = false; at("", ""); if (wall) paintRoster();
+    });
     if (canAsk().any) item("slive", "live", T("live"), wall ? null : roster.filter(liveSrc).length, !wall && lv, function () {      // 自分のリストとは別の、今の分だけの一覧
       rLive = true; shotT = Date.now(); rView = ""; at("", ""); if (wall) goView("", "");
     });
@@ -5865,6 +5993,7 @@
   var rTagsOpen = false;                       // タグの帯を広げているか
   var rData = "", rMsgT = 0;                   // ⋮ から開いた欄：export / text / ch
   function paintRoster() {
+    seeRoster(); seenAt = "";
     var R = el.roster, dp = document.getElementById("datapane");
     if (rData === "text" && !rList) rData = "";
     dp.hidden = !rData || !!rView;
@@ -5916,7 +6045,7 @@
     var pall = mk("button", "rpickall", T("pickAll")); pall.type = "button"; pall.title = T("pickAllTip");
     pall.onclick = function () {                // 一覧に出ている人をすべて選ぶ（絞り込み中なら絞り込んだ人だけ）
       shown.forEach(function (pr) { rPick[pr.id] = true; });
-      fillList(); updPick();
+      rFill();
     };
     var ptag = mk("input", "rpicktag"); ptag.placeholder = T("rtagPh"); ptag.setAttribute("list", "rtagdl"); ptag.setAttribute("aria-label", T("rtagPh"));
     var ptagb = mk("button", "", T("rtagPut")); ptagb.type = "button";
@@ -6084,7 +6213,7 @@
       save(); paintRoster();
     };
     var fillList = function () {
-      var lv = onLive(), lines = rUi.mode === "list" && !lv, top = ul.scrollTop;
+      var lv = onLive(), lines = rUi.mode === "list" && !lv;
       ul.textContent = ""; shown = [];
       ul.classList.toggle("lines", lines); ul.classList.toggle("lives", lv);
       liveKey = lv ? liveIds() : "";
@@ -6180,15 +6309,14 @@
               row.appendChild(nt);
             }
           }
-          row.onclick = function () { rScroll = ul.scrollTop; rSel = pr; R.classList.add("detail"); paintRoster(); focusName(); };
+          row.onclick = function () { seeRoster(); rSel = pr; R.classList.add("detail"); paintRoster(); focusName(); };
           ul.appendChild(row);
         });
       if (lv && !shown.length) ul.appendChild(mk("div", "rempty", T("askNone")));
-      if (top) ul.scrollTop = top;
       liveTick();
     };
-    rFill = function () { fillList(); updPick(); };
-    q.oninput = function () { rQuery = q.value; fillList(); updPick(); };
+    rFill = function () { seeRoster(); fillList(); updPick(); backRoster(ul); };
+    q.oninput = function () { seeRoster(); rQuery = q.value; fillList(); updPick(); backRoster(ul); };
     var add = mk("button", "", T("rosterAdd")); add.type = "button";
     var bulk = mk("textarea", "rbulk"); bulk.rows = 1; bulk.spellcheck = false; bulk.placeholder = T("bulkPh"); bulk.setAttribute("aria-label", T("bulkPh"));
     var askPaste = function (typed, people) {    // 貼った文の人が、同じ名前で配信先が違う時。先に聞いてから、残りの文を読む
@@ -6212,7 +6340,7 @@
       var named = first;                         // 名前とURLを書いた文なら、名前ごとに1人にまとめる
       var toks = (named ? named.rest : raw).split(/\s+/), rest = [], joins = [], bad = named ? named.bad : [];
       toks.forEach(function (t) {
-        if (t.indexOf("+") > 0 && !/^https?:/i.test(t)) {
+        if (t.indexOf("+") > 0 && (!/^https?:/i.test(t) || /\+https?:\/\//i.test(t))) {      // 「URL+URL」も同じ人
           var g = [];
           t.split("+").forEach(function (x) { if (x) g = g.concat(parse(x, bad)); });
           if (g.length > 1) joins.push(g); else rest.push.apply(rest, t.split("+").filter(function (x) { return x && bad.indexOf(x) < 0; }));
@@ -6491,6 +6619,32 @@
         ch.appendChild(mk("span", "pf " + (it.p === "tw" ? "tw" : "yt"), it.p === "tw" ? "TW" : "YT"));
         var a = mk("a", "", it.k + (it.p === "yt" ? " \u25b6" : ""));
         a.href = srcUrl(it); a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.title = T("srcEditTip");
+        var ct = 0;                                 // 1回押しは少し待ってから開く（ダブルクリックの編集と分けるため）
+        a.onclick = function (e) {
+          if (e.ctrlKey || e.metaKey || e.shiftKey || !e.detail) return;      // 別の開き方とキー操作は、そのまま
+          e.preventDefault();
+          if (ct) { clearTimeout(ct); ct = 0; edit(); return; }      // 指で2回押した時も拾えるよう、dblclick に頼らない
+          ct = setTimeout(function () { ct = 0; window.open(a.href, "_blank", "noopener,noreferrer"); }, 350);
+        };
+        var edit = function () {                    // 2回押しで文言を直接編集（Enterで確定、Escで戻す）
+          var ed = mk("input", "rtagedit srcedit"); ed.value = it.k; ed.setAttribute("aria-label", T("srcEditTip"));
+          ed.spellcheck = false; ed.setAttribute("autocapitalize", "off");
+          var done = false;
+          var fin = function (ok) {
+            if (done) return; done = true;
+            if (ok) editSrc(pr, it, ed.value); else paintRoster();
+          };
+          ed.onkeydown = function (ev) {
+            if (ev.isComposing) return;
+            if (ev.key === "Enter") { ev.preventDefault(); fin(true); }
+            else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); fin(false); }
+          };
+          ed.onblur = function () { fin(true); };
+          ch.draggable = false;                     // 文字を選ぶ動きを、並べ替えにしない
+          ch.replaceChild(ed, a);
+          ed.focus(); ed.select();
+        };
         ch.appendChild(a);
         var x = mk("span", "x", "\u00d7"); x.title = T("srcDelTip");
         x.onclick = function () { delSrc(pr, it); };
@@ -6667,7 +6821,7 @@
     }
     body.appendChild(list); body.appendChild(det);
     main.appendChild(body);
-    if (!R.classList.contains("detail")) ul.scrollTop = rScroll;   // 詳細から戻ったら元の位置へ
+    backRoster(ul);
   }
   el.roster.addEventListener("click", function (e) {
     if (!e.target.closest || !e.target.closest(".dd")) closeRosterMenus();
