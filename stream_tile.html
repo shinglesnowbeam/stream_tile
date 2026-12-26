@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 139 -->
+<!-- stream-tile-version: 140 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-kgS3cLjM2a3O9es/znJR4VpuJekPolhta/a/9g1K+9Q=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-aGk+bMGSeqE1JpZ217MMLojH6aV+n9YJ4KI8jBN2yuU=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -545,6 +545,7 @@
   }
   @container (max-width: 130px) {              /* 選ぶ丸と札を小さくし、札は横に並べて、画面と名前に重ならないようにする */
     #roster .rrow.rlive input.rpick { width: 16px; height: 16px; top: 4px; left: 4px; }
+    #roster .rrow.rlive .rpick::before { left: -6px; top: -6px; width: 32px; height: 32px; }
     #roster .rrow.rlive .rpf { flex-direction: row; top: 4px; right: 4px; gap: 2px; }
     #roster .rrow.rlive .rpf a { font-size: 8px; line-height: 12px; padding: 0 2px; }
     #roster .rrow.rlive .rpf a.live::after { text-shadow: 0 0 2px #fff; }
@@ -555,6 +556,7 @@
   @container (max-width: 80px) {
     #roster .rrow .rlnm .ricon { display: none; }
     #roster .rrow.rlive input.rpick { width: 12px; height: 12px; border-width: 1px; top: 2px; left: 2px; }
+    #roster .rrow.rlive .rpick::before { left: -4px; top: -4px; width: 24px; height: 26px; }
     #roster .rrow.rlive .rpf { top: 2px; right: 2px; gap: 1px; }
     #roster .rrow.rlive .rpf a { font-size: 7px; line-height: 10px; padding: 0 1px; }
     #roster .rrow .rlnm { padding: 3px 4px; }
@@ -631,6 +633,11 @@
   #roster .rpicknote:empty { display: none; }
   #roster input.rpick { padding: 0; box-sizing: border-box; flex: none; appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #8a8a93; background: var(--b3); margin: 0; display: grid; place-content: center; cursor: pointer; }
   #roster .rpick:hover { border-color: var(--l1); }
+  /* 選ぶ丸は、見た目より広く押せる。タイルは左上の角からアイコンの手前まで、リスト表示は行の高さいっぱい */
+  #roster .rpick::before { content: ""; position: absolute; cursor: pointer; }
+  #roster .rrow .rpick::before { left: -8px; top: -8px; width: 46px; height: 56px; }
+  #roster .rline > .c-ck { position: relative; overflow: visible; align-self: stretch; display: flex; align-items: center; }
+  #roster .rline .rpick::before { inset: -6px -6px -6px -8px; }
   #roster input.rpick:checked { background: var(--b4); border-color: var(--l1); }
   #roster .rpick:checked::after { content: ""; width: 5px; height: 9px; border: solid var(--l2); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
   #roster .rrow.picked { background: var(--b5); border-color: var(--l1); box-shadow: inset 0 0 0 1px var(--l1); }
@@ -945,6 +952,7 @@
     #roster .rul { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); padding: 0 8px 12px; }
     #roster .rrow { padding: 9px 5px 6px; gap: 2px; }
     #roster .rrow .ricon { width: 36px; height: 36px; font-size: 16px; }
+    #roster .rrow .rpick::before { width: 38px; height: 48px; }
   }
 </style>
 </head>
@@ -4526,6 +4534,7 @@
     });
     if (presetOf(curPreset)) {
       row(T("organize"), "", function () { var n = curPreset; openRoster(); goView("", n); }, null).className += " ddfoot";
+      row(T("mRename"), "", function () { renameList(curPreset); }, null).classList.add("lren");
       row(T(inArc(presetOf(curPreset)) ? "arcOut" : "arcIn"), "", function () { setArc(curPreset, !inArc(presetOf(curPreset))); }, null).classList.add("larc");
     }
     if (curPreset && presetOf(curPreset)) {
@@ -5869,6 +5878,7 @@
       "<p>列の数、自動更新、オフラインを隠す、タイトル条件は、リストを開いた時の左の列「表示の設定」にある。Twitch のタイルの「一時的に隠す」は、そのリストだけで12時間続く。リストを移っても、再読み込みしても残り、タイルの下の「隠したタイル」で名前を押すと戻る。左の列を閉じていても、上のリスト名を押すと別のリストへ移れる。リストは左の列でドラッグすると順番が変わり、ゴミ箱に落とすとリストだけが消え、登録は「すべて」に残る。登録のパネルを「すべて」からゴミ箱に落とすと、全リストからも外れる。</p>",
       "<p>見出しの横の「リスト：すべて」でリストを選ぶと、そのリストに入っている登録だけが並ぶ。「配信中」でも使え、タグや検索と重ねられる。</p>",
       "<p>「すべて」では、配信中の TW・YT の文字が光る。TW・YT を押すと、その人の配信ページが開く。光るのは、左の列の「見た目」にある「配信中を光らせる」で切れる。Twitch は開いている間に3分ごとに確かめる。YouTube は確認に API の割り当てを使うため、自動では調べない。右上の「配信中？」を押すと、登録した YouTube を1回調べる。10分以内に調べた分は飛ばす。調べ終わると「配信中 N件」に変わり、押すと配信中だけを画面つきで並べる。左の列の「配信中」でも同じ一覧が開く。画面を押すと配信、名前を押すと登録が開く。もう一度押すと元の一覧に戻る。隣の丸い矢印で調べ直す。使うユニットの目安は、ボタンにカーソルを合わせると出る。結果はリストで調べた分と共通で、20分（API更新間隔の方が長ければその時間）使う。光っていなくても、配信していないとは限らない</p>",
+      "<p>リストの名前は、上のリスト名を押したメニューの「名前を変更」で変える。「すべて」では、絞り込みでリストを選んでから、同じ欄の一番下の「名前を変更」を選ぶ。付けたタグや並びはそのまま残る。</p>" +
       "<p>使わなくなったリストは、左の列の「アーカイブ」へドラッグするとしまえる。リスト名のメニューの「アーカイブに移動」でもよい。中身とタグはそのまま残り、行き先の一覧、絞り込み、タイルの下のリスト名には出なくなる。「アーカイブ」を押すと中が開き、リストを外へドラッグすると戻る。</p>",
       "<h3>リストのタグ</h3>",
       "<p>タグは、タイルの「＋」か、「すべて」で登録を開いた画面の「リストのタグ」から付ける。タイルにタグを付けると、リストの上にタグの帯が出る。帯の下のつまみを押すか上に引くと、帯が畳まれる。もう一度押すか、下に引くと戻る。絞り込みに使っているタグは、帯を畳んでも残る。名前の変更、削除、追加は、右端の「編集」から行う。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。Twitch と YouTube の両方があるリストでは、TW と YT の札も並ぶ。タグと一緒に選ぶと、両方に当てはまるタイルだけになる。「タグ順に並べ替え」では、TW と YT を先頭に置くと配信先で分かれ、タグの後ろに置くとタグごとにまとまる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。並びはその場で保存される。同じ「＋」のメニューの下に「リストから外す」がある。再生中や、再生できない枠でも使える。前の並びにするには、別のリストへ移る前に「元の順に戻す」を押す。</p>",
@@ -5911,6 +5921,7 @@
       "<p>Columns, auto refresh, hiding offline tiles and the title filter are under “Display settings” in the sidebar while a list is open. “Hide for now” on a Twitch tile lasts 12 hours in that list, even after switching lists or reloading. Click the name under the tiles to bring it back. You can also switch lists from the list name at the top, even with the sidebar closed. Drag lists in the sidebar to reorder them, or onto the trash to remove only the list; its entries stay in All. Dropping entry tiles from All onto the trash removes them from every list too.</p>",
       "<p>Pick a list next to the heading (“List: all”) to show only the entries in that list. It works in Live too, and together with tags and search.</p>",
       "<p>In All, the letters TW or YT glow while that channel is live. Press TW or YT to open that channel. Turn the glow off with “Glow when live” under “Appearance” in the sidebar. Twitch is checked every 3 minutes while All is open. Checking YouTube uses API quota, so it is not automatic: press “Live now?” at the top right to check every registered YouTube channel once. The button then reads “N live”: press it, or Live in the sidebar, to see only the live ones with their screens (press a screen for the stream, a name for the entry), and again to go back. The round arrow checks again. Channels checked in the last 10 minutes are skipped, and the button’s tooltip shows the approximate units. Results are shared with your lists and kept for 20 minutes, or for the API interval if that is longer. A channel that does not glow may still be live.</p>",
+      "<p>To rename a list, press its name at the top and choose “Rename list”. In All, pick the list in the list filter, then choose “Rename list” at the bottom of the same box. Its tags and order are kept.</p>" +
       "<p>Drag a list you no longer use onto Archive in the sidebar, or choose “Move to archive” in the list name menu. Its entries and tags are kept, but it no longer appears in list pickers, filters or the labels on tiles. Press Archive to open it, and drag a list out to bring it back.</p>",
       "<h3>Tags in a list</h3>",
       "<p>Add tags with + on a tile, or under “Tags in lists” on an entry’s page in All. Once a tile has a tag, a tag band appears at the top of the list. Press the handle below the band, or drag it up, to fold the band. Press it again or drag it down to bring it back. Tags you are filtering by stay visible when the band is folded. Use “Edit” at the right end to rename, delete or add tags. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. Lists with both Twitch and YouTube also get TW and YT chips; combined with a tag, they show only tiles that match both. For “Sort by tag”, put TW and YT first to split by platform, or after the tags to group by tag. “Sort by tag” in Display settings arranges the tiles in that order. The same + menu on a tile has “Remove from list” at the bottom; it works while a tile is playing or cannot play. The order is saved at once; to go back, press “Undo sort” before leaving the list.</p>",
@@ -6060,6 +6071,8 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [140, ["リストの名前を、上のリスト名のメニューと、「すべて」のリストの絞り込みの欄からも変えられる", "タイルを選ぶ丸を、周りの余白でも押せるようにした", "登録を開いて「すべて」へ戻ると、選んだタイルと絞り込みが解除されていたのを直した"],
+          ["Rename a list from the list name menu at the top, or from the list filter in All", "The circle that selects a tile can be pressed in the space around it too", "Fixed: opening an entry and going back to All cleared the selected tiles and the filter"]],
     [139, ["タグの帯を畳むと、つまみが一番上の行の真ん中に収まり、その分だけ画面が広く使える。空きが足りない幅では、今まで通り行の下に出る"],
           ["When the tag band is folded, its handle moves into the middle of the top row to save space. If there is not enough room it stays below the row"]],
     [138, ["使わなくなったリストを、左の列の「アーカイブ」にしまえる。ドラッグか、リスト名のメニューで出し入れする", "タグの帯のつまみを、周りの余白でも押せるようにした。すぐ上のタグを間違えて押しにくくなる", "指でつまみを押した時に、帯の開閉で指の下に来たタグやタイルまで押されるのを直した"],
@@ -6067,9 +6080,7 @@
     [137, ["タグの帯を、下端のつまみで畳める。押すか、上下に引く。リスト、「すべて」、「配信中」で使える。「1段に畳む」などのボタンは無くした", "再読み込みすると、リストの画面のテーマと色が既定に戻って見えたのを直した"],
           ["Fold the tag band with the handle at its bottom edge: press it, or drag it up or down. Works in lists, All and Live, and replaces the one-row band", "Fixed: after a reload, a list showed the default theme and color instead of the ones you chose"]],
     [136, ["「すべて」と「配信中」で、リストを選んで、そのリストに入っている登録だけを出せる", "このファイルに元から入っているスクリプトだけを動かすようにした。外から紛れ込んだスクリプトは、ブラウザが止める"],
-          ["In All and Live, pick a list to show only the entries in it", "Only the scripts that ship with this file can run. The browser blocks any script that slips in from elsewhere"]],
-    [135, ["ブラウザの保存容量がいっぱいで保存できない時に、知らせを出す。インポートが入り切らない時は取りやめて、元の状態に戻す", "壊れたファイルや大きすぎるファイルをインポートした時に、途中で止まらず理由を出す", "外から読み込んだ名前から、見た目を変える制御文字を除く"],
-          ["You are told when the browser’s storage is full and a change could not be saved. An import that does not fit is cancelled and undone", "Damaged or oversized files are refused with a reason instead of stopping midway", "Control characters that disguise names are removed from imported data"]]
+          ["In All and Live, pick a list to show only the entries in it", "Only the scripts that ship with this file can run. The browser blocks any script that slips in from elsewhere"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -6202,13 +6213,16 @@
   function renameList(old) {
     var nm = (prompt(T("mRename"), old) || "").trim(), p = presetOf(old);
     if (!nm || nm === old || !p) return;
-    if (presetOf(nm)) { rNote = dupNote(nm); paintRoster(); return; }
+    var wall = el.roster.hidden;               // 配信画面のリスト名のメニューからも呼ばれる
+    if (presetOf(nm)) { if (wall) msgRaw(dupNote(nm)); else { rNote = dupNote(nm); paintRoster(); } return; }
     p.name = nm;
     [tagSets, findSets, findNow].forEach(function (m) { if (m[old]) { m[nm] = m[old]; delete m[old]; } });   // リストのタグと検索履歴も付いていく
     hidEdit(function (o) { if (o[old]) { o[nm] = o[old]; delete o[old]; } });
     trash.forEach(function (t) { if (t.lists && t.lists[old]) { t.lists[nm] = t.lists[old]; delete t.lists[old]; } });
-    rList = nm;
-    fillPresets(curPreset === old ? nm : undefined); save(); paintRoster();
+    if (rList === old) rList = nm;
+    if (rListF === old) rListF = nm;
+    fillPresets(curPreset === old ? nm : undefined); save();
+    if (!wall) paintRoster();
   }
   function openPane(name) {
     rData = name; dataMsg("");
@@ -6229,9 +6243,11 @@
     paintRoster();
     dataMsg(F("dpApplied", rList, its.length) + (bad.length ? " " + badNote(bad) : ""));
   }
-  function goView(view, list) {                // 左の列で場所を移る
+  function goView(view, list, back) {          // 左の列で場所を移る。back：登録を閉じて元の一覧へ戻るだけの時。絞り込みも残す
     commitActive(); seeRoster();
-    rView = view; rList = list; rPick = {}; rTagF = ""; rListF = ""; rData = ""; dataMsg("");
+    if (!(el.roster.classList.contains("detail") && view === rView && list === rList)) rPick = {};   // 登録を開いて戻っただけなら、選んだ分を残す
+    if (!back) { rTagF = ""; rListF = ""; }
+    rView = view; rList = list; rData = ""; dataMsg("");
     el.roster.classList.remove("detail");
     paintRoster();
   }
@@ -6387,7 +6403,7 @@
       head.appendChild(c);
     };
     var gt = function () { head.appendChild(mk("span", "crumb rnav", "›")); };
-    crumb("rlab", T("allLabel"), detail || rView || rList || rLive ? function () { rLive = false; goView("", ""); } : null);
+    crumb("rlab", T("allLabel"), detail || rView || rList || rLive ? function () { var back = detail && !rView && !rList && !onLive(); rLive = false; goView("", "", back); } : null);
     if (rView) { gt(); crumb("rcur", T(rView === "help" ? "helpLabel" : "trashLabel")); }
     else if (onLive()) { gt(); crumb("rcur", T("live"), detail ? function () { R.classList.remove("detail"); paintRoster(); } : null); }
     else if (rList) { gt(); crumb("rcur", rList, detail ? function () { R.classList.remove("detail"); paintRoster(); } : null); }
@@ -6400,8 +6416,15 @@
       [["", T("lfAll")]].concat(liveLists().map(function (p) { return [p.name, p.name]; }), [["\u0000none", T("lfNone")]]).forEach(function (o) {
         var op = mk("option", "", o[1] + (o[0] ? " " + pool.filter(function (pr) { return lf(pr, o[0]); }).length : "")); op.value = o[0]; ls0.appendChild(op);
       });
+      if (presetOf(rListF)) {                  // リストを選んでいる間は、一番下からそのリストの名前を変えられる
+        ls0.appendChild(document.createElement("hr"));
+        ls0.appendChild(new Option(T("mRename"), "\u0000ren"));
+      }
       ls0.value = rListF;
-      ls0.onchange = function () { seeRoster(); rListF = ls0.value; paintRoster(); };
+      ls0.onchange = function () {
+        if (ls0.value === "\u0000ren") { ls0.value = rListF; renameList(rListF); return; }
+        seeRoster(); rListF = ls0.value; paintRoster();
+      };
       head.appendChild(ls0);
     }
     if (rView === "help") { paintHelp(main, head); main.appendChild(dp); main.insertBefore(dm, head.nextSibling); return; }

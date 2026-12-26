@@ -75,7 +75,8 @@ More detail is on the **Help** page in the sidebar.
 
 ### Lists
 
-- Switch lists from the sidebar or from the list name at the top
+- Switch lists from the sidebar or from the list name at the top. The same menu
+  renames the list (in All, use the list filter)
 - The order, the channels in the list and the title filter are saved as soon as
   you change them
 - Tags: add them with **+** on a tile, or under **Tags in lists** on an entry's page in
