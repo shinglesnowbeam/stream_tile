@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 140 -->
+<!-- stream-tile-version: 141 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-aGk+bMGSeqE1JpZ217MMLojH6aV+n9YJ4KI8jBN2yuU=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-PqM7d6nRxIpDELeyKHn3owVxbtGbfb28wO50pell1wc=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -310,6 +310,20 @@
   body:not(.sent) header:not(:has(.wgrip)):has(+ #walltags.bare:not([hidden])) { border-bottom-color: transparent !important; }   /* 畳んだ時は、一番上の行とつまみを1つの帯に見せる */
   @media (any-pointer: coarse) { .wgrip { height: 40px; } .tgrip span { margin-top: 12px; } }      /* タッチ画面付きのノートPCなど。指でも押せる高さにする */
   @media (pointer: coarse) { .wgrip { height: 44px; } .tgrip span { height: 22px; line-height: 22px; border-radius: 11px; padding: 0 18px; margin-top: 11px; } }
+  /* 狭い画面で帯を畳んでいる時は、下へ送るとつまみだけを残し、上へ戻すと残りの行も出す。over = この動きを使う間、slim = つまみだけの間。--wh と --hh は、隠す行の高さ */
+  body.wover header { position: sticky; top: 0; transition: top .18s; }
+  body.wover #wfold { position: sticky; top: var(--wh); z-index: 9; transition: top .18s; }
+  body.wover.wslim header { top: calc(-1 * var(--wh)); }
+  body.wover.wslim #wfold { top: 0; }
+  /* 「すべて」は一覧の中だけが送られる。一覧の枠を先に上の行の裏まで広げておき、見える範囲だけを変えるので、中の位置は動かない */
+  #roster.over .rul { margin-top: calc(-1 * var(--hh)); padding-top: calc(var(--pt, 2px) + var(--hh)) !important; clip-path: inset(var(--hh) 0 0 0); scroll-padding-top: var(--hh); transition: clip-path .18s; }
+  #roster.over .rlhead { top: var(--hh); transition: top .18s; }
+  #roster.over .rmain > :not(.rbody), #roster.over .rlist > :not(.rul) { position: relative; z-index: 1; transition: transform .18s; }   /* z-index：一覧の枠が裏まで広がっている分、近くを押した指がタイルに取られないように、手前に置く */
+  #roster.over .rmain > .rhead { z-index: 2; }
+  #roster.over.slim .rul { clip-path: inset(0); }
+  #roster.over.slim .rlhead { top: 0; }
+  #roster.over.slim .rmain > :not(.rbody), #roster.over.slim .rlist > :not(.rul) { transform: translateY(calc(-1 * var(--hh))); }
+  @media (prefers-reduced-motion: reduce) { body.wover :is(header, #wfold), #roster.over :is(.rul, .rlhead, .rmain > *, .rlist > *) { transition: none !important; } }
   #walltags .wtb { position: absolute; top: 6px; right: 8px; display: flex; gap: 6px; }
   #walltags .wtb button { font-size: 12px; line-height: inherit; padding: 2px 10px; border-radius: 12px; }
   #walltags[hidden] { display: none; }
@@ -503,10 +517,10 @@
   #roster .rhead .crumb { color: var(--rsub); margin: 0 -4px 0 -6px; }
   #roster .rhead .rnote2 { color: var(--f1); font-size: 12px; }
   #roster .rhead .rcount { color: var(--rsub); }
-  #roster .rhead .rlistf { max-width: 170px; min-width: 0; text-overflow: ellipsis; }
+  #roster .rhead .rlistf { max-width: 170px; min-width: 0; text-overflow: ellipsis; field-sizing: content; }   /* 幅は、一番長いリスト名でなく、選んでいる名前に合わせる */
   #roster .rhead .rlistf.on { background: #5c7ed4; border-color: #b9ceff; color: #fff; }
   #roster .rhead .rlistf option { background: var(--rpanel); color: var(--rfg); }
-  @media (max-width: 760px) { #roster .rhead .rlistf { max-width: 104px; } }
+  @media (max-width: 760px) { #roster .rhead .rlistf { max-width: min(140px, 100vw - 200px); } }
   /* 開いた直後は人をタイルで並べる。押すと詳細に切り替わる */
   #roster .rbody { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   #roster .rlist { flex: 1; display: flex; flex-direction: column; min-height: 0; }
@@ -666,7 +680,7 @@
   #roster .rview:first-child { border-radius: 4px 0 0 4px; }
   #roster .rview:last-child { border-radius: 0 4px 4px 0; margin-left: -1px; }
   #roster .rview.on { background: var(--b7); border-color: var(--l4); }
-  #roster .rul.lines { display: block; padding-top: 0; }
+  #roster .rul.lines { display: block; padding-top: 0; --pt: 2px; }
   #roster .rline { display: grid; grid-template-columns: 28px 36px minmax(120px, 2fr) minmax(80px, 1.2fr) 70px minmax(80px, 1.5fr) minmax(80px, 2fr);
           align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--l5); cursor: pointer; min-width: 0; }
   #roster .rline > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -789,8 +803,8 @@
   body.hasbg.rosteropen #roster .rtagwrap { background: var(--veil); border-top: 1px solid var(--vline); padding: 6px 12px; }
   body.hasbg.rosteropen #roster .rlist .wgrip { background: var(--veil); }
   body.hasbg.rosteropen #roster .rtagwrap.bare + .wgrip { border-top: 1px solid var(--vline); }
-  body.hasbg.rosteropen #roster .rul { padding-top: 8px; }
-  body.hasbg.rosteropen #roster .rul.lines { padding: 0 0 16px; border-top: 1px solid var(--vline); }   /* 表の周りにすき間を残さない */
+  body.hasbg.rosteropen #roster .rul { padding-top: 8px; --pt: 8px; }
+  body.hasbg.rosteropen #roster .rul.lines { --pt: 0px; padding: 0 0 16px; border-top: 1px solid var(--vline); }   /* 表の周りにすき間を残さない */
   body.hasbg.rosteropen #roster .rul.lines .rline { padding-left: 18px; padding-right: 18px; }
   body.hasbg.rosteropen #roster .rrow:not(.picked, .drop) { background: color-mix(in srgb, var(--b3) var(--tilebg, 66%), transparent); }
   /* 配信中の配信先は、TW・YT の文字が光り、札の色の光が周りにあふれているように見せる。光は同じ文字を上に重ねて作り、その濃さだけをゆるく動かす（描き直しが起きず軽い） */
@@ -949,7 +963,7 @@
   .crumb { color: var(--sub); margin: 0 2px 0 -2px; }
   .dditem.ddall { border-bottom: 1px solid var(--line); font-weight: 600; }
   @media (max-width: 430px) {
-    #roster .rul { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); padding: 0 8px 12px; }
+    #roster .rul { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); padding: 0 8px 12px; --pt: 0px; }
     #roster .rrow { padding: 9px 5px 6px; gap: 2px; }
     #roster .rrow .ricon { width: 36px; height: 36px; font-size: 16px; }
     #roster .rrow .rpick::before { width: 38px; height: 48px; }
@@ -2370,7 +2384,43 @@
   function dockWall() {
     var g = document.getElementById("wfold"), box = document.getElementById("walltags");
     if (el.roster.hidden && !g.firstChild.classList.contains("drag")) dockGrip(g, document.querySelector("header > .row"), box, wFold && !box.hidden);
+    var on = wFold && !box.hidden && el.roster.hidden && !g.classList.contains("dock") && narrow.matches, c = document.body;
+    if (el.roster.hidden) {
+      if (on) c.style.setProperty("--wh", document.querySelector("header").offsetHeight + "px");
+      c.classList.toggle("wover", on); if (!on || !window.scrollY) c.classList.remove("wslim");
+    }
   }
+  // 狭い画面で送っている向きを見て、つまみだけにするか（set(true)）、全部出すかを決める。
+  // 人が送った時だけ動かす。描き直しや、覚えた位置へ戻す動きでは変えない
+  var narrow = window.matchMedia("(max-width: 760px)"), slimT = 0;
+  ["touchmove", "wheel", "keydown"].forEach(function (n) { window.addEventListener(n, function () { slimT = Date.now(); }, { passive: true, capture: true }); });
+  function slimmer(set) {
+    var last = 0, from = 0, down = false;
+    return function (y, min) {                 // y = 送った量、min = これより上では必ず全部出す
+      var d = y - last, now = Date.now();
+      last = y;
+      if (y <= min) { from = y; set(false); return; }
+      if (now - slimT > 400) { from = y; return; }
+      slimT = now;                             // 指を離した後の、流れている間も続きとみなす
+      if (d && d > 0 !== down) { down = d > 0; from = y - d; }
+      if (Math.abs(y - from) >= 10) set(down);
+    };
+  }
+  var wallSlim = slimmer(function (v) { document.body.classList.toggle("wslim", v && document.body.classList.contains("wover")); });
+  var rSlim = slimmer(function (v) { el.roster.classList.toggle("slim", v && el.roster.classList.contains("over") && !el.roster.querySelector(".rhead.picking")); });
+  document.addEventListener("focusin", unslim); document.addEventListener("input", unslim);
+  function unslim(e) {                         // 隠れた行の欄にキーボードで移った時や、文字を打った時は出す
+    if (!e.target.closest || e.target.closest(".wgrip, .rul")) return;
+    if (e.target.closest("header")) document.body.classList.remove("wslim"); else if (e.target.closest("#roster .rmain")) el.roster.classList.remove("slim");
+  }
+  function overRoster(head, g, u, shut) {
+    var R = el.roster, on = shut && narrow.matches && !g.classList.contains("dock") && document.getElementById("datapane").hidden && !!u.offsetParent;
+    var h = on ? Math.round(g.getBoundingClientRect().top - head.getBoundingClientRect().top) : 0;
+    if (on) R.style.setProperty("--hh", h + "px");
+    R.classList.toggle("over", on);
+    if (!on || u.scrollTop <= h || head.classList.contains("picking")) R.classList.remove("slim");
+  }
+  function listTop(u) { return u.getBoundingClientRect().top + (el.roster.classList.contains("over") ? parseFloat(el.roster.style.getPropertyValue("--hh")) || 0 : 0); }      // 一覧の見える範囲の上端
   var foldY = 0;                               // 下へ送った所から帯を開いた時の、元の位置。絞り込まずに畳んだら、そこへ戻す
   function setFold(on) {
     var y = on && !wTagF.length && window.scrollY < 40 ? foldY : 0;
@@ -2446,8 +2496,9 @@
   // 件数の文字の長さや窓の幅で空きが変わるので、そのつど置き直す
   var dockRO = new ResizeObserver(function () { dockWall(); }), rDock = null, rDockRO = new ResizeObserver(function () { if (rDock) rDock(); });
   Array.prototype.forEach.call(document.querySelectorAll("header > .row, header > .row > *"), function (x) { dockRO.observe(x); });
+  dockRO.observe(document.querySelector("header"));      // エラーの行が出ると高さが変わる
   wireGrip(document.querySelector("#wfold button"), document.getElementById("walltags"), { shut: function () { return wFold; }, set: setFold, fit: fitWallTags });
-  window.addEventListener("scroll", function () { document.body.classList.toggle("sent", window.scrollY > 0); }, { passive: true });
+  window.addEventListener("scroll", function () { document.body.classList.toggle("sent", window.scrollY > 0); if (el.roster.hidden) wallSlim(window.scrollY, 0); }, { passive: true });
   new ResizeObserver(function () { if (document.getElementById("walltags").clientWidth !== wTagW) fitWallTags(); }).observe(document.getElementById("walltags"));
   function dragTag(box, c) {                   // マウスでも指でも同じ動きにするため、ポインターで動かす
     c.onpointerdown = function (e) {
@@ -5461,7 +5512,7 @@
     clearTimeout(seenT);
     if (!u || !seenAt || !u.offsetParent) return;
     if (!u.scrollTop) { delete seen.r[seenAt]; return; }
-    var t = topTile(u.querySelectorAll("[data-prid]"), u.getBoundingClientRect().top, function (x) { return x.dataset.prid; });
+    var t = topTile(u.querySelectorAll("[data-prid]"), listTop(u), function (x) { return x.dataset.prid; });
     t.top = u.scrollTop; seen.r[seenAt] = t;
   }
   function backRoster(u) {                     // 覚えた位置へ戻す。覚えていなければ一番上
@@ -5471,7 +5522,7 @@
     if (!u.offsetParent) { seenAt = ""; return; }        // 登録を開いている間。隠れた一覧の 0 で上書きしない
     if (t && t.id) Array.prototype.some.call(u.querySelectorAll("[data-prid]"), function (e) { if (e.dataset.prid === t.id) x = e; return x; });
     u.scrollTop = t ? t.top : 0;
-    if (x) u.scrollTop += x.getBoundingClientRect().top - u.getBoundingClientRect().top - t.off;
+    if (x) u.scrollTop += x.getBoundingClientRect().top - listTop(u) - t.off;
   }
   function seeWall() {                         // リストの画面の位置。リストごと
     if (!el.roster.hidden || wallT.length) return;      // 戻している途中の位置は覚えない
@@ -6071,6 +6122,8 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [141, ["スマホの幅で、「すべて」のリストの絞り込みの欄が途中で切れていたのを直した", "スマホの幅でタグの帯を畳んでいる時は、下へ送ると上の行が隠れてつまみだけが残り、上へ戻すと出る"],
+          ["Fixed: on phones, the text in All’s list filter was cut off", "On phones, while the tag band is folded, scrolling down hides the top rows and leaves only the handle; scrolling back up brings them back"]],
     [140, ["リストの名前を、上のリスト名のメニューと、「すべて」のリストの絞り込みの欄からも変えられる", "タイルを選ぶ丸を、周りの余白でも押せるようにした", "登録を開いて「すべて」へ戻ると、選んだタイルと絞り込みが解除されていたのを直した"],
           ["Rename a list from the list name menu at the top, or from the list filter in All", "The circle that selects a tile can be pressed in the space around it too", "Fixed: opening an entry and going back to All cleared the selected tiles and the filter"]],
     [139, ["タグの帯を畳むと、つまみが一番上の行の真ん中に収まり、その分だけ画面が広く使える。空きが足りない幅では、今まで通り行の下に出る"],
@@ -6078,9 +6131,7 @@
     [138, ["使わなくなったリストを、左の列の「アーカイブ」にしまえる。ドラッグか、リスト名のメニューで出し入れする", "タグの帯のつまみを、周りの余白でも押せるようにした。すぐ上のタグを間違えて押しにくくなる", "指でつまみを押した時に、帯の開閉で指の下に来たタグやタイルまで押されるのを直した"],
           ["Put away lists you no longer use in Archive in the sidebar: drag them, or use the list name menu", "The tag band’s handle can be pressed in the space around it too, so you are less likely to hit a tag by mistake", "Fixed: tapping the handle could also press the tag or tile that moved under your finger"]],
     [137, ["タグの帯を、下端のつまみで畳める。押すか、上下に引く。リスト、「すべて」、「配信中」で使える。「1段に畳む」などのボタンは無くした", "再読み込みすると、リストの画面のテーマと色が既定に戻って見えたのを直した"],
-          ["Fold the tag band with the handle at its bottom edge: press it, or drag it up or down. Works in lists, All and Live, and replaces the one-row band", "Fixed: after a reload, a list showed the default theme and color instead of the ones you chose"]],
-    [136, ["「すべて」と「配信中」で、リストを選んで、そのリストに入っている登録だけを出せる", "このファイルに元から入っているスクリプトだけを動かすようにした。外から紛れ込んだスクリプトは、ブラウザが止める"],
-          ["In All and Live, pick a list to show only the entries in it", "Only the scripts that ship with this file can run. The browser blocks any script that slips in from elsewhere"]]
+          ["Fold the tag band with the handle at its bottom edge: press it, or drag it up or down. Works in lists, All and Live, and replaces the one-row band", "Fixed: after a reload, a list showed the default theme and color instead of the ones you chose"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -6377,6 +6428,7 @@
     R.textContent = "";
     var head = mk("div", "rhead");
     var detail = R.classList.contains("detail");
+    if (rView) R.classList.remove("over"); if (rView || detail) R.classList.remove("slim");
     if (rList && !presetOf(rList)) rList = "";
     var cur = rList ? presetOf(rList) : null, inCur = {};
     if (cur) (cur.items || []).forEach(function (it, i) { if (inCur[key(it)] === undefined) inCur[key(it)] = i; });
@@ -6478,7 +6530,7 @@
     };
     var updPick = function () {
       var n = picked().length;
-      pbar.hidden = !n;
+      pbar.hidden = !n; if (n) R.classList.remove("slim");      // 選んでいる間は、選んだ数の行を出しておく
       head.classList.toggle("picking", n > 0 && !detail);
       pcount.textContent = F("pickCount", n);
       if (n && !detail) pltag.fill();
@@ -6876,12 +6928,13 @@
         gripText(gb, !!rUi.tfold, rtagList.length);
         rDock();
       };
-      rDock = function () { if (tw.isConnected && !gb.classList.contains("drag") && !R.classList.contains("detail")) dockGrip(gw, head, tw, !!rUi.tfold); };
+      rDock = function () { if (tw.isConnected && !gb.classList.contains("drag") && !R.classList.contains("detail")) { dockGrip(gw, head, tw, !!rUi.tfold); if (ul.isConnected) overRoster(head, gw, ul, !!rUi.tfold); } };
+      ul.addEventListener("scroll", function () { rSlim(ul.scrollTop, parseFloat(R.style.getPropertyValue("--hh")) || 0); }, { passive: true });
       tw.appendChild(tb); gw.appendChild(gb); list.appendChild(tw); list.appendChild(gw);
       wireGrip(gb, tw, { fixed: true, shut: function () { return !!rUi.tfold; }, set: function (v) { rUi.tfold = v; fit(); save(); }, fit: fit });
       fit();
-      rDockRO.disconnect(); rDockRO.observe(head); requestAnimationFrame(function () { if (rDock) rDock(); });
-    } else rDock = null;
+      rDockRO.disconnect(); rDockRO.observe(head); rDockRO.observe(tools); rDockRO.observe(dm); requestAnimationFrame(function () { if (rDock) rDock(); });
+    } else { rDock = null; R.classList.remove("over", "slim"); }
     list.appendChild(ul);
     fillList(); updPick();
 
