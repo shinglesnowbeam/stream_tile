@@ -76,7 +76,8 @@ More detail is on the **Help** page in the sidebar.
 ### Lists
 
 - Switch lists from the sidebar or from the list name at the top. The same menu
-  renames the list (in All, use the list filter)
+  renames the list and changes its color (in All, rename from the list filter, and
+  change the color from ⋮ with the list open)
 - The order, the channels in the list and the title filter are saved as soon as
   you change them
 - Tags: add them with **+** on a tile, or under **Tags in lists** on an entry's page in
@@ -84,8 +85,11 @@ More detail is on the **Help** page in the sidebar.
   right end of the band. While editing, click a tag to pick one of 10 colors (in All, double-click a tag in the band). Press the handle below the
   band, or drag it up or down, to fold and open the band. Click a tag to filter, Ctrl-click to add one, Shift-click to select a range, drag to reorder.
   Lists with both platforms also get TW and YT chips, which count in the sort order
+- Label shapes: profile tags are square, lists are two stacked cards, tags in a list
+  look like torn tape
 - **Remove from list** is at the bottom of the **+** menu on a tile
 - Tiles: drag to reorder (touch: long-press for about 0.4 s), `▶` to play in place
+  (the icon and name move to the row below while it plays)
 
 **Display settings** in the sidebar
 
@@ -154,6 +158,7 @@ Both are in the ⋮ menu of **All**.
 - The passphrase is not kept anywhere. If you lose it, the encrypted parts cannot
   be opened
 - The trash and background images are not exported
+- You can cancel an import from the passphrase dialog too; nothing is changed
 - When an import overlaps with what you have, choose to merge, skip, replace or keep
   both. You are asked about each channel whose URL differs. Display settings and your
   API key stay as they are, and **Undo** is offered right after
