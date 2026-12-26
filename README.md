@@ -89,7 +89,8 @@ More detail is on the **Help** page in the sidebar.
   look like torn tape
 - **Remove from list** is at the bottom of the **+** menu on a tile
 - Tiles: drag to reorder (touch: long-press for about 0.4 s), `▶` to play in place
-  (the icon and name move to the row below while it plays)
+- The row below a tile: the color at the left end is the platform (purple for Twitch,
+  red for YouTube); the icon and name are on the right
 
 **Display settings** in the sidebar
 

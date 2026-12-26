@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 143 -->
+<!-- stream-tile-version: 144 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-Wx9Tjaeop3wpn+lhFQCvSYzjrhxXp77wWXd8NDrZrBw=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-ppqOyF3GyAg5ieb6LLlliuoT4krKq2D6rx5M5Tz2pwE=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -380,12 +380,13 @@
   #hiddenbar[hidden] { display: none; }
   #hiddenbar .hlabel { color: var(--sub); flex: none; }
   #hiddenbar button { flex: none; font-size: 12px; padding: 0 6px; line-height: 18px; }
-  /* 動画がサムネイルの名前を覆っている間、下の段の右側に出すアイコンと名前。動画の上には重ねない（YouTube の規定） */
-  .who { display: none; flex: 0 1 auto; min-width: 0; max-width: 55%; align-items: center; gap: 4px; font-size: 11px; line-height: 17px; color: var(--fg); cursor: pointer; }
-  .tile[data-mode] .who { display: flex; }
+  /* アイコンと名前は、静止画でも再生中でも、下の段の右側に出す。動画の上には重ねない（YouTube の規定） */
+  .tile :is(.name, .ident) { display: none !important; }      /* 中身は .who へ写す元と、検索に使う */
+  .chips:empty + .who { max-width: none; }
+  .who { display: flex; flex: 0 1 auto; min-width: 0; max-width: 50%; align-items: center; gap: 4px; font-size: 11px; line-height: 17px; color: var(--fg); cursor: pointer; }
   .who span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .who:hover span { text-decoration: underline; }
-  .tile .who img { flex: none; width: 16px; height: 16px; border-radius: 50%; }
+  .tile .tagbar .who img { opacity: 1; flex: none; width: 16px; height: 16px; border-radius: 50%; }
   .tile:has(.ident.ytsrc) .who img { margin: 1px; box-shadow: 0 0 0 1px #d43a3a; }
   .tagtoggle { font-size: 16px; padding: 0 6px; line-height: 17px; }
   .tagmenu .cmd1 { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 8px; }
@@ -420,6 +421,9 @@
           font-size: 10px; letter-spacing: .06em; background: rgba(0,0,0,.6); color: #cfcfd6; }
   .tile.yt .tag, .tile.ytc .tag { background: rgba(190,30,30,.8); color: #fff; }
   .tile.tw .tag { background: rgba(145,70,255,.8); color: #fff; }   /* Twitch Purple #9146FF */
+  /* TW と YT は、段の左端の色で示す。文字は読み上げ用に残し、カーソルを合わせると名前が出る */
+  .tile .tagbar .tag { align-self: stretch; width: 6px; margin-left: -4px; padding: 0; border-radius: 0 0 0 3px; font-size: 0; }
+  .tile.tw .tagbar .tag { background: #9146ff; } .tile:is(.yt, .ytc) .tagbar .tag { background: #e03a3a; }
   .tile iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1;
           pointer-events: none; }
   .tile[data-mode="live"] iframe { pointer-events: auto; }
@@ -2849,7 +2853,7 @@
 
       var tag = document.createElement("div");
       tag.className = "tag";
-      tag.textContent = it.p === "tw" ? "TW" : "YT";
+      tag.textContent = tag.title = it.p === "tw" ? "Twitch" : "YouTube";
 
       var lab = document.createElement("div");
       lab.className = "name";
@@ -3108,7 +3112,7 @@
     tile.querySelector(".name").style.display = "none";
     paintWho(tile);
   }
-  function paintWho(tile) {                    // サムネイルの上と同じアイコンと名前を、下の段へ写す
+  function paintWho(tile) {                    // アイコンと名前を、見せる場所の下の段へ写す
     var w = tile.querySelector(".who"), a = tile.querySelector(".ident .avt"), n = tile.querySelector(".ident .nm2") || tile.querySelector(".name");
     if (!w) return;                            // 組み立ての途中
     var i = w.querySelector("img"), s = w.querySelector("span");
@@ -3117,6 +3121,7 @@
     if (!a) { if (i) i.remove(); return; }
     if (!i) { i = document.createElement("img"); i.alt = ""; i.referrerPolicy = "no-referrer"; w.insertBefore(i, s); }
     if (i.src !== a.src) i.src = a.src;
+    i.title = a.title;
   }
 
   function ytcPass(tiles) {
@@ -3275,7 +3280,7 @@
       if (box) {
         box.classList.toggle("ytsrc", fromYT);
         var av = box.querySelector(".avt");
-        if (av) av.title = fromYT ? T("iconFromYT") : "";
+        if (av) { av.title = fromYT ? T("iconFromYT") : ""; paintWho(t); }
       }
     });
   }
@@ -6263,6 +6268,8 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [144, ["配信タイルのアイコンと名前が、サムネイルの上から下の段の右側に移った。再生中も同じ場所に出る", "配信タイルの TW と YT は文字をやめ、下の段の左端の色で示す（紫が Twitch、赤が YouTube）"],
+          ["On stream tiles, the icon and name moved from the thumbnail to the right of the row below, and stay there while playing", "Stream tiles show the platform as a color at the left end of the row below: purple for Twitch, red for YouTube"]],
     [143, ["札の形が種類ごとに変わった。プロフィールのタグは四角、リストは2枚重ね、リストの中のタグはテープ", "動画の再生中は、タイルの下の段にアイコンと名前が出る", "リストにも色を付けられる。リスト名のメニューか、「すべて」でリストを開いた時の ⋮ から選ぶ", "ファイルのインポートを、パスフレーズを聞く画面でもキャンセルできる"],
           ["Labels now have a shape for each kind: profile tags are square, lists are two stacked cards, tags in a list look like tape", "While a video plays, the icon and name show in the row below it", "Lists can have a color too: use the list name menu, or ⋮ when a list is open in All", "An import can now be cancelled from the passphrase dialog too"]],
     [142, ["タグに色を付けられる。10色から選び、上の帯と、配信タイルの下の札に出る。リストのタグは帯の「編集」でタグを押し、「すべて」のタグはダブルクリックして選ぶ"],
@@ -6270,9 +6277,7 @@
     [141, ["スマホの幅で、「すべて」のリストの絞り込みの欄が途中で切れていたのを直した", "スマホの幅でタグの帯を畳んでいる時は、下へ送ると上の行が隠れてつまみだけが残り、上へ戻すと出る"],
           ["Fixed: on phones, the text in All’s list filter was cut off", "On phones, while the tag band is folded, scrolling down hides the top rows and leaves only the handle; scrolling back up brings them back"]],
     [140, ["リストの名前を、上のリスト名のメニューと、「すべて」のリストの絞り込みの欄からも変えられる", "タイルを選ぶ丸を、周りの余白でも押せるようにした", "登録を開いて「すべて」へ戻ると、選んだタイルと絞り込みが解除されていたのを直した"],
-          ["Rename a list from the list name menu at the top, or from the list filter in All", "The circle that selects a tile can be pressed in the space around it too", "Fixed: opening an entry and going back to All cleared the selected tiles and the filter"]],
-    [139, ["タグの帯を畳むと、つまみが一番上の行の真ん中に収まり、その分だけ画面が広く使える。空きが足りない幅では、今まで通り行の下に出る"],
-          ["When the tag band is folded, its handle moves into the middle of the top row to save space. If there is not enough room it stays below the row"]]
+          ["Rename a list from the list name menu at the top, or from the list filter in All", "The circle that selects a tile can be pressed in the space around it too", "Fixed: opening an entry and going back to All cleared the selected tiles and the filter"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
