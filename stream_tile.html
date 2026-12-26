@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 137 -->
+<!-- stream-tile-version: 138 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-hGXuYLb5NjfFR4rrlH3lDofImDOhda6pTVZYG8bTUZ4=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-TVr6WdwU8gY3UUhZMCyLTbhpXRSOaEXA4zfvZHe0sNk=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -283,22 +283,26 @@
   #walltags.shut :is(span:not(.on), .wtb) { display: none; }   /* 畳んだ時は、絞り込みに使っている札だけ残す */
   #walltags.bare { display: none; }
   /* タグの帯の下端のつまみ。押すか、上下に引くと、帯を畳む・開く。検索のある一番上の行は畳まない */
-  .wgrip { height: 22px; flex: none; text-align: center; user-select: none; -webkit-user-select: none; }
+  .wgrip { height: 32px; flex: none; text-align: center; user-select: none; -webkit-user-select: none; }
   #wfold { background: var(--bg); border-bottom: 1px solid var(--line); }
   #walltags[hidden] + #wfold { display: none; }
   /* 色は決め打ちにせず、その画面の文字色を薄く重ねて作る。地の色や背景画像が変わると、つまみの色も一緒に変わる */
-  :is(#wfold, #roster .wgrip) button.tgrip { display: inline-block; vertical-align: top; height: 16px; min-width: 96px; margin-top: 2px; padding: 0 12px; border: 0; border-radius: 8px; font-size: 11px; line-height: 16px; white-space: nowrap;
-          --g: var(--fg); background: var(--grip, color-mix(in srgb, var(--g) 15%, transparent)); color: var(--gripfg, color-mix(in srgb, var(--g) 78%, transparent)); cursor: ns-resize; touch-action: none; position: relative; }
-  .tgrip::before, .tgrip::after { content: "▲"; content: "▲" / ""; font-size: 8px; vertical-align: 1px; }
-  .tgrip::before { margin-right: 8px; }
-  .tgrip::after { margin-left: 8px; }
-  .tgrip[aria-expanded="true"]::before { margin: 0; }          /* 開いている時は ▲ だけ */
-  .tgrip[aria-expanded="true"]::after { display: none; }
-  .tgrip[aria-expanded="false"]::before, .tgrip[aria-expanded="false"]::after { content: "▼"; content: "▼" / ""; }
+  /* 押せる範囲（button）は、見えているつまみ（span）より広く取る。すぐ上のタグを間違えて押さないため */
+  :is(#wfold, #roster .wgrip) button.tgrip { display: block; width: min(100%, 360px); height: 100%; margin: 0 auto; padding: 0; border: 0; border-radius: 0; background: none; outline: none; cursor: ns-resize; touch-action: none; --g: var(--fg); }
   #roster .wgrip button.tgrip { --g: var(--rfg); }
-  :is(#wfold, #roster .wgrip) button.tgrip:is(:hover, :focus-visible, .drag) { background: var(--griphi, color-mix(in srgb, var(--g) 28%, transparent)); color: var(--g); }
+  .tgrip span { display: inline-block; vertical-align: top; min-width: 96px; height: 16px; margin-top: 8px; padding: 0 12px; border-radius: 8px; font-size: 11px; line-height: 16px; white-space: nowrap;
+          background: var(--grip, color-mix(in srgb, var(--g) 15%, transparent)); color: var(--gripfg, color-mix(in srgb, var(--g) 78%, transparent)); }
+  .tgrip span::before, .tgrip span::after { content: "▲"; content: "▲" / ""; font-size: 8px; vertical-align: 1px; }
+  .tgrip span::before { margin-right: 8px; }
+  .tgrip span::after { margin-left: 8px; }
+  .tgrip[aria-expanded="true"] span::before { margin: 0; }          /* 開いている時は ▲ だけ */
+  .tgrip[aria-expanded="true"] span::after { display: none; }
+  .tgrip[aria-expanded="false"] span::before, .tgrip[aria-expanded="false"] span::after { content: "▼"; content: "▼" / ""; }
+  .tgrip:is(:hover, :focus-visible, .drag) span { background: var(--griphi, color-mix(in srgb, var(--g) 28%, transparent)); color: var(--g); }
+  .tgrip:focus-visible span { outline: 2px solid var(--g); outline-offset: 1px; }
   body:not(.sent) header:has(+ #walltags.bare:not([hidden])) { border-bottom-color: transparent !important; }   /* 畳んだ時は、一番上の行とつまみを1つの帯に見せる */
-  @media (pointer: coarse) { .wgrip { height: 28px; } :is(#wfold, #roster .wgrip) button.tgrip { height: 22px; line-height: 22px; border-radius: 11px; padding: 0 18px; } }
+  @media (any-pointer: coarse) { .wgrip { height: 40px; } .tgrip span { margin-top: 12px; } }      /* タッチ画面付きのノートPCなど。指でも押せる高さにする */
+  @media (pointer: coarse) { .wgrip { height: 44px; } .tgrip span { height: 22px; line-height: 22px; border-radius: 11px; padding: 0 18px; margin-top: 11px; } }
   #walltags .wtb { position: absolute; top: 6px; right: 8px; display: flex; gap: 6px; }
   #walltags .wtb button { font-size: 12px; line-height: inherit; padding: 2px 10px; border-radius: 12px; }
   #walltags[hidden] { display: none; }
@@ -718,6 +722,10 @@
   #roster .rright { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
   #roster .rhead.picking .rnav, #roster .rhead.picking .rright, #roster .rhead.picking .rnote2 { display: none; }
   #roster .rrow.picked:hover, #roster .rline.picked:hover { background: var(--b16); }
+  :is(#roster, #wallside) .ssec.drop { background: var(--b15); color: var(--rfg); outline: 2px solid var(--l3); outline-offset: -2px; }
+  :is(#roster, #wallside) .sarc .nm::after { content: "▸"; content: "▸" / ""; margin-left: 6px; font-size: 10px; color: var(--rsub); }
+  :is(#roster, #wallside) .sarc[aria-expanded="true"] .nm::after { content: "▾"; content: "▾" / ""; }
+  :is(#roster, #wallside) .sitem.inarc { padding-left: 26px; }
   :is(#roster, #wallside) .sline { border-top: 1px solid var(--rline); margin: 10px 0; }
   #roster .ribtn { display: inline-grid; place-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid transparent; border-radius: 10px; background: none; }
   #roster .ribtn:hover { background: var(--b17); }
@@ -1068,7 +1076,7 @@
   <div id="err"></div>
 </header>
 <div id="walltags" hidden></div>
-<div id="wfold" class="wgrip"><button type="button" class="tgrip"></button></div>
+<div id="wfold" class="wgrip"><button type="button" class="tgrip"><span></span></button></div>
 <div id="wall"></div>
 <div id="findnone" hidden></div>
 <div id="emptyhint" hidden><button type="button" data-i18n="emptyGo"></button><p data-i18n="emptyHint"></p></div>
@@ -1197,7 +1205,7 @@
       askRun: "確認中 {0}/{1}", askDone: "配信中 {0}件", askAt: "{0} に確認", askBad: "確認できなかった：", askRest: "ほか{0}件",
       iconBad: "画像として読めなかった", bgLabel: "背景画像", looks: "見た目", theme: "テーマ", themeL: "ライト", themeD: "ダーク", colLabel: "色", colTip: "地の色を選ぶ。左の列やタイルの色もこれに合わせ、テーマは文字が読める方に切り替わる", colDrop: "スポイト", colDropTip: "画面に見えている所を押して、その色を取る", colClr: "元の色に戻す", glow: "配信中を光らせる", glowTip: "「すべて」で、配信中の TW・YT の文字を光らせる。切ると、確かめるための通信もしない", tileDim: "タイルの透明度", tileDimTip: "右へ動かすほど、アイコンの絵が薄くなる。背景画像がある時は、タイルの地も透ける", lookSame: "リストも同じにする", lookSameTip: "テーマと色と背景画像を、すべてのリストにも使う。リストごとの設定は残る", lookSameNote: "テーマと色と背景画像は「すべて」に合わせている", lookOwn: "リストで別に決める", bgFor: "適用先", bgForAll: "全リスト共通", bgForOwn: "このリストだけ", bgOwnNone: "このリストの画像は未設定", bgGone: "このリストの画像が見つからない。選び直す", bgDim: "画像の透明度", bgDimTip: "右へ動かすほど薄くなる", bgPick: "画像を選ぶ", bgTip: "縮めてこのブラウザにだけ保存し、エクスポートには含めない",
       bgFull: "ブラウザの保存容量が足りず、この画像は保存できなかった",
-      goSite: "{0} を開く", toPerson: "「すべて」でこの登録を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", iconFromYT: "アイコンはYouTubeのチャンネルのもの", kanaPh: "よみがな（並び順と候補探しに使う）", evPickTip: "このリストで使う配信先を選ぶ", mgTitle: "今あるものと重なっている", mgSum: "新しく足すもの：リスト{0}個、登録{1}件", mgHit: "重なっているもの：リスト{0}個、登録{1}件", mgMergeAll: "すべて結合", mgMergeAllTip: "手元のものは残し、足りないものだけ足す", mgSkipAll: "すべてスキップ", mgSkipAllTip: "重なっているものは手元のまま。新しいものは足す", mgReplAll: "すべて置き換える", mgReplAllTip: "ファイルの内容にする。手元で付けたものが消える分は、1件ずつ聞く", mgEach: "1件ずつ選ぶ", mgEachTip: "重なっているものを順に見て決める", mgMerge: "結合", mgMergeTip: "手元のものは残し、足りないものを足す。メモは両方残す", mgSkip: "スキップ", mgSkipTip: "手元のままにする", mgRepl: "置き換える", mgReplTip: "ファイルの内容にする", mgBoth: "両方残す", mgBothTip: "ファイルの方を「名前 (2)」として足す", mgBothP: "両方残す", mgBothPTip: "手元に無い配信先を、別の登録として足す", mgOneL: "リスト「{0}」は既にある", mgOneP: "「{0}」は既に登録がある", mgMine: "手元", mgFile: "ファイル", mgAll: "残りの{0}件も同じにする", mgStop: "キャンセル", mgNone: "インポートをやめた。何も変えていない", mgUrl: "「{0}」の配信先が違っている。変わったのか", mgSwap: "ファイルのURLに変える", mgSwapTip: "リストとタグは、そのまま新しいURLに付いていく", mgKeep2: "両方残す", mgKeep2Tip: "どちらも同じ登録の配信先にする", mgStay: "手元のまま", mgStayTip: "ファイルのURLは足さない", mgTwin: "「{0}」と同じ名前で、配信先が違う。同じ人か", mgSamePr: "同じ人として足す", mgSamePrTip: "ファイルの配信先を、この登録に足す", mgOther: "別の人として足す", mgOtherTip: "同じ名前の登録がもう1件できる", mgName: "名前「{0}」", mgSrcs: "配信先{0}", mgKana: "よみがな", mgIcon: "アイコン", mgMemo: "メモあり", mgTags: "タグ{0}", mgLists: "リスト{0}", mgItems: "{0}件", mgTf: "タイトル条件", mgBg: "背景", mgOld: "読み込んだ一覧", mgDone: "インポートした。新しく足したもの：登録{0}件、リスト{1}個", mgDoneM: "。結合{0}", mgDoneR: "。置き換え{0}", mgDoneB: "。両方残した{0}", mgDoneS: "。スキップ{0}", mgUndone: "インポートの前に戻した", mgUndoAsk: "インポートの後に変えた分も消える。インポートの前に戻すか", bulkPh: "URL・@ハンドル・ID、または名前とURLを書いた文を貼る", bulkNamed: "。名前つきで読んだもの：{0}件", bulkKept: "（うち{0}件は、登録済みの名前のままにした）", bulkApart: "。手元で別々の登録のため、1件にまとめていない：{0}", bulkJoined: "。+ でつないだ{0}組を1件ずつにまとめた", bulkAdded: "「すべて」に{0}件を足した（既にいる{1}件は除いた）", srcUnread: "入力を配信先として読み取れなかった", srcBad: "配信先として読み取れず、入れていない：{0}", srcBadN: " ほか{0}件", kanaAuto: "自動：{0}（名前か @ハンドルから。書けば上書き）", allChannels: "全てのチャンネル", allLinkTip: "「全てのチャンネル」を開く", rSave: "保存", rSaved: "保存した", pickTip: "選んで新しいリストを作る", pickCount: "{0}件を選択中", pickPh: "これらで新規リストを作成（名前）", pickAll: "すべて選択", pickAllTip: "一覧に出ているものをすべて選ぶ（絞り込み中は絞り込んだ分だけ）", pickMake: "作成", pickClear: "選択を解除", pickDup: "「{0}」という名前のリストが既にある", pickMade: "リスト「{0}」を作った（{1}件）", pickDel: "ゴミ箱に移動", pickDelTip: "選んだ登録を「すべて」と全リストから外し、ゴミ箱に移動する（Delete キーでも同じ。ゴミ箱から復元できる）", trashLabel: "ゴミ箱", trashed: "登録{0}件をゴミ箱に移動した（「すべて」と全リストから外れる）", restored: "{0}件を復元した", purged: "{0}件を完全に削除した", purgeAsk: "{0}件を完全に削除するか（元に戻せない）", restore: "復元", purge: "完全に削除", trashNote: "復元すると、入っていたリストの元の位置に戻る（消したリストと、その後ほかの登録に付いた配信先は戻らない）", trashEmpty: "ゴミ箱は空", trashNoList: "リストなし", rtagLabel: "配信者プロフィール用タグ", rtagPh: "タグを入力してEnter", rtagPut: "タグを付ける", rtagPutDone: "{1}件にタグ「{0}」を付けた", rtagNone: "タグなし", rtagOffTip: "この登録からタグを外す", rtagDropTip: "このタグを全員から外して消す", rtagDropAsk: "タグ「{0}」を全員から外して消すか", viewTile: "タイル表示", viewList: "リスト表示", sortTip: "並べ替え", sortName: "並び：名前", sortPf: "並び：TW・YT", rsortTag: "並び：タグ", sortList: "並び：リスト", sortDirTip: "並びの向きを逆にする", colName: "名前", colKana: "よみがな", colPf: "配信先", colTag: "タグ", colList: "リスト", lfAll: "リスト：すべて", lfNone: "リストなし", lfTip: "リストで絞り込む", manualBtn: "↕ 並べ替え", manualTip: "つかんで動かして並べ替える（配列の順を保存）", secondHidden: "同時配信のため1st（★）を優先して隠している", backToTiles: "一覧へ戻る", rtagEditTip: "ダブルクリックで名前を直接変える（Enterで確定、Escで戻す）", exportTip: "設定・配信先・「すべて」をエクスポートする（タグ・メモは暗号化したときだけ）", importTip: "エクスポートしたファイルをインポートする", emptyPh: "空のリストの名前", emptyMake: "空で作成", emptyTip: "空のリストを作る", emptyMade: "空のリスト「{0}」を作った", memoLabel: "メモ", sbLists: "リスト", sbNew: "新しいリスト", sbNewTip: "空のリストを作る。タイルをここへドラッグすると、それを入れたリストを作る", newListAsk: "新しいリストの名前", icSearch: "検索", icView: "タイルとリストの表示を切り替える", icSort: "並べ替え", icMore: "その他", sNmName: "名前", sNmPf: "TW・YT", sNmTag: "タグ", sNmList: "リスト", sNmOrder: "リストに入れた順", sManual: "手動で並べ替え", sManualEnd: "並べ替えを終了", sManualNote: "つかんで動かすと並びが変わる", mRename: "名前を変更", mDelete: "このリストをゴミ箱に移動", mData: "保存・読み込み", pickOut: "リストから外す", tileOpen: "「{0}」の登録を開く", tileGone: "「{0}」をリストから外した（登録は「すべて」に残る）", undo: "元に戻す", outDone: "{0}件をリスト「{1}」から外した", putSrcDone: "リスト「{1}」に {0} を入れた", chCount: "{0}チャンネル", notIn: "このリストには入れていない", emptyList: "このリストは空。「全てのチャンネル」で選んで「リストに入れる…」を使うか、「＋ 追加」で足す", closePane: "閉じる", sideToggle: "サイドバーの表示・非表示", organize: "中身を整理", wallCtl: "表示の設定", looseWall: "未保存の並び", toLight: "ライトにする", verPill: "アップデートがある", verReload: "再読み込み", verGo: "更新", verBusy: "更新中…", verGoTip: "{0} をダウンロードして開き直す。登録と設定はそのまま残る", verFail: "アップデートできなかった。通信を確かめてから、もう一度「更新」を押す", verFailSave: "アップデートをこのブラウザに保存できなかった。配布元を開き、stream_tile.html を入れ替える", verKept: "アップデートはこのブラウザの中にある。置いてあるファイルは {0} のまま。", verBack: "元のバージョンに戻す", abLabel: "このバージョンについて", abNow: "バージョン {0}", abLatest: "最新のバージョンを使っている。", abUnk: "アップデートはまだ確認していない。", abOff: "アップデートの通知は止めてある。", abAuto: "このサイトは自動で新しくなる。", abHas: "バージョン {0} がある。", abAsk: "アップデートを確認", abAsking: "確認中…", abFail: "確認できなかった。通信を確かめてから、もう一度押す。", abNews: "変更点", abAll: "すべてのバージョン（GitHub）", abClose: "閉じる", abNew: "新着", verLater: "後で", verChk: "アップデートを通知", verChkTip: "配布元（GitHub）を1日1回、サイトに置いた場合はこのページ自身を1時間に1回確かめる", verBadge: "アップデート", verNow: "このバージョン：{0}", verHas: "。配布元に {0} がある。", verOpen: "配布元を開く", verHow: "。「更新」はこのブラウザの中だけに効く。ほかのブラウザでも新しくするには、stream_tile.html を入れ替える。登録と設定は残る。", helpLabel: "ヘルプ", toDark: "ダークにする", exAll: "すべて", exSome: "リスト別", exSomeTip: "選んだリストと、その中の名前・配信先だけを入れる。インポートする側では、今あるリストを消さずに足す。設定、APIキー、アイコンは入らない。", expLists: "リスト{0}個をエクスポートした", expListsTag: "リスト{0}個をエクスポートした（タグ・メモは暗号化して同梱）", mText: "配信先を文字で編集", sbOpen: "サイドバーを開く", dataBtn: "保存・読み込み", dpSave: "ファイルにエクスポートする", dpSaveTip: "リスト、「すべて」の名前と配信先、表示の設定を1つのファイルに保存する。別の端末に移すときや、控えを取るときに使う。", dpLoad: "保存したファイルをインポートする", dpLoadTip: "リストと設定は、ファイルの内容に置き換わる。「すべて」の中身は消えず、足りない分が加わる。", dpText: "「{0}」の配信先を文字で編集する", dpTextTip: "空白区切り。書いた順に並び、消した配信先はリストから外れる（「すべて」には残る）。", dpCh: "YouTubeのチャンネル情報を取り直す", dpApplied: "「{0}」に反映した（{1}件）", emptyBtn: "＋ 空のリスト", putList: "リストに入れる…", putDone: "リスト「{0}」に{1}件を入れた", emptyGo: "「すべて」を開く", emptyHint: "配信先が無い。「すべて」で配信先を足し、丸を押して選び、リストに入れる。", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）", rankSub2: "サブ。押すとメインにする（ドラッグで並べ替え）", rankPlain: "押すとメインにする（ドラッグで並べ替え）",
+      goSite: "{0} を開く", toPerson: "「すべて」でこの登録を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", iconFromYT: "アイコンはYouTubeのチャンネルのもの", kanaPh: "よみがな（並び順と候補探しに使う）", evPickTip: "このリストで使う配信先を選ぶ", mgTitle: "今あるものと重なっている", mgSum: "新しく足すもの：リスト{0}個、登録{1}件", mgHit: "重なっているもの：リスト{0}個、登録{1}件", mgMergeAll: "すべて結合", mgMergeAllTip: "手元のものは残し、足りないものだけ足す", mgSkipAll: "すべてスキップ", mgSkipAllTip: "重なっているものは手元のまま。新しいものは足す", mgReplAll: "すべて置き換える", mgReplAllTip: "ファイルの内容にする。手元で付けたものが消える分は、1件ずつ聞く", mgEach: "1件ずつ選ぶ", mgEachTip: "重なっているものを順に見て決める", mgMerge: "結合", mgMergeTip: "手元のものは残し、足りないものを足す。メモは両方残す", mgSkip: "スキップ", mgSkipTip: "手元のままにする", mgRepl: "置き換える", mgReplTip: "ファイルの内容にする", mgBoth: "両方残す", mgBothTip: "ファイルの方を「名前 (2)」として足す", mgBothP: "両方残す", mgBothPTip: "手元に無い配信先を、別の登録として足す", mgOneL: "リスト「{0}」は既にある", mgOneP: "「{0}」は既に登録がある", mgMine: "手元", mgFile: "ファイル", mgAll: "残りの{0}件も同じにする", mgStop: "キャンセル", mgNone: "インポートをやめた。何も変えていない", mgUrl: "「{0}」の配信先が違っている。変わったのか", mgSwap: "ファイルのURLに変える", mgSwapTip: "リストとタグは、そのまま新しいURLに付いていく", mgKeep2: "両方残す", mgKeep2Tip: "どちらも同じ登録の配信先にする", mgStay: "手元のまま", mgStayTip: "ファイルのURLは足さない", mgTwin: "「{0}」と同じ名前で、配信先が違う。同じ人か", mgSamePr: "同じ人として足す", mgSamePrTip: "ファイルの配信先を、この登録に足す", mgOther: "別の人として足す", mgOtherTip: "同じ名前の登録がもう1件できる", mgName: "名前「{0}」", mgSrcs: "配信先{0}", mgKana: "よみがな", mgIcon: "アイコン", mgMemo: "メモあり", mgTags: "タグ{0}", mgLists: "リスト{0}", mgItems: "{0}件", mgTf: "タイトル条件", mgBg: "背景", mgOld: "読み込んだ一覧", mgDone: "インポートした。新しく足したもの：登録{0}件、リスト{1}個", mgDoneM: "。結合{0}", mgDoneR: "。置き換え{0}", mgDoneB: "。両方残した{0}", mgDoneS: "。スキップ{0}", mgUndone: "インポートの前に戻した", mgUndoAsk: "インポートの後に変えた分も消える。インポートの前に戻すか", bulkPh: "URL・@ハンドル・ID、または名前とURLを書いた文を貼る", bulkNamed: "。名前つきで読んだもの：{0}件", bulkKept: "（うち{0}件は、登録済みの名前のままにした）", bulkApart: "。手元で別々の登録のため、1件にまとめていない：{0}", bulkJoined: "。+ でつないだ{0}組を1件ずつにまとめた", bulkAdded: "「すべて」に{0}件を足した（既にいる{1}件は除いた）", srcUnread: "入力を配信先として読み取れなかった", srcBad: "配信先として読み取れず、入れていない：{0}", srcBadN: " ほか{0}件", kanaAuto: "自動：{0}（名前か @ハンドルから。書けば上書き）", allChannels: "全てのチャンネル", allLinkTip: "「全てのチャンネル」を開く", rSave: "保存", rSaved: "保存した", pickTip: "選んで新しいリストを作る", pickCount: "{0}件を選択中", pickPh: "これらで新規リストを作成（名前）", pickAll: "すべて選択", pickAllTip: "一覧に出ているものをすべて選ぶ（絞り込み中は絞り込んだ分だけ）", pickMake: "作成", pickClear: "選択を解除", pickDup: "「{0}」という名前のリストが既にある", arcDup: "「{0}」という名前のリストがアーカイブにある", arcLabel: "アーカイブ", arcTip: "使わなくなったリストをしまう所\nリストをドラッグすると入り、外へ出すと戻る", arcIn: "アーカイブに移動", arcOut: "アーカイブから戻す", arcDone: "リスト「{0}」をアーカイブに移動した", arcBack: "リスト「{0}」をアーカイブから戻した", arcMark: "（アーカイブ）", pickMade: "リスト「{0}」を作った（{1}件）", pickDel: "ゴミ箱に移動", pickDelTip: "選んだ登録を「すべて」と全リストから外し、ゴミ箱に移動する（Delete キーでも同じ。ゴミ箱から復元できる）", trashLabel: "ゴミ箱", trashed: "登録{0}件をゴミ箱に移動した（「すべて」と全リストから外れる）", restored: "{0}件を復元した", purged: "{0}件を完全に削除した", purgeAsk: "{0}件を完全に削除するか（元に戻せない）", restore: "復元", purge: "完全に削除", trashNote: "復元すると、入っていたリストの元の位置に戻る（消したリストと、その後ほかの登録に付いた配信先は戻らない）", trashEmpty: "ゴミ箱は空", trashNoList: "リストなし", rtagLabel: "配信者プロフィール用タグ", rtagPh: "タグを入力してEnter", rtagPut: "タグを付ける", rtagPutDone: "{1}件にタグ「{0}」を付けた", rtagNone: "タグなし", rtagOffTip: "この登録からタグを外す", rtagDropTip: "このタグを全員から外して消す", rtagDropAsk: "タグ「{0}」を全員から外して消すか", viewTile: "タイル表示", viewList: "リスト表示", sortTip: "並べ替え", sortName: "並び：名前", sortPf: "並び：TW・YT", rsortTag: "並び：タグ", sortList: "並び：リスト", sortDirTip: "並びの向きを逆にする", colName: "名前", colKana: "よみがな", colPf: "配信先", colTag: "タグ", colList: "リスト", lfAll: "リスト：すべて", lfNone: "リストなし", lfTip: "リストで絞り込む", manualBtn: "↕ 並べ替え", manualTip: "つかんで動かして並べ替える（配列の順を保存）", secondHidden: "同時配信のため1st（★）を優先して隠している", backToTiles: "一覧へ戻る", rtagEditTip: "ダブルクリックで名前を直接変える（Enterで確定、Escで戻す）", exportTip: "設定・配信先・「すべて」をエクスポートする（タグ・メモは暗号化したときだけ）", importTip: "エクスポートしたファイルをインポートする", emptyPh: "空のリストの名前", emptyMake: "空で作成", emptyTip: "空のリストを作る", emptyMade: "空のリスト「{0}」を作った", memoLabel: "メモ", sbLists: "リスト", sbNew: "新しいリスト", sbNewTip: "空のリストを作る。タイルをここへドラッグすると、それを入れたリストを作る", newListAsk: "新しいリストの名前", icSearch: "検索", icView: "タイルとリストの表示を切り替える", icSort: "並べ替え", icMore: "その他", sNmName: "名前", sNmPf: "TW・YT", sNmTag: "タグ", sNmList: "リスト", sNmOrder: "リストに入れた順", sManual: "手動で並べ替え", sManualEnd: "並べ替えを終了", sManualNote: "つかんで動かすと並びが変わる", mRename: "名前を変更", mDelete: "このリストをゴミ箱に移動", mData: "保存・読み込み", pickOut: "リストから外す", tileOpen: "「{0}」の登録を開く", tileGone: "「{0}」をリストから外した（登録は「すべて」に残る）", undo: "元に戻す", outDone: "{0}件をリスト「{1}」から外した", putSrcDone: "リスト「{1}」に {0} を入れた", chCount: "{0}チャンネル", notIn: "このリストには入れていない", emptyList: "このリストは空。「全てのチャンネル」で選んで「リストに入れる…」を使うか、「＋ 追加」で足す", closePane: "閉じる", sideToggle: "サイドバーの表示・非表示", organize: "中身を整理", wallCtl: "表示の設定", looseWall: "未保存の並び", toLight: "ライトにする", verPill: "アップデートがある", verReload: "再読み込み", verGo: "更新", verBusy: "更新中…", verGoTip: "{0} をダウンロードして開き直す。登録と設定はそのまま残る", verFail: "アップデートできなかった。通信を確かめてから、もう一度「更新」を押す", verFailSave: "アップデートをこのブラウザに保存できなかった。配布元を開き、stream_tile.html を入れ替える", verKept: "アップデートはこのブラウザの中にある。置いてあるファイルは {0} のまま。", verBack: "元のバージョンに戻す", abLabel: "このバージョンについて", abNow: "バージョン {0}", abLatest: "最新のバージョンを使っている。", abUnk: "アップデートはまだ確認していない。", abOff: "アップデートの通知は止めてある。", abAuto: "このサイトは自動で新しくなる。", abHas: "バージョン {0} がある。", abAsk: "アップデートを確認", abAsking: "確認中…", abFail: "確認できなかった。通信を確かめてから、もう一度押す。", abNews: "変更点", abAll: "すべてのバージョン（GitHub）", abClose: "閉じる", abNew: "新着", verLater: "後で", verChk: "アップデートを通知", verChkTip: "配布元（GitHub）を1日1回、サイトに置いた場合はこのページ自身を1時間に1回確かめる", verBadge: "アップデート", verNow: "このバージョン：{0}", verHas: "。配布元に {0} がある。", verOpen: "配布元を開く", verHow: "。「更新」はこのブラウザの中だけに効く。ほかのブラウザでも新しくするには、stream_tile.html を入れ替える。登録と設定は残る。", helpLabel: "ヘルプ", toDark: "ダークにする", exAll: "すべて", exSome: "リスト別", exSomeTip: "選んだリストと、その中の名前・配信先だけを入れる。インポートする側では、今あるリストを消さずに足す。設定、APIキー、アイコンは入らない。", expLists: "リスト{0}個をエクスポートした", expListsTag: "リスト{0}個をエクスポートした（タグ・メモは暗号化して同梱）", mText: "配信先を文字で編集", sbOpen: "サイドバーを開く", dataBtn: "保存・読み込み", dpSave: "ファイルにエクスポートする", dpSaveTip: "リスト、「すべて」の名前と配信先、表示の設定を1つのファイルに保存する。別の端末に移すときや、控えを取るときに使う。", dpLoad: "保存したファイルをインポートする", dpLoadTip: "リストと設定は、ファイルの内容に置き換わる。「すべて」の中身は消えず、足りない分が加わる。", dpText: "「{0}」の配信先を文字で編集する", dpTextTip: "空白区切り。書いた順に並び、消した配信先はリストから外れる（「すべて」には残る）。", dpCh: "YouTubeのチャンネル情報を取り直す", dpApplied: "「{0}」に反映した（{1}件）", emptyBtn: "＋ 空のリスト", putList: "リストに入れる…", putDone: "リスト「{0}」に{1}件を入れた", emptyGo: "「すべて」を開く", emptyHint: "配信先が無い。「すべて」で配信先を足し、丸を押して選び、リストに入れる。", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）", rankSub2: "サブ。押すとメインにする（ドラッグで並べ替え）", rankPlain: "押すとメインにする（ドラッグで並べ替え）",
       rosterDel: "この登録をゴミ箱に移動", rosterDelAsk: "「{0}」を「すべて」と全リストから削除するか",
       findPh: "検索（名前・ID・タグ）",
       findDel: "この履歴を消す", presetDel: "このリストを削除",
@@ -1315,7 +1323,7 @@
       askRun: "Checking {0}/{1}", askDone: "{0} live", askAt: "Checked at {0}", askBad: "Not checked: ", askRest: "{0} more",
       iconBad: "Could not read that as an image", bgLabel: "Background image", looks: "Appearance", theme: "Theme", themeL: "Light", themeD: "Dark", colLabel: "Color", colTip: "Sets the page color. The sidebar and tiles follow it, and the theme switches to whichever keeps text readable", colDrop: "Eyedropper", colDropTip: "Click anywhere on the screen to take its color", colClr: "Reset color", glow: "Glow when live", glowTip: "In All, the letters TW and YT glow while live. When off, nothing is fetched to check", tileDim: "Tile transparency", tileDimTip: "Further right fades the icon picture and, with a background image, the tile itself", lookSame: "Use the same look in lists", lookSameTip: "Applies this theme, color and background to every list. Each list’s own settings are kept", lookSameNote: "Theme, color and background follow All", lookOwn: "Set separately for lists", bgFor: "Apply to", bgForAll: "All lists", bgForOwn: "This list only", bgOwnNone: "No image set for this list", bgGone: "The image for this list is missing. Choose it again", bgDim: "Transparency", bgDimTip: "Further right is fainter", bgPick: "Choose image", bgTip: "Shrunk and kept only in this browser; never exported",
       bgFull: "Not enough browser storage to keep this image",
-      goSite: "Open {0}", toPerson: "Open this entry in All", noVids: "No public videos", moreErr: " (+{0} more)", icAll: "Icons: all", icApi: "Icon from the API", icOwn: "Pasted icon", icNone: "No icon", icTip: "Filter by where the icon comes from", iconFromYT: "Icon from the YouTube channel", kanaPh: "Reading (used for sorting and suggestions)", evPickTip: "Choose which channels this list uses", mgTitle: "Some of this is already here", mgSum: "New: {0} lists, {1} entries", mgHit: "Already here: {0} lists, {1} entries", mgMergeAll: "Merge all", mgMergeAllTip: "Keep yours and add only what is missing", mgSkipAll: "Skip all", mgSkipAllTip: "Keep yours as they are. New ones are still added", mgReplAll: "Replace all", mgReplAllTip: "Use the file. You are asked one by one where something of yours would be lost", mgEach: "Decide for each", mgEachTip: "Go through them one at a time", mgMerge: "Merge", mgMergeTip: "Keep yours and add what is missing. Both memos are kept", mgSkip: "Skip", mgSkipTip: "Keep yours as it is", mgRepl: "Replace", mgReplTip: "Use the file", mgBoth: "Keep both", mgBothTip: "Add the file’s one as “name (2)”", mgBothP: "Keep both", mgBothPTip: "Add the channels you do not have as a separate entry", mgOneL: "The list “{0}” is already here", mgOneP: "“{0}” is already here", mgMine: "Yours", mgFile: "File", mgAll: "Do the same for the other {0}", mgStop: "Cancel", mgNone: "Import cancelled. Nothing was changed", mgUrl: "“{0}” has a different channel in the file. Has it changed?", mgSwap: "Change to the file’s URL", mgSwapTip: "Lists and tags follow to the new URL", mgKeep2: "Keep both", mgKeep2Tip: "Both become channels of this entry", mgStay: "Keep yours", mgStayTip: "The file’s URL is not added", mgTwin: "Same name as “{0}”, but different channels. The same person?", mgSamePr: "Same: add to this entry", mgSamePrTip: "The file’s channels are added to it", mgOther: "Different: add separately", mgOtherTip: "You get a second entry with the same name", mgName: "Name “{0}”", mgSrcs: "{0} channels", mgKana: "reading", mgIcon: "icon", mgMemo: "memo", mgTags: "{0} tags", mgLists: "{0} lists", mgItems: "{0} channels", mgTf: "title filter", mgBg: "background", mgOld: "Imported list", mgDone: "Imported. New: {0} entries, {1} lists", mgDoneM: ". Merged {0}", mgDoneR: ". Replaced {0}", mgDoneB: ". Kept both {0}", mgDoneS: ". Skipped {0}", mgUndone: "Back to before the import", mgUndoAsk: "Changes made after the import will be lost too. Go back to before it?", bulkPh: "Paste URLs, @handles or IDs, or plain text with names and URLs", bulkNamed: ". Read with names: {0}", bulkKept: " ({0} kept the name already saved)", bulkApart: ". Left as separate entries, as you have them: {0}", bulkJoined: ". Joined {0} + groups into one entry each", bulkAdded: "Added {0} entries to All ({1} already there were skipped)", srcUnread: "Could not read the input as a channel", srcBad: "Not a Twitch or YouTube channel, so not added: {0}", srcBadN: " and {0} more", kanaAuto: "Auto: {0} (from the name or @handle; type to override)", allChannels: "All channels", allLinkTip: "Open All channels", rSave: "Save", rSaved: "Saved", pickTip: "Select to make a new list", pickCount: "{0} selected", pickPh: "New list from these (name)", pickAll: "Select all", pickAllTip: "Select everything shown (only the filtered entries while filtering)", pickMake: "Create", pickClear: "Clear selection", pickDup: "A list named \u201c{0}\u201d already exists", pickMade: "Made list \u201c{0}\u201d ({1} entries)", pickDel: "Move to trash", pickDelTip: "Remove the selected entries from All and every list, and move them to the trash (Delete key works too; you can restore them)", trashLabel: "Trash", trashed: "Moved {0} entries to the trash (removed from All and every list)", restored: "Restored {0} entries", purged: "Deleted {0} entries permanently", purgeAsk: "Delete {0} entries permanently? This cannot be undone.", restore: "Restore", purge: "Delete permanently", trashNote: "Restoring puts them back at their old place in each list (deleted lists and channels now owned by someone else are not restored)", trashEmpty: "The trash is empty", trashNoList: "No list", rtagLabel: "Streamer profile tags", rtagPh: "Type a tag and press Enter", rtagPut: "Add tag", rtagPutDone: "Tagged {1} entries with \u201c{0}\u201d", rtagNone: "No tag", rtagOffTip: "Remove this tag from this entry", rtagDropTip: "Remove this tag from all entries and delete it", rtagDropAsk: "Remove the tag \u201c{0}\u201d from all entries and delete it?", viewTile: "Tile view", viewList: "List view", sortTip: "Sort", sortName: "Sort: name", sortPf: "Sort: TW/YT", rsortTag: "Sort: tag", sortList: "Sort: list", sortDirTip: "Reverse the order", colName: "Name", colKana: "Reading", colPf: "Channels", colTag: "Tags", colList: "Lists", lfAll: "List: all", lfNone: "In no list", lfTip: "Filter by list", manualBtn: "↕ Reorder", manualTip: "Drag cards to reorder (saved as the list order)", secondHidden: "Hidden: the 1st (star) is live at the same time", backToTiles: "Back to the list", rtagEditTip: "Double-click to rename (Enter to save, Esc to cancel)", exportTip: "Export settings, channels and All (tags and memos only when encrypted)", importTip: "Load an exported file", emptyPh: "Name of an empty list", emptyMake: "Create empty", emptyTip: "Make an empty list with no entries", emptyMade: "Made an empty list \u201c{0}\u201d", memoLabel: "Memo", sbLists: "Lists", sbNew: "New list", sbNewTip: "Make an empty list, or drop tiles here to make a list of them", newListAsk: "Name of the new list", icSearch: "Filter", icView: "Switch between tiles and list", icSort: "Sort", icMore: "More", sNmName: "Name", sNmPf: "TW / YT", sNmTag: "Tag", sNmList: "List", sNmOrder: "Order in the list", sManual: "Arrange by hand", sManualEnd: "Done arranging", sManualNote: "Drag to change the order", mRename: "Rename list", mDelete: "Move this list to the trash", mData: "Save / load", pickOut: "Remove from list", tileOpen: "Open \u201c{0}\u201d in All", tileGone: "Removed \u201c{0}\u201d from the list (still in All)", undo: "Undo", outDone: "Removed {0} entries from list \u201c{1}\u201d", putSrcDone: "Added {0} to list \u201c{1}\u201d", chCount: "{0} channels", notIn: "Not in this list", emptyList: "This list is empty. Select entries in All channels and use Add to list, or use + Add", closePane: "Close", sideToggle: "Show or hide the list menu", organize: "Organize this list", wallCtl: "Display settings", looseWall: "Unsaved tiles", toLight: "Light mode", verPill: "A new version of this page is available", verReload: "Reload", verGo: "Update", verBusy: "Updating…", verGoTip: "Download version {0} and reopen. Your channels and settings stay", verFail: "Could not update. Check the connection and press Update again", verFailSave: "Could not save the update in this browser. Open the source and replace stream_tile.html", verKept: "The update is kept in this browser. The file itself is still version {0}. ", verBack: "Go back to the original version", abLabel: "About this version", abNow: "Version {0}", abLatest: "You have the latest version. ", abUnk: "Updates have not been checked yet. ", abOff: "Update notices are turned off. ", abAuto: "This site is updated automatically.", abHas: "Version {0} is available. ", abAsk: "Check for updates", abAsking: "Checking…", abFail: "Could not check. Check the connection and try again. ", abNews: "What changed", abAll: "All versions (GitHub)", abClose: "Close", abNew: "New", verLater: "Later", verChk: "Notify about new versions", verChkTip: "Checks the source on GitHub once a day and, on a website, this page itself once an hour", verBadge: "New", verNow: "This version: {0}", verHas: ". Version {0} is available. ", verOpen: "Open the source", verHow: ". Update affects this browser only. To update every browser, replace stream_tile.html. Your channels and settings stay.", helpLabel: "Help", toDark: "Dark mode", exAll: "Everything", exSome: "Selected lists", exSomeTip: "Only the chosen lists and the names and channels of the entries in them. Importing adds them without removing existing lists. Settings, API key and icons are left out.", expLists: "Exported {0} lists", expListsTag: "Exported {0} lists (tags and memos encrypted)", mText: "Edit channels as text", sbOpen: "Open the list menu", dataBtn: "Save / load", dpSave: "Save to a file", dpSaveTip: "Saves lists, everything in All with their channels, and display settings in one file. Use it to move to another device or keep a backup.", dpLoad: "Load a saved file", dpLoadTip: "Lists and settings are replaced by the file. Entries in All are kept; missing ones are added.", dpText: "Edit channels in \u201c{0}\u201d as text", dpTextTip: "Space-separated, in display order. Removed channels leave the list but stay in All.", dpCh: "Refetch YouTube channel info", dpApplied: "Applied to \u201c{0}\u201d ({1} channels)", emptyBtn: "+ Empty list", putList: "Add to list\u2026", putDone: "Added {1} entries to list \u201c{0}\u201d", emptyGo: "Open All", emptyHint: "No channels yet. Add channels in All, select them with the circles, and put them in a list.", rankMain: "Main", rankSub: "Sub {0}. Click to make it the main (drag to reorder)", rankSub2: "Sub. Click to make it the main (drag to reorder)", rankPlain: "Click to make it the main (drag to reorder)",
+      goSite: "Open {0}", toPerson: "Open this entry in All", noVids: "No public videos", moreErr: " (+{0} more)", icAll: "Icons: all", icApi: "Icon from the API", icOwn: "Pasted icon", icNone: "No icon", icTip: "Filter by where the icon comes from", iconFromYT: "Icon from the YouTube channel", kanaPh: "Reading (used for sorting and suggestions)", evPickTip: "Choose which channels this list uses", mgTitle: "Some of this is already here", mgSum: "New: {0} lists, {1} entries", mgHit: "Already here: {0} lists, {1} entries", mgMergeAll: "Merge all", mgMergeAllTip: "Keep yours and add only what is missing", mgSkipAll: "Skip all", mgSkipAllTip: "Keep yours as they are. New ones are still added", mgReplAll: "Replace all", mgReplAllTip: "Use the file. You are asked one by one where something of yours would be lost", mgEach: "Decide for each", mgEachTip: "Go through them one at a time", mgMerge: "Merge", mgMergeTip: "Keep yours and add what is missing. Both memos are kept", mgSkip: "Skip", mgSkipTip: "Keep yours as it is", mgRepl: "Replace", mgReplTip: "Use the file", mgBoth: "Keep both", mgBothTip: "Add the file’s one as “name (2)”", mgBothP: "Keep both", mgBothPTip: "Add the channels you do not have as a separate entry", mgOneL: "The list “{0}” is already here", mgOneP: "“{0}” is already here", mgMine: "Yours", mgFile: "File", mgAll: "Do the same for the other {0}", mgStop: "Cancel", mgNone: "Import cancelled. Nothing was changed", mgUrl: "“{0}” has a different channel in the file. Has it changed?", mgSwap: "Change to the file’s URL", mgSwapTip: "Lists and tags follow to the new URL", mgKeep2: "Keep both", mgKeep2Tip: "Both become channels of this entry", mgStay: "Keep yours", mgStayTip: "The file’s URL is not added", mgTwin: "Same name as “{0}”, but different channels. The same person?", mgSamePr: "Same: add to this entry", mgSamePrTip: "The file’s channels are added to it", mgOther: "Different: add separately", mgOtherTip: "You get a second entry with the same name", mgName: "Name “{0}”", mgSrcs: "{0} channels", mgKana: "reading", mgIcon: "icon", mgMemo: "memo", mgTags: "{0} tags", mgLists: "{0} lists", mgItems: "{0} channels", mgTf: "title filter", mgBg: "background", mgOld: "Imported list", mgDone: "Imported. New: {0} entries, {1} lists", mgDoneM: ". Merged {0}", mgDoneR: ". Replaced {0}", mgDoneB: ". Kept both {0}", mgDoneS: ". Skipped {0}", mgUndone: "Back to before the import", mgUndoAsk: "Changes made after the import will be lost too. Go back to before it?", bulkPh: "Paste URLs, @handles or IDs, or plain text with names and URLs", bulkNamed: ". Read with names: {0}", bulkKept: " ({0} kept the name already saved)", bulkApart: ". Left as separate entries, as you have them: {0}", bulkJoined: ". Joined {0} + groups into one entry each", bulkAdded: "Added {0} entries to All ({1} already there were skipped)", srcUnread: "Could not read the input as a channel", srcBad: "Not a Twitch or YouTube channel, so not added: {0}", srcBadN: " and {0} more", kanaAuto: "Auto: {0} (from the name or @handle; type to override)", allChannels: "All channels", allLinkTip: "Open All channels", rSave: "Save", rSaved: "Saved", pickTip: "Select to make a new list", pickCount: "{0} selected", pickPh: "New list from these (name)", pickAll: "Select all", pickAllTip: "Select everything shown (only the filtered entries while filtering)", pickMake: "Create", pickClear: "Clear selection", pickDup: "A list named \u201c{0}\u201d already exists", arcDup: "A list named \u201c{0}\u201d is in the archive", arcLabel: "Archive", arcTip: "A place for lists you no longer use\nDrag a list here to archive it, drag it out to bring it back", arcIn: "Move to archive", arcOut: "Move out of archive", arcDone: "Moved the list \u201c{0}\u201d to the archive", arcBack: "Moved the list \u201c{0}\u201d out of the archive", arcMark: " (archived)", pickMade: "Made list \u201c{0}\u201d ({1} entries)", pickDel: "Move to trash", pickDelTip: "Remove the selected entries from All and every list, and move them to the trash (Delete key works too; you can restore them)", trashLabel: "Trash", trashed: "Moved {0} entries to the trash (removed from All and every list)", restored: "Restored {0} entries", purged: "Deleted {0} entries permanently", purgeAsk: "Delete {0} entries permanently? This cannot be undone.", restore: "Restore", purge: "Delete permanently", trashNote: "Restoring puts them back at their old place in each list (deleted lists and channels now owned by someone else are not restored)", trashEmpty: "The trash is empty", trashNoList: "No list", rtagLabel: "Streamer profile tags", rtagPh: "Type a tag and press Enter", rtagPut: "Add tag", rtagPutDone: "Tagged {1} entries with \u201c{0}\u201d", rtagNone: "No tag", rtagOffTip: "Remove this tag from this entry", rtagDropTip: "Remove this tag from all entries and delete it", rtagDropAsk: "Remove the tag \u201c{0}\u201d from all entries and delete it?", viewTile: "Tile view", viewList: "List view", sortTip: "Sort", sortName: "Sort: name", sortPf: "Sort: TW/YT", rsortTag: "Sort: tag", sortList: "Sort: list", sortDirTip: "Reverse the order", colName: "Name", colKana: "Reading", colPf: "Channels", colTag: "Tags", colList: "Lists", lfAll: "List: all", lfNone: "In no list", lfTip: "Filter by list", manualBtn: "↕ Reorder", manualTip: "Drag cards to reorder (saved as the list order)", secondHidden: "Hidden: the 1st (star) is live at the same time", backToTiles: "Back to the list", rtagEditTip: "Double-click to rename (Enter to save, Esc to cancel)", exportTip: "Export settings, channels and All (tags and memos only when encrypted)", importTip: "Load an exported file", emptyPh: "Name of an empty list", emptyMake: "Create empty", emptyTip: "Make an empty list with no entries", emptyMade: "Made an empty list \u201c{0}\u201d", memoLabel: "Memo", sbLists: "Lists", sbNew: "New list", sbNewTip: "Make an empty list, or drop tiles here to make a list of them", newListAsk: "Name of the new list", icSearch: "Filter", icView: "Switch between tiles and list", icSort: "Sort", icMore: "More", sNmName: "Name", sNmPf: "TW / YT", sNmTag: "Tag", sNmList: "List", sNmOrder: "Order in the list", sManual: "Arrange by hand", sManualEnd: "Done arranging", sManualNote: "Drag to change the order", mRename: "Rename list", mDelete: "Move this list to the trash", mData: "Save / load", pickOut: "Remove from list", tileOpen: "Open \u201c{0}\u201d in All", tileGone: "Removed \u201c{0}\u201d from the list (still in All)", undo: "Undo", outDone: "Removed {0} entries from list \u201c{1}\u201d", putSrcDone: "Added {0} to list \u201c{1}\u201d", chCount: "{0} channels", notIn: "Not in this list", emptyList: "This list is empty. Select entries in All channels and use Add to list, or use + Add", closePane: "Close", sideToggle: "Show or hide the list menu", organize: "Organize this list", wallCtl: "Display settings", looseWall: "Unsaved tiles", toLight: "Light mode", verPill: "A new version of this page is available", verReload: "Reload", verGo: "Update", verBusy: "Updating…", verGoTip: "Download version {0} and reopen. Your channels and settings stay", verFail: "Could not update. Check the connection and press Update again", verFailSave: "Could not save the update in this browser. Open the source and replace stream_tile.html", verKept: "The update is kept in this browser. The file itself is still version {0}. ", verBack: "Go back to the original version", abLabel: "About this version", abNow: "Version {0}", abLatest: "You have the latest version. ", abUnk: "Updates have not been checked yet. ", abOff: "Update notices are turned off. ", abAuto: "This site is updated automatically.", abHas: "Version {0} is available. ", abAsk: "Check for updates", abAsking: "Checking…", abFail: "Could not check. Check the connection and try again. ", abNews: "What changed", abAll: "All versions (GitHub)", abClose: "Close", abNew: "New", verLater: "Later", verChk: "Notify about new versions", verChkTip: "Checks the source on GitHub once a day and, on a website, this page itself once an hour", verBadge: "New", verNow: "This version: {0}", verHas: ". Version {0} is available. ", verOpen: "Open the source", verHow: ". Update affects this browser only. To update every browser, replace stream_tile.html. Your channels and settings stay.", helpLabel: "Help", toDark: "Dark mode", exAll: "Everything", exSome: "Selected lists", exSomeTip: "Only the chosen lists and the names and channels of the entries in them. Importing adds them without removing existing lists. Settings, API key and icons are left out.", expLists: "Exported {0} lists", expListsTag: "Exported {0} lists (tags and memos encrypted)", mText: "Edit channels as text", sbOpen: "Open the list menu", dataBtn: "Save / load", dpSave: "Save to a file", dpSaveTip: "Saves lists, everything in All with their channels, and display settings in one file. Use it to move to another device or keep a backup.", dpLoad: "Load a saved file", dpLoadTip: "Lists and settings are replaced by the file. Entries in All are kept; missing ones are added.", dpText: "Edit channels in \u201c{0}\u201d as text", dpTextTip: "Space-separated, in display order. Removed channels leave the list but stay in All.", dpCh: "Refetch YouTube channel info", dpApplied: "Applied to \u201c{0}\u201d ({1} channels)", emptyBtn: "+ Empty list", putList: "Add to list\u2026", putDone: "Added {1} entries to list \u201c{0}\u201d", emptyGo: "Open All", emptyHint: "No channels yet. Add channels in All, select them with the circles, and put them in a list.", rankMain: "Main", rankSub: "Sub {0}. Click to make it the main (drag to reorder)", rankSub2: "Sub. Click to make it the main (drag to reorder)", rankPlain: "Click to make it the main (drag to reorder)",
       rosterDel: "Move this entry to the trash", rosterDelAsk: "Delete \"{0}\" from All and from every list?",
       findPh: "Search (name, ID or tag)",
       findDel: "Delete this entry", presetDel: "Delete this list",
@@ -2351,7 +2359,7 @@
   }
   function gripText(b, shut, n) {
     b.title = T(shut ? "foldOpen" : "foldShut");
-    b.textContent = shut ? n ? F("foldN", n) : "TW・YT" : "";      // タグが無く、TW と YT の札だけの帯もある
+    b.firstChild.textContent = shut ? n ? F("foldN", n) : "TW・YT" : "";      // タグが無く、TW と YT の札だけの帯もある
     if (shut) b.removeAttribute("aria-label"); else b.setAttribute("aria-label", T("foldHide"));
     b.setAttribute("aria-expanded", shut ? "false" : "true");
   }
@@ -2359,6 +2367,8 @@
   function wireGrip(b, box, o) {
     b.onmousedown = function (e) { e.preventDefault(); };      // 選択中の文字があると、ブラウザがつまみごと「ドラッグ」し始めて止まる
     b.parentNode.ondragstart = function (e) { e.preventDefault(); };
+    // 指で押すと、離した後にブラウザが click を作る。その時には帯が開閉していて、指の下に来たタグやタイルが押されてしまうので、作らせない
+    b.addEventListener("touchend", function (e) { if (e.cancelable) e.preventDefault(); });
     b.onclick = function (e) { if (!e.detail) o.set(!o.shut()); };      // キーボードなどから。指とマウスは、離した時に受ける（素早く引いた直後は、ブラウザが click を出さないことがある）
     b.onpointerdown = function (e) {
       if (e.button) return;
@@ -3486,6 +3496,7 @@
     if (o.sidehide) document.body.classList.add("sidehide");
     if (Array.isArray(o.presets)) presets = o.presets.filter(function (p) { return p && typeof p.name === "string"; });
     presets.forEach(function (p) { p.items = (Array.isArray(p.items) ? p.items : []).filter(okItem); });
+    presets = liveLists().concat(presets.filter(inArc));
     if (Array.isArray(o.roster)) roster = o.roster.filter(function (x) {
       return x && typeof x.id === "string" && typeof x.name === "string" && Array.isArray(x.srcs);
     });
@@ -3499,7 +3510,7 @@
       if (o.rosterUi.mode === "list") rUi.mode = "list";
       if (["name", "pf", "tag", "list"].indexOf(o.rosterUi.by) >= 0) rUi.by = o.rosterUi.by;
       rUi.desc = !!o.rosterUi.desc;
-      rUi.manual = !!o.rosterUi.manual; rUi.tfold = o.rosterUi.tfold === true;
+      rUi.manual = !!o.rosterUi.manual; rUi.tfold = o.rosterUi.tfold === true; rUi.arcOpen = o.rosterUi.arcOpen === true;
       if (["at", "tag", "name"].indexOf(o.rosterUi.tby) >= 0) rUi.tby = o.rosterUi.tby;
     }
     if (Array.isArray(o.rtagList)) rtagList = o.rtagList.filter(function (t) { return typeof t === "string" && t; });
@@ -3751,7 +3762,7 @@
     presets.forEach(function (p) {
       var l = document.createElement("label"), c = document.createElement("input"), n = document.createElement("span"), t = document.createElement("span");
       c.type = "checkbox"; c.value = p.name; c.checked = !!on[p.name]; c.onchange = exReady;
-      n.textContent = p.name; t.className = "ct"; t.textContent = F("chCount", (p.items || []).length);
+      n.textContent = p.name + (inArc(p) ? T("arcMark") : ""); t.className = "ct"; t.textContent = F("chCount", (p.items || []).length);
       l.appendChild(c); l.appendChild(n); l.appendChild(t); box.appendChild(l);
     });
     document.getElementById("extip").textContent = T(some ? "exSomeTip" : "dpSaveTip");
@@ -3857,7 +3868,7 @@
       var nm = x && str(x.name, 100);
       if (!nm || used[nm] || !Array.isArray(x.items)) return;
       used[nm] = 1;
-      var l = { name: nm, items: good(x.items, 500), tf: str(x.titlefilter, 200), tags: null };
+      var l = { name: nm, items: good(x.items, 500), tf: str(x.titlefilter, 200), tags: null, arc: inArc(x) };
       var v = sec.tags && Object.prototype.hasOwnProperty.call(sec.tags, x.name) ? sec.tags[x.name] : null;
       if (v && typeof v === "object") {
         var m = plain(v.map), out = {};
@@ -4074,7 +4085,8 @@
       if (act === "skip") { ct.skip++; return; }
       if (act === "both") { var i = 2; while (presetOf(l.name + " (" + i + ")")) i++; nm = l.name + " (" + i + ")"; }
       if (act === "new" || act === "both") {
-        presets.push({ name: nm, items: its, titlefilter: l.tf });
+        var np = { name: nm, items: its, titlefilter: l.tf };
+        if (l.arc) { np.dir = ARC; presets.push(np); } else presets.splice(liveLists().length, 0, np);
         if (t) tagSets[nm] = t;
         ct[act === "new" ? "nl" : "both"]++; return;
       }
@@ -4297,7 +4309,8 @@
       presets.forEach(function (p) { if (p.bg) had[p.name] = p.bg; });
       presets = o.presets.filter(function (x) {
         return x && typeof x.name === "string" && x.name.trim() && x.name.length <= 1000 && Array.isArray(x.items);
-      }).map(function (x) { return { name: x.name, items: goodItems(x.items, 500), titlefilter: typeof x.titlefilter === "string" ? x.titlefilter.slice(0, 200) : "" }; });
+      }).map(function (x) { var q = { name: x.name, items: goodItems(x.items, 500), titlefilter: typeof x.titlefilter === "string" ? x.titlefilter.slice(0, 200) : "" }; if (inArc(x)) q.dir = ARC; return q; });
+      presets = liveLists().concat(presets.filter(inArc));
       presets.forEach(function (p) { delete p.bg; if (Object.prototype.hasOwnProperty.call(had, p.name)) p.bg = had[p.name]; });   // 同じ名前のリストには、手元の背景を残す
       fillPresets("");
     }
@@ -4369,6 +4382,23 @@
   // ---- チャンネルのセット。件数の上限なし ----
   var presets = [];
   var curPreset = "";          // 選択中の名前。保存用の項目を選んでも書き換えない
+
+  // しまったリスト。p.dir は入れ場所の印で、今は決まった1つ（アーカイブ）だけ。印の無いリストが、ふだん使う分
+  var ARC = "archive";
+  function inArc(p) { return !!p && p.dir === ARC; }
+  function liveLists() { return presets.filter(function (p) { return !inArc(p); }); }
+  function dupNote(nm) { return F(inArc(presetOf(nm)) ? "arcDup" : "pickDup", nm); }
+  function setArc(name, on) {
+    var p = presetOf(name);
+    if (!p || inArc(p) === on) return;
+    keepList();
+    presets.splice(presets.indexOf(p), 1);
+    if (on) { p.dir = ARC; presets.push(p); if (rListF === name) rListF = ""; }
+    else { delete p.dir; presets.splice(liveLists().length, 0, p); }       // しまった分は、いつも並びの後ろ側にある
+    save(); fillPresets();
+    var t = F(on ? "arcDone" : "arcBack", name);
+    if (el.roster.hidden) msgRaw(t); else { rNote = t; paintRoster(); }
+  }
 
   function presetOf(name) {
     var hit = null;
@@ -4448,11 +4478,15 @@
     var who = srcOwners();                     // 左の列を開かなくても、ここから別のリストへ移れるようにする
     presets.forEach(function (p) {
       var on = p.name === curPreset;
+      if (inArc(p) && !on) return;
       var d = row(p.name, listCount(p, who) + "", function () { if (!on) showList(p.name); }, null);
       d.classList.add("ls"); d.title = p.name;
       if (on) { d.classList.add("on"); d.setAttribute("aria-current", "page"); }
     });
-    if (presetOf(curPreset)) row(T("organize"), "", function () { var n = curPreset; openRoster(); goView("", n); }, null).className += " ddfoot";
+    if (presetOf(curPreset)) {
+      row(T("organize"), "", function () { var n = curPreset; openRoster(); goView("", n); }, null).className += " ddfoot";
+      row(T(inArc(presetOf(curPreset)) ? "arcOut" : "arcIn"), "", function () { setArc(curPreset, !inArc(presetOf(curPreset))); }, null).classList.add("larc");
+    }
     if (curPreset && presetOf(curPreset)) {
       if (dirty()) {
         var o = row(F("presetOver", curPreset), T("presetDirty"), function () { savePreset(curPreset); }, null);
@@ -4484,8 +4518,9 @@
     var hit = presetOf(name);
     var body = { name: name, items: items, titlefilter: el.titlefilter.value };
     if (hit && hit.bg) body.bg = hit.bg;
+    if (inArc(hit)) body.dir = ARC;
     if (hit) presets[presets.indexOf(hit)] = body;
-    else presets.push(body);
+    else presets.splice(liveLists().length, 0, body);
     if (!tagSets[name]) {                      // 保存前のタグをそのコレクションに引き継ぐ
       var from = tagScope();
       tagSets[name] = { list: from.list.slice(), map: JSON.parse(JSON.stringify(from.map)) };
@@ -4500,7 +4535,7 @@
     var p = presetOf(name), cur = name === curPreset;
     if (!p) return;
     ltrash.unshift({
-      p: { name: name, items: (cur ? items : p.items || []).slice(), titlefilter: cur ? el.titlefilter.value : p.titlefilter || "", bg: p.bg },
+      p: { name: name, items: (cur ? items : p.items || []).slice(), titlefilter: cur ? el.titlefilter.value : p.titlefilter || "", bg: p.bg, dir: p.dir },
       at: Date.now(), i: presets.indexOf(p), tags: tagSets[name], find: findSets[name]
     });
     presets = presets.filter(function (x) { return x !== p; });
@@ -4520,6 +4555,8 @@
     while (presetOf(nm)) nm = t.p.name + " (" + n++ + ")";     // 同じ名前のリストが後からできていたら別名にする
     var its = t.p.items.filter(function (it) { return it && ownerOf(key(it)); });   // 「すべて」から消した登録は戻さない
     presets.splice(Math.min(t.i >= 0 ? t.i : presets.length, presets.length), 0, { name: nm, items: its, titlefilter: t.p.titlefilter || "", bg: t.p.bg });
+    if (inArc(t.p)) presetOf(nm).dir = ARC;          // しまってあったリストは、しまった所へ戻る
+    presets = liveLists().concat(presets.filter(inArc));
     if (t.tags) tagSets[nm] = t.tags;
     if (t.find) findSets[nm] = t.find;
     ltrash = ltrash.filter(function (x) { return x !== t; });
@@ -4708,7 +4745,7 @@
   }
   function addToEvent(pr, name) {
     var p = presetOf(name);
-    if (!p) { p = { name: name, items: [], titlefilter: "" }; presets.push(p); }
+    if (!p) { p = { name: name, items: [], titlefilter: "" }; presets.splice(liveLists().length, 0, p); }
     addKeys(p.items, pr.srcs);
     touchCurrent(name, function (l) { addKeys(l, pr.srcs); return l; });
     save(); fillPresets(); paintRoster();
@@ -5529,7 +5566,7 @@
     var fill = function () {
       sl.textContent = st.textContent = "";
       opt(sl, "", T("ltagPickL"));
-      presets.forEach(function (p) { var n = inside(p).length; if (n) opt(sl, p.name, p.name + " (" + n + ")"); });
+      presets.forEach(function (p) { if (inArc(p) && p.name !== rList) return; var n = inside(p).length; if (n) opt(sl, p.name, p.name + " (" + n + ")"); });
       sl.value = at; if (sl.selectedIndex < 0) sl.value = "";
       w.hidden = sl.options.length < 2;
       var p = presetOf(sl.value);
@@ -5791,6 +5828,7 @@
       "<p>列の数、自動更新、オフラインを隠す、タイトル条件は、リストを開いた時の左の列「表示の設定」にある。Twitch のタイルの「一時的に隠す」は、そのリストだけで12時間続く。リストを移っても、再読み込みしても残り、タイルの下の「隠したタイル」で名前を押すと戻る。左の列を閉じていても、上のリスト名を押すと別のリストへ移れる。リストは左の列でドラッグすると順番が変わり、ゴミ箱に落とすとリストだけが消え、登録は「すべて」に残る。登録のパネルを「すべて」からゴミ箱に落とすと、全リストからも外れる。</p>",
       "<p>見出しの横の「リスト：すべて」でリストを選ぶと、そのリストに入っている登録だけが並ぶ。「配信中」でも使え、タグや検索と重ねられる。</p>",
       "<p>「すべて」では、配信中の TW・YT の文字が光る。TW・YT を押すと、その人の配信ページが開く。光るのは、左の列の「見た目」にある「配信中を光らせる」で切れる。Twitch は開いている間に3分ごとに確かめる。YouTube は確認に API の割り当てを使うため、自動では調べない。右上の「配信中？」を押すと、登録した YouTube を1回調べる。10分以内に調べた分は飛ばす。調べ終わると「配信中 N件」に変わり、押すと配信中だけを画面つきで並べる。左の列の「配信中」でも同じ一覧が開く。画面を押すと配信、名前を押すと登録が開く。もう一度押すと元の一覧に戻る。隣の丸い矢印で調べ直す。使うユニットの目安は、ボタンにカーソルを合わせると出る。結果はリストで調べた分と共通で、20分（API更新間隔の方が長ければその時間）使う。光っていなくても、配信していないとは限らない</p>",
+      "<p>使わなくなったリストは、左の列の「アーカイブ」へドラッグするとしまえる。リスト名のメニューの「アーカイブに移動」でもよい。中身とタグはそのまま残り、行き先の一覧、絞り込み、タイルの下のリスト名には出なくなる。「アーカイブ」を押すと中が開き、リストを外へドラッグすると戻る。</p>",
       "<h3>リストのタグ</h3>",
       "<p>タグは、タイルの「＋」か、「すべて」で登録を開いた画面の「リストのタグ」から付ける。タイルにタグを付けると、リストの上にタグの帯が出る。帯の下のつまみを押すか上に引くと、帯が畳まれる。もう一度押すか、下に引くと戻る。絞り込みに使っているタグは、帯を畳んでも残る。名前の変更、削除、追加は、右端の「編集」から行う。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。Twitch と YouTube の両方があるリストでは、TW と YT の札も並ぶ。タグと一緒に選ぶと、両方に当てはまるタイルだけになる。「タグ順に並べ替え」では、TW と YT を先頭に置くと配信先で分かれ、タグの後ろに置くとタグごとにまとまる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。並びはその場で保存される。同じ「＋」のメニューの下に「リストから外す」がある。再生中や、再生できない枠でも使える。前の並びにするには、別のリストへ移る前に「元の順に戻す」を押す。</p>",
       "<h3>見た目を変える</h3>",
@@ -5832,6 +5870,7 @@
       "<p>Columns, auto refresh, hiding offline tiles and the title filter are under “Display settings” in the sidebar while a list is open. “Hide for now” on a Twitch tile lasts 12 hours in that list, even after switching lists or reloading. Click the name under the tiles to bring it back. You can also switch lists from the list name at the top, even with the sidebar closed. Drag lists in the sidebar to reorder them, or onto the trash to remove only the list; its entries stay in All. Dropping entry tiles from All onto the trash removes them from every list too.</p>",
       "<p>Pick a list next to the heading (“List: all”) to show only the entries in that list. It works in Live too, and together with tags and search.</p>",
       "<p>In All, the letters TW or YT glow while that channel is live. Press TW or YT to open that channel. Turn the glow off with “Glow when live” under “Appearance” in the sidebar. Twitch is checked every 3 minutes while All is open. Checking YouTube uses API quota, so it is not automatic: press “Live now?” at the top right to check every registered YouTube channel once. The button then reads “N live”: press it, or Live in the sidebar, to see only the live ones with their screens (press a screen for the stream, a name for the entry), and again to go back. The round arrow checks again. Channels checked in the last 10 minutes are skipped, and the button’s tooltip shows the approximate units. Results are shared with your lists and kept for 20 minutes, or for the API interval if that is longer. A channel that does not glow may still be live.</p>",
+      "<p>Drag a list you no longer use onto Archive in the sidebar, or choose “Move to archive” in the list name menu. Its entries and tags are kept, but it no longer appears in list pickers, filters or the labels on tiles. Press Archive to open it, and drag a list out to bring it back.</p>",
       "<h3>Tags in a list</h3>",
       "<p>Add tags with + on a tile, or under “Tags in lists” on an entry’s page in All. Once a tile has a tag, a tag band appears at the top of the list. Press the handle below the band, or drag it up, to fold the band. Press it again or drag it down to bring it back. Tags you are filtering by stay visible when the band is folded. Use “Edit” at the right end to rename, delete or add tags. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. Lists with both Twitch and YouTube also get TW and YT chips; combined with a tag, they show only tiles that match both. For “Sort by tag”, put TW and YT first to split by platform, or after the tags to group by tag. “Sort by tag” in Display settings arranges the tiles in that order. The same + menu on a tile has “Remove from list” at the bottom; it works while a tile is playing or cannot play. The order is saved at once; to go back, press “Undo sort” before leaving the list.</p>",
       "<h3>Changing the look</h3>",
@@ -5980,6 +6019,8 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [138, ["使わなくなったリストを、左の列の「アーカイブ」にしまえる。ドラッグか、リスト名のメニューで出し入れする", "タグの帯のつまみを、周りの余白でも押せるようにした。すぐ上のタグを間違えて押しにくくなる", "指でつまみを押した時に、帯の開閉で指の下に来たタグやタイルまで押されるのを直した"],
+          ["Put away lists you no longer use in Archive in the sidebar: drag them, or use the list name menu", "The tag band’s handle can be pressed in the space around it too, so you are less likely to hit a tag by mistake", "Fixed: tapping the handle could also press the tag or tile that moved under your finger"]],
     [137, ["タグの帯を、下端のつまみで畳める。押すか、上下に引く。リスト、「すべて」、「配信中」で使える。「1段に畳む」などのボタンは無くした", "再読み込みすると、リストの画面のテーマと色が既定に戻って見えたのを直した"],
           ["Fold the tag band with the handle at its bottom edge: press it, or drag it up or down. Works in lists, All and Live, and replaces the one-row band", "Fixed: after a reload, a list showed the default theme and color instead of the ones you chose"]],
     [136, ["「すべて」と「配信中」で、リストを選んで、そのリストに入っている登録だけを出せる", "このファイルに元から入っているスクリプトだけを動かすようにした。外から紛れ込んだスクリプトは、ブラウザが止める"],
@@ -5987,9 +6028,7 @@
     [135, ["ブラウザの保存容量がいっぱいで保存できない時に、知らせを出す。インポートが入り切らない時は取りやめて、元の状態に戻す", "壊れたファイルや大きすぎるファイルをインポートした時に、途中で止まらず理由を出す", "外から読み込んだ名前から、見た目を変える制御文字を除く"],
           ["You are told when the browser’s storage is full and a change could not be saved. An import that does not fit is cancelled and undone", "Damaged or oversized files are refused with a reason instead of stopping midway", "Control characters that disguise names are removed from imported data"]],
     [134, ["画面の地の色を、カラーチャートかスポイトで選べる。「すべて」は左の列の「見た目」、リストは「表示の設定」にある"],
-          ["Pick the page color from a chart or with an eyedropper: under Appearance in All, and Display settings in lists"]],
-    [133, ["「配信中？」で確認できなかった登録を、件数ではなく名前で出す。押すとその登録を開く", "配信先のURLや名前に問題がある時は、登録を開いた画面で、その配信先に印と説明が付く"],
-          ["Entries that “Live now?” could not check are listed by name. Press one to open it", "If a channel’s URL or name has a problem, it is marked and explained on the entry’s page"]]
+          ["Pick the page color from a chart or with an eyedropper: under Appearance in All, and Display settings in lists"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -6076,6 +6115,7 @@
 
   // ---- 「すべて」の左の列と、リストへの出し入れ ----
   var SVG = {
+    arc: '<path d="M3 4h14v4H3zM4.5 8v8h11V8M8 11h4"/>',
     live: '<circle cx="10" cy="10" r="2.2"/><path d="M5.8 14.2a6 6 0 0 1 0-8.4M14.2 5.8a6 6 0 0 1 0 8.4M3.3 16.7a9.5 9.5 0 0 1 0-13.4M16.7 3.3a9.5 9.5 0 0 1 0 13.4"/>',
     again: '<path d="M16 10a6 6 0 1 1-1.8-4.3L16 7.5"/><path d="M16 3.5v4h-4"/>',
     sun: '<path d="M10 6.500a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M10 2v1.500M10 16.500V18M2 10h1.500M16.500 10H18M4.300 4.300l1.100 1.100M14.600 14.600l1.100 1.100M4.300 15.700l1.100-1.100M14.600 5.400l1.100-1.100"/>',
@@ -6112,8 +6152,8 @@
   function newList(its) {
     var nm = (prompt(T("newListAsk"), "") || "").trim();
     if (!nm) return;
-    if (presetOf(nm)) { rNote = F("pickDup", nm); paintRoster(); return; }
-    presets.push({ name: nm, items: [], titlefilter: "" });
+    if (presetOf(nm)) { rNote = dupNote(nm); paintRoster(); return; }
+    presets.splice(liveLists().length, 0, { name: nm, items: [], titlefilter: "" });
     if (its && its.length) putInList(nm, its);
     rPick = {}; save(); fillPresets();
     if (!its) { if (el.roster.hidden) openRoster(); goView("", nm); } else { rNote = F("pickMade", nm, new Set(its.map(function (it) { var o = ownerOf(key(it)); return o ? o.id : key(it); })).size); paintRoster(); }
@@ -6121,7 +6161,7 @@
   function renameList(old) {
     var nm = (prompt(T("mRename"), old) || "").trim(), p = presetOf(old);
     if (!nm || nm === old || !p) return;
-    if (presetOf(nm)) { rNote = F("pickDup", nm); paintRoster(); return; }
+    if (presetOf(nm)) { rNote = dupNote(nm); paintRoster(); return; }
     p.name = nm;
     [tagSets, findSets, findNow].forEach(function (m) { if (m[old]) { m[nm] = m[old]; delete m[old]; } });   // リストのタグと検索履歴も付いていく
     hidEdit(function (o) { if (o[old]) { o[nm] = o[old]; delete o[old]; } });
@@ -6197,7 +6237,7 @@
       d.onclick = go;
       d.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); go(); } };
       if (drop) {
-        d.ondragover = function (e) { if (!rDrag || (cls === "strash" ? rDrag.src : rDrag.list)) return;   // リストはゴミ箱にだけ落とせる
+        d.ondragover = function (e) { if (!rDrag || (cls === "strash" ? rDrag.src : cls === "sarc" ? !rDrag.list || inArc(presetOf(rDrag.list)) : rDrag.list)) return;   // リストはゴミ箱とアーカイブにだけ落とせる
           e.preventDefault(); d.classList.add("drop"); };
         d.ondragleave = function () { d.classList.remove("drop"); };
         d.ondrop = function (e) { e.preventDefault(); d.classList.remove("drop"); var g = rDrag; rDrag = null; if (g && g.list && cls === "slist") moving = g.list; else if (g) drop(g); };
@@ -6214,8 +6254,12 @@
     if (canAsk().any) item("slive", "live", T("live"), wall ? null : roster.filter(liveSrc).length, !wall && lv, function () {      // 自分のリストとは別の、今の分だけの一覧
       rLive = true; shotT = Date.now(); rView = ""; at("", ""); if (wall) goView("", "");
     });
-    side.appendChild(mk("div", "ssec", T("sbLists")));
-    presets.forEach(function (p) {
+    var sec = mk("div", "ssec", T("sbLists"));
+    side.appendChild(sec);
+    sec.ondragover = function (e) { if (rDrag && rDrag.list && inArc(presetOf(rDrag.list))) { e.preventDefault(); sec.classList.add("drop"); } };   // しまったリストを見出しに落としても戻る
+    sec.ondragleave = function () { sec.classList.remove("drop"); };
+    sec.ondrop = function (e) { e.preventDefault(); sec.classList.remove("drop"); var g = rDrag; rDrag = null; if (g && g.list) setArc(g.list, false); };
+    var listRow = function (p) {
       var d = item("slist", "list", p.name, listCount(p, who), wall ? p.name === curPreset : !rView && rList === p.name, function () { showList(p.name); }, function (g) {
         putInList(p.name, g.src ? [g.src] : srcsOf(g.prs));
         rNote = g.src ? F("putSrcDone", g.src.k, p.name) : F("putDone", p.name, g.prs.length);
@@ -6239,13 +6283,21 @@
         if (!m || m === p) return;
         presets.splice(presets.indexOf(m), 1);
         presets.splice(presets.indexOf(p) + (aft ? 1 : 0), 0, m);
-        save(); paintWallSide(); if (!el.roster.hidden) paintRoster();
+        if (inArc(p)) m.dir = ARC; else delete m.dir;      // 落とした先の仲間になる
+        save(); fillPresets(); if (!el.roster.hidden) paintRoster();
       });
-    });
+      return d;
+    };
+    liveLists().forEach(listRow);
     if (!curPreset && el.wall.querySelector(".tile")) {      // どのリストでもない並びが配信画面にあるとき
       item("sloose", "list", T("looseWall"), null, !!wall, function () { document.body.classList.remove("wsopen"); if (!el.roster.hidden) closeRoster(); });
     }
     item("snew", "plus", T("sbNew"), null, false, function () { document.body.classList.remove("wsopen"); newList(null); }, function (g) { newList(g.src ? [g.src] : srcsOf(g.prs)); }).title = T("sbNewTip");
+    // アーカイブ。畳んでいても、開いているリストだけは出しておく
+    var arcs = presets.filter(inArc);
+    var ab = item("sarc", "arc", T("arcLabel"), arcs.length, false, function () { rUi.arcOpen = !rUi.arcOpen; save(); paintWallSide(); if (!el.roster.hidden) paintRoster(); }, function (g) { if (g.list) setArc(g.list, true); });
+    ab.setAttribute("role", "button"); ab.setAttribute("aria-expanded", rUi.arcOpen ? "true" : "false"); ab.title = T("arcTip");
+    arcs.forEach(function (p) { if (rUi.arcOpen || (wall ? p.name === curPreset : !rView && rList === p.name)) listRow(p).classList.add("inarc"); });
     side.appendChild(mk("div", "sline"));
     item("strash", "trash", T("trashLabel"), trash.length + ltrash.length, !wall && rView === "trash", function () { at("trash", ""); }, function (g) { if (g.list) trashList(g.list); else if (g.prs) { if (rList && !wall) outOfList(g.prs, rList); else trashPeople(g.prs); } });
     item("shelp", "help", T("helpLabel"), null, !wall && rView === "help", function () { at("help", ""); });
@@ -6301,10 +6353,10 @@
     if (detail && rSel) { gt(); crumb("rcur rwho", rSel.name); }
     else if (rView !== "help" && !onLive()) head.appendChild(mk("span", "rcount rnav", rView === "trash" ? F("rosterCount", trash.length + ltrash.length) :
       F("rosterCount", base.length)));
-    if (!detail && !rView && !cur && presets.length) {      // リストで絞り込む。数は、いまの画面（すべてか配信中）に出る分
+    if (!detail && !rView && !cur && liveLists().length) {      // リストで絞り込む。数は、いまの画面（すべてか配信中）に出る分
       var ls0 = mk("select", "rlistf rnav" + (rListF ? " on" : "")), pool = onLive() ? roster.filter(liveSrc) : roster;
       ls0.title = T("lfTip"); ls0.setAttribute("aria-label", T("lfTip"));
-      [["", T("lfAll")]].concat(presets.map(function (p) { return [p.name, p.name]; }), [["\u0000none", T("lfNone")]]).forEach(function (o) {
+      [["", T("lfAll")]].concat(liveLists().map(function (p) { return [p.name, p.name]; }), [["\u0000none", T("lfNone")]]).forEach(function (o) {
         var op = mk("option", "", o[1] + (o[0] ? " " + pool.filter(function (pr) { return lf(pr, o[0]); }).length : "")); op.value = o[0]; ls0.appendChild(op);
       });
       ls0.value = rListF;
@@ -6337,7 +6389,7 @@
     ptag.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); putTag(); } };
     var pput = mk("select", "rpickput"); pput.setAttribute("aria-label", T("putList"));   // 今あるリストに入れる
     var o0 = mk("option", "", T("putList")); o0.value = ""; pput.appendChild(o0);
-    presets.forEach(function (p, i) { if (p.name === rList) return; var o = mk("option", "", p.name); o.value = "p" + i; pput.appendChild(o); });
+    presets.forEach(function (p, i) { if (p.name === rList || inArc(p)) return; var o = mk("option", "", p.name); o.value = "p" + i; pput.appendChild(o); });
     pput.hidden = pput.options.length < 2;
     pput.onchange = function () {
       var p = presets[+pput.value.slice(1)], ps = picked();
@@ -6372,10 +6424,10 @@
       var nm = pname.value.trim(), ps = picked();
       if (!ps.length) return;
       if (!nm) { pname.focus(); return; }
-      if (presetOf(nm)) { rNote = F("pickDup", nm); paintRoster(); return; }
+      if (presetOf(nm)) { rNote = dupNote(nm); paintRoster(); return; }
       var its = [];
       ps.forEach(function (pr) { addKeys(its, pr.srcs); });
-      presets.push({ name: nm, items: its, titlefilter: "" });
+      presets.splice(liveLists().length, 0, { name: nm, items: its, titlefilter: "" });
       rPick = {};
       save(); fillPresets();
       rNote = F("pickMade", nm, ps.length);
@@ -6437,6 +6489,7 @@
         if (cur) {
           mi(m, T("mRename"), function () { renameList(rList); }, "", true);
           mi(m, T("mText"), function () { openPane("text"); }).classList.add("mtext");
+          mi(m, T(inArc(cur) ? "arcOut" : "arcIn"), function () { setArc(rList, !inArc(presetOf(rList))); }).classList.add("larc");
           mi(m, T("mDelete"), function () {
             trashList(rList);
           });
@@ -6469,11 +6522,11 @@
       var r = (pr.rtags || []).map(function (t) { return rtagList.indexOf(t); }).filter(function (i) { return i >= 0; });
       return r.length ? Math.min.apply(null, r) : 1e9;
     };
-    var listOf = function (pr) { return eventsOf(pr).map(function (p) { return p.name; }); };
+    var listOf = function (pr) { return eventsOf(pr).filter(function (p) { return !inArc(p); }).map(function (p) { return p.name; }); };
     var listRank = function (pr) {
       var ks = srcKeys(pr);
       if (cur) return Math.min.apply(null, ks.map(function (k) { return inCur[k] === undefined ? 1e9 : inCur[k]; }));   // リストの中では、リストに並ぶ順
-      for (var i = 0; i < presets.length; i++) if ((presets[i].items || []).some(function (it) { return ks.indexOf(key(it)) >= 0; })) return i;
+      for (var i = 0; i < presets.length; i++) if (!inArc(presets[i]) && (presets[i].items || []).some(function (it) { return ks.indexOf(key(it)) >= 0; })) return i;
       return 1e9;
     };
     var cmp = function (a, b) {
@@ -6753,7 +6806,7 @@
         if (!cur || n) chip(t, t, n, !cur);
       });
       chip(T("rtagNone"), "\u0000none", inNow.filter(function (pr) { return !(pr.rtags && pr.rtags.length); }).length, false);
-      var tw = mk("div", "rtagwrap"), gw = mk("div", "wgrip"), gb = mk("button", "tgrip"); gb.type = "button";
+      var tw = mk("div", "rtagwrap"), gw = mk("div", "wgrip"), gb = mk("button", "tgrip"); gb.type = "button"; gb.appendChild(mk("span", ""));
       var fit = function () {
         tw.classList.toggle("shut", !!rUi.tfold); tw.classList.toggle("bare", !!rUi.tfold && !tb.querySelector(".on"));
         gripText(gb, !!rUi.tfold, rtagList.length);
@@ -6972,7 +7025,7 @@
       evs.forEach(function (p) {
         var ch = mk("span", "rchip ev dd");
         var inL = pr.srcs.filter(function (it) { return (p.items || []).some(function (x) { return key(x) === key(it); }); });
-        var lb = mk("span", "evname", p.name + (pr.srcs.length > 1 && inL.length < pr.srcs.length ? " " + inL.length + "/" + pr.srcs.length : ""));
+        var lb = mk("span", "evname", p.name + (inArc(p) ? T("arcMark") : "") + (pr.srcs.length > 1 && inL.length < pr.srcs.length ? " " + inL.length + "/" + pr.srcs.length : ""));
         if (pr.srcs.length > 1) {                  // このリストで使う配信先を選ぶ
           lb.classList.add("pick"); lb.title = T("evPickTip");
           var pm = mk("div", "rmenu evpick"); pm.hidden = true;
@@ -7020,7 +7073,7 @@
         if (!opening) return;
         menu.textContent = "";
         presets.forEach(function (p) {
-          if (evs.indexOf(p) >= 0) return;
+          if (evs.indexOf(p) >= 0 || inArc(p)) return;
           var it = mk("div", "dditem"); it.appendChild(mk("span", "nm", p.name));
           it.onclick = function () { addToEvent(pr, p.name); };
           menu.appendChild(it);

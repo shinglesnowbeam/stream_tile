@@ -61,6 +61,8 @@ More detail is on the **Help** page in the sidebar.
   and icon
 - While the first channel (★) of an entry is live, its other channels are hidden
 - Filter (by tag, list or text), sort, and switch between tile view and list view
+- Archive: put away lists you no longer use. Their entries and tags are kept, but they
+  no longer appear in list pickers and filters
 - Trash: deleted entries and lists can be restored
 - **Appearance**: theme (light or dark), color (from a chart or an
   eyedropper), background image and tile transparency.
