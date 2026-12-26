@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 138 -->
+<!-- stream-tile-version: 139 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-TVr6WdwU8gY3UUhZMCyLTbhpXRSOaEXA4zfvZHe0sNk=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-kgS3cLjM2a3O9es/znJR4VpuJekPolhta/a/9g1K+9Q=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -300,7 +300,14 @@
   .tgrip[aria-expanded="false"] span::before, .tgrip[aria-expanded="false"] span::after { content: "▼"; content: "▼" / ""; }
   .tgrip:is(:hover, :focus-visible, .drag) span { background: var(--griphi, color-mix(in srgb, var(--g) 28%, transparent)); color: var(--g); }
   .tgrip:focus-visible span { outline: 2px solid var(--g); outline-offset: 1px; }
-  body:not(.sent) header:has(+ #walltags.bare:not([hidden])) { border-bottom-color: transparent !important; }   /* 畳んだ時は、一番上の行とつまみを1つの帯に見せる */
+  /* 帯を畳んでいて、一番上の行の真ん中が空いている時は、つまみをその中に収める。左右の位置は dockGrip が入れる */
+  header > .row, #roster .rhead { position: relative; }
+  .wgrip.dock { position: absolute; z-index: 1; top: -8px; bottom: -13px; height: auto; background: none !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  #roster .rhead .wgrip.dock { top: 0; bottom: 0; }
+  .wgrip.dock.hush, #roster.detail .rhead .wgrip, #roster .rhead.picking .wgrip { display: none; }
+  .wgrip.dock .tgrip span { position: absolute; left: 50%; bottom: 9px; margin: 0; transform: translateX(-50%); }
+  #roster .rhead .wgrip.dock .tgrip span { bottom: 4px; }
+  body:not(.sent) header:not(:has(.wgrip)):has(+ #walltags.bare:not([hidden])) { border-bottom-color: transparent !important; }   /* 畳んだ時は、一番上の行とつまみを1つの帯に見せる */
   @media (any-pointer: coarse) { .wgrip { height: 40px; } .tgrip span { margin-top: 12px; } }      /* タッチ画面付きのノートPCなど。指でも押せる高さにする */
   @media (pointer: coarse) { .wgrip { height: 44px; } .tgrip span { height: 22px; line-height: 22px; border-radius: 11px; padding: 0 18px; margin-top: 11px; } }
   #walltags .wtb { position: absolute; top: 6px; right: 8px; display: flex; gap: 6px; }
@@ -2339,6 +2346,7 @@
     box.style.paddingRight = "";
     wTagW = box.clientWidth;
     gripText(b, wFold, tagScope().list.length);
+    dockWall();
     if (box.hidden || !n || !wTagW || wFold) return;
     if (!tagScope().list.length && !wTagEdit) return;
     g = document.createElement("div"); g.className = "wtb";
@@ -2351,11 +2359,41 @@
     g.appendChild(b); box.appendChild(g);
     box.style.paddingRight = g.offsetWidth ? g.offsetWidth + 16 + "px" : "";
   }
+  function dockWall() {
+    var g = document.getElementById("wfold"), box = document.getElementById("walltags");
+    if (el.roster.hidden && !g.firstChild.classList.contains("drag")) dockGrip(g, document.querySelector("header > .row"), box, wFold && !box.hidden);
+  }
+  var foldY = 0;                               // 下へ送った所から帯を開いた時の、元の位置。絞り込まずに畳んだら、そこへ戻す
   function setFold(on) {
+    var y = on && !wTagF.length && window.scrollY < 40 ? foldY : 0;
+    foldY = on ? 0 : window.scrollY;
     wFold = on;
     if (on) wTagEdit = "";
-    window.scrollTo(0, 0);                     // つまみが見えているのは一番上の近くだけ。途中まで送ってあると、開いた分だけページが送られて帯が見えない
+    window.scrollTo(0, 0);                     // 帯はページの一番上にある。送ったままだと、開いても見えない
     paintWallTags(); fitWallTags(); save();
+    if (y) window.scrollTo(0, y);
+  }
+  // つまみの段 g を、一番上の行 row の真ん中へ収める。空きが足りない時と、開いている時は、元の場所（帯 box のすぐ下）へ戻す
+  function dockGrip(g, row, box, shut) {
+    var q = row.getBoundingClientRect(), mid = q.left + q.width / 2, half = q.width / 2, note = half, one = q.height > 0 && q.height < 60;
+    if (shut && one) Array.prototype.forEach.call(row.children, function (c) {
+      var z = c === g ? null : c.getBoundingClientRect();
+      if (!z || !z.width) return;
+      var d = z.right <= mid ? mid - z.right : z.left >= mid ? z.left - mid : 0;
+      if (c.classList.contains("rnote2")) note = Math.min(note, d); else half = Math.min(half, d);
+    });
+    var on = shut && one && half >= 60, had = document.activeElement === g.firstChild;       // 60 = つまみの半分（48）と、隣とのすき間
+    if (on) {
+      if (g.parentNode !== row) row.appendChild(g);
+      half = Math.min(180, half - 8);
+      g.style.left = q.width / 2 - half + "px"; g.style.width = half * 2 + "px";
+    } else {
+      if (box.nextSibling !== g) box.parentNode.insertBefore(g, box.nextSibling);
+      g.style.left = g.style.width = "";
+    }
+    g.classList.toggle("dock", on);
+    g.classList.toggle("hush", on && note < 56);      // 一時的な知らせと重なる間は、つまみを出さない
+    if (had && document.activeElement !== g.firstChild) g.firstChild.focus({ preventScroll: true });
   }
   function gripText(b, shut, n) {
     b.title = T(shut ? "foldOpen" : "foldShut");
@@ -2397,6 +2435,9 @@
       b.addEventListener("pointermove", move); b.addEventListener("pointerup", end); b.addEventListener("pointercancel", end);
     };
   }
+  // 件数の文字の長さや窓の幅で空きが変わるので、そのつど置き直す
+  var dockRO = new ResizeObserver(function () { dockWall(); }), rDock = null, rDockRO = new ResizeObserver(function () { if (rDock) rDock(); });
+  Array.prototype.forEach.call(document.querySelectorAll("header > .row, header > .row > *"), function (x) { dockRO.observe(x); });
   wireGrip(document.querySelector("#wfold button"), document.getElementById("walltags"), { shut: function () { return wFold; }, set: setFold, fit: fitWallTags });
   window.addEventListener("scroll", function () { document.body.classList.toggle("sent", window.scrollY > 0); }, { passive: true });
   new ResizeObserver(function () { if (document.getElementById("walltags").clientWidth !== wTagW) fitWallTags(); }).observe(document.getElementById("walltags"));
@@ -6019,6 +6060,8 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [139, ["タグの帯を畳むと、つまみが一番上の行の真ん中に収まり、その分だけ画面が広く使える。空きが足りない幅では、今まで通り行の下に出る"],
+          ["When the tag band is folded, its handle moves into the middle of the top row to save space. If there is not enough room it stays below the row"]],
     [138, ["使わなくなったリストを、左の列の「アーカイブ」にしまえる。ドラッグか、リスト名のメニューで出し入れする", "タグの帯のつまみを、周りの余白でも押せるようにした。すぐ上のタグを間違えて押しにくくなる", "指でつまみを押した時に、帯の開閉で指の下に来たタグやタイルまで押されるのを直した"],
           ["Put away lists you no longer use in Archive in the sidebar: drag them, or use the list name menu", "The tag band’s handle can be pressed in the space around it too, so you are less likely to hit a tag by mistake", "Fixed: tapping the handle could also press the tag or tile that moved under your finger"]],
     [137, ["タグの帯を、下端のつまみで畳める。押すか、上下に引く。リスト、「すべて」、「配信中」で使える。「1段に畳む」などのボタンは無くした", "再読み込みすると、リストの画面のテーマと色が既定に戻って見えたのを直した"],
@@ -6026,9 +6069,7 @@
     [136, ["「すべて」と「配信中」で、リストを選んで、そのリストに入っている登録だけを出せる", "このファイルに元から入っているスクリプトだけを動かすようにした。外から紛れ込んだスクリプトは、ブラウザが止める"],
           ["In All and Live, pick a list to show only the entries in it", "Only the scripts that ship with this file can run. The browser blocks any script that slips in from elsewhere"]],
     [135, ["ブラウザの保存容量がいっぱいで保存できない時に、知らせを出す。インポートが入り切らない時は取りやめて、元の状態に戻す", "壊れたファイルや大きすぎるファイルをインポートした時に、途中で止まらず理由を出す", "外から読み込んだ名前から、見た目を変える制御文字を除く"],
-          ["You are told when the browser’s storage is full and a change could not be saved. An import that does not fit is cancelled and undone", "Damaged or oversized files are refused with a reason instead of stopping midway", "Control characters that disguise names are removed from imported data"]],
-    [134, ["画面の地の色を、カラーチャートかスポイトで選べる。「すべて」は左の列の「見た目」、リストは「表示の設定」にある"],
-          ["Pick the page color from a chart or with an eyedropper: under Appearance in All, and Display settings in lists"]]
+          ["You are told when the browser’s storage is full and a change could not be saved. An import that does not fit is cancelled and undone", "Damaged or oversized files are refused with a reason instead of stopping midway", "Control characters that disguise names are removed from imported data"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -6810,11 +6851,14 @@
       var fit = function () {
         tw.classList.toggle("shut", !!rUi.tfold); tw.classList.toggle("bare", !!rUi.tfold && !tb.querySelector(".on"));
         gripText(gb, !!rUi.tfold, rtagList.length);
+        rDock();
       };
+      rDock = function () { if (tw.isConnected && !gb.classList.contains("drag") && !R.classList.contains("detail")) dockGrip(gw, head, tw, !!rUi.tfold); };
       tw.appendChild(tb); gw.appendChild(gb); list.appendChild(tw); list.appendChild(gw);
       wireGrip(gb, tw, { fixed: true, shut: function () { return !!rUi.tfold; }, set: function (v) { rUi.tfold = v; fit(); save(); }, fit: fit });
       fit();
-    }
+      rDockRO.disconnect(); rDockRO.observe(head); requestAnimationFrame(function () { if (rDock) rDock(); });
+    } else rDock = null;
     list.appendChild(ul);
     fillList(); updPick();
 
