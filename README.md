@@ -75,17 +75,17 @@ More detail is on the **Help** page in the sidebar.
 
 ### Lists
 
-- Switch lists from the sidebar or from the list name at the top. The same menu
-  renames the list and changes its color (in All, rename from the list filter, and
-  change the color from ⋮ with the list open)
+- Switch lists from the sidebar or from the list name at the top. Use ⋮ next
+  to a list in the sidebar (or right-click it) to change its color or name, organize it,
+  archive it or move it to the trash
 - The order, the channels in the list and the title filter are saved as soon as
   you change them
 - Tags: add them with **+** on a tile, or under **Tags in lists** on an entry's page in
   All; rename, color, delete or add tags with **Edit** at the
-  right end of the band. While editing, click a tag to pick one of 11 colors (in All, double-click a tag in the band). Press the handle below the
+  right end of the band. While editing, click a tag to pick one of 11 colors (the band in All works the same way). Press the handle below the
   band, or drag it up or down, to fold and open the band. Click a tag to filter, Ctrl-click to add one, Shift-click to select a range, drag to reorder.
   Lists with both platforms also get TW and YT chips, which count in the sort order
-- Label shapes: profile tags are square, lists are two stacked cards, tags in a list
+- Label shapes: profile tags are square, lists look like ruled paper, tags in a list
   look like torn tape
 - **Remove from list** is at the bottom of the **+** menu on a tile
 - Tiles: drag to reorder (touch: long-press for about 0.4 s), `▶` to play in place
