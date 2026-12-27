@@ -85,14 +85,17 @@ More detail is on the **Help** page in the sidebar.
   All; rename, color, delete or add tags with **Edit** at the
   right end of the band. While editing, click a tag to pick one of 11 colors (the band in All works the same way). Press the handle below the
   band, or drag it up or down, to fold and open the band. Click a tag to filter, Ctrl-click to add one, Shift-click to select a range, drag to reorder.
-  Lists with both platforms also get TW and YT chips, which count in the sort order
+  Lists with both platforms also get TW and YT chips
+- Order: tiles show in groups, in the order of the tag band, and move to their group when
+  you tag them. A tile with several tags goes with the one that comes first in the band.
+  Drag to reorder tiles that have the same tags
 - Label shapes: profile tags are square, lists look like ruled paper, tags in a list
   look like torn tape
 - **Remove from list** is at the bottom of the **+** menu on a tile
 - Tiles: drag to reorder (touch: long-press for about 0.4 s), `▶` to play in place
-- Put tiles away for now: press the crossed-out eye at the top, then click tiles. They
+- **Watch mode**: press the crossed-out eye at the top, then click tiles. They
   move to the row at the bottom and stop playing. Click a name to bring one back;
-  reloading brings back all. With 9 or fewer left, **Enlarge** fills the screen with
+  reloading brings back all. With 9 or fewer left, **Watch mode: N left** fills the screen with
   them and plays the YouTube ones (Twitch tiles, and all tiles in a local file, stay still)
 - The row below a tile: the color at the left end is the platform (purple for Twitch,
   red for YouTube); the icon and name are on the right
@@ -101,7 +104,8 @@ More detail is on the **Help** page in the sidebar.
 
 | Item | What it does |
 | --- | --- |
-| Sort by tag | Arranges tiles in tag order. Can be undone right afterwards |
+| Group by tag | Shows tiles in groups, in the order of the tag band (on by default). Untick it to return to your own order |
+| Sort by tag | Only while **Group by tag** is off. Rearranges the tiles once in tag order. Can be undone right afterwards |
 | Hide offline | Hides tiles that are not live |
 | Play all YT | Plays the live YouTube tiles on screen in embedded players; tiles scrolled out of view are stopped. This is the heavy mode |
 | Columns | Tiles per row, shared with **Live**. Phones and other narrow screens keep their own number, 2 or 1 until you choose |
