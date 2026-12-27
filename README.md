@@ -108,7 +108,7 @@ More detail is on the **Help** page in the sidebar.
 | Sort by tag | Only while **Group by tag** is off. Rearranges the tiles once in tag order. Can be undone right afterwards |
 | Hide offline | Hides tiles that are not live |
 | Play all YT | Plays the live YouTube tiles on screen in embedded players; tiles scrolled out of view are stopped. This is the heavy mode |
-| Columns | Tiles per row, shared with **Live**. Phones and other narrow screens keep their own number, 2 or 1 until you choose |
+| Columns | Tiles per row, shared with **Live**. Phones and other narrow screens keep their own number, 2 or 1 until you choose. When tiles get narrow, their tags are hidden to leave room for the name (press **+** to see them) |
 | Auto refresh | How often images are refetched. Uses no API quota |
 | Title filter | Filters YouTube streams by title, e.g. `VCR STORY -clip` (any term may match; a leading `-` excludes) |
 | Theme, color, background image | Light or dark, a page color for all lists, and an image for all lists or the open list only |

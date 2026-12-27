@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 148 -->
+<!-- stream-tile-version: 149 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-0S0cWRYCwRbgIJS6QpI665Kl4Owif6+gEdNKqYJhFCw=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-+DcYUGdUjz/3k+33Jpu9TPcMi8sMx/MPiJsCcvtp1oI=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -408,6 +408,13 @@
   .tile .tagbar .who img { opacity: 1; flex: none; width: 16px; height: 16px; border-radius: 50%; }
   .tile:has(.ident.ytsrc) .who img { margin: 1px; box-shadow: 0 0 0 1px #d43a3a; }
   .tagtoggle { font-size: 16px; padding: 0 6px; line-height: 17px; }
+  /* 列が多くてタイルが狭い時は、読めない札を出さず、「＋」も細くして、名前に幅を回す。「＋」の押せる範囲は見た目より広く取る */
+  #wall.nar .chips { display: none; }
+  #wall.nar .tagbar { gap: 3px; padding-right: 2px; }
+  #wall.nar .who { flex: 1 1 0; min-width: 0; max-width: none; gap: 3px; }
+  #wall.nar .who span { text-overflow: clip; }
+  #wall.nar .tagtoggle { position: relative; flex: none; box-sizing: border-box; width: 18px; padding: 0; font-size: 14px; text-align: center; }
+  #wall.nar .tagtoggle::before { content: ""; position: absolute; inset: -2px -5px -6px -3px; }
   .tagmenu .cmd1 { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 8px; }
   .tagmenu .cmd1, .tagmenu .cmd2 { white-space: nowrap; }
   #tileback { margin-left: 10px; padding: 1px 10px; }
@@ -2910,6 +2917,9 @@
     menu.style.top = goUp ? "" : "100%";
     menu.style.bottom = goUp ? "" : "auto";
     menu.style.maxHeight = Math.max(120, goUp ? up : down) + "px";
+    menu.style.right = "";                            // 狭いタイルが左端にあると、一覧が画面の外へ出る。はみ出す分だけ右へ寄せる
+    var out = Math.max(0, el.wall.getBoundingClientRect().left) + 4 - menu.getBoundingClientRect().left;
+    if (out > 0) menu.style.right = 4 - out + "px";
   }
 
   function fillTagMenu(tile, menu) {
@@ -6520,6 +6530,8 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [149, ["タイルが狭い時は、読めない札の切れ端を出さず、「＋」を細くして、名前を長く出すようにした", "左端の狭いタイルで「＋」を押すと、一覧の左側が画面の外に切れていたのを直した"],
+          ["On narrow tiles, tag scraps are hidden and + is slimmer, leaving more room for the name", "The + menu of a narrow tile at the left edge no longer runs off the screen"]],
     [148, ["タイルをしまった残りを大きく並べる画面の名前を「鑑賞モード」にした。ボタンは「残りN枚を鑑賞モードで見る」になる", "絞り込みに選んだタグを見分けやすくした。色付きの札も TW・YT と同じ青になり、選んでいない札は薄くなる", "リストのタイルが、帯のタグの順に集団で並ぶようになった。タグを付けるとその集団へ移る。「表示の設定」の「タグごとにまとめる」を外すと元の並びに戻る"],
           ["The enlarged view of the tiles left after putting others away is now called Watch mode", "Selected tags stand out: they turn the same blue as TW and YT, colored or not, and the others are dimmed", "Tiles in a list now show in groups, in the order of the tag band, and move to their group when you tag them. Untick “Group by tag” in Display settings to return to your own order"]],
     [147, ["「すべて」のタイルを横に並べる数を選べる。左の列の「見た目」の「列」にあり、「自動」は今までどおり幅に合わせる", "リストの上の、目に斜線の付いたボタンを押すと、押したタイルが一時的に下へしまわれる。残りは「大きく見る」で画面いっぱいに並び、YouTube は再生が始まる"],
@@ -6527,9 +6539,7 @@
     [146, ["左の列の各リストに「⋮」を付けた。色と名前の変更、中身の整理、アーカイブ、ゴミ箱への移動ができる。右クリックでも開く", "「すべて」のタグの帯にも「編集」を付けた。名前と色の変更、削除、追加、並べ替えができる", "暗い画面で、タグとリストの色を見本に近い濃さにした"],
           ["Each list in the sidebar has a ⋮ menu: change its color or name, organize it, archive it or move it to the trash. Right-click works too", "The tag band in All now has Edit too: rename, color, delete, add and reorder tags", "On the dark theme, tag and list colors are now close to the swatches"]],
     [145, ["配信タイルの名前は、タグの横に空きがあれば、段の半分を超えて出る", "タグとリストの色に白と黒を足し、見本から茶色を外した。すでに付けた茶色はそのまま残る", "灰色を、色なしの札と見分けられる濃さにした", "「すべて」に出るリストの札を、薄い罫線の入った1枚の形にした"],
-          ["On stream tiles, a long name uses the free space next to the tags", "White and black are new colors for tags and lists. Brown is no longer offered, but stays where you already used it", "Gray now stands out from tags without a color", "List labels in All are now a single card with faint ruled lines"]],
-    [144, ["配信タイルのアイコンと名前が、サムネイルの上から下の段の右側に移った。再生中も同じ場所に出る", "配信タイルの TW と YT は文字をやめ、下の段の左端の色で示す（紫が Twitch、赤が YouTube）"],
-          ["On stream tiles, the icon and name moved from the thumbnail to the right of the row below, and stay there while playing", "Stream tiles show the platform as a color at the left end of the row below: purple for Twitch, red for YouTube"]]
+          ["On stream tiles, a long name uses the free space next to the tags", "White and black are new colors for tags and lists. Brown is no longer offered, but stays where you already used it", "Gray now stands out from tags without a color", "List labels in All are now a single card with faint ruled lines"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -7763,9 +7773,13 @@
   });
 
   // 列の数は、広い画面と狭い画面（スマートフォンの縦など）で別に覚える。狭い方は、選ぶまでは幅に合わせて2列か1列。書き出しには入れない
+  var NAR = 125;                              // タイルの幅がこれ（px）以下なら、下の段を狭い時の形にする
+  function narWall() { var w = parseFloat(getComputedStyle(el.wall).gridTemplateColumns); if (w) el.wall.classList.toggle("nar", w <= NAR); }
+  new ResizeObserver(narWall).observe(el.wall);
   function applyCols() {
     el.cols.value = narrow.matches ? colsN || (window.matchMedia("(max-width: 430px)").matches ? "1" : "2") : colsW;
     document.documentElement.style.setProperty("--cols", el.cols.value || 4);
+    narWall();
     lcols.value = el.cols.value;
     var n = rUi[narrow.matches ? "colsn" : "cols"] || "";       // 「すべて」のタイルの分。選ぶまでは幅に合わせる
     acols.value = n; el.roster.classList.toggle("acols", !!n);
