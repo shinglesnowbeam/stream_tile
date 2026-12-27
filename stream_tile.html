@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 144 -->
+<!-- stream-tile-version: 145 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-ppqOyF3GyAg5ieb6LLlliuoT4krKq2D6rx5M5Tz2pwE=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-Zkwl6yIJ+JlCcivuibZ3xog/GJ1/mh8LDLU9EC936dk=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -384,6 +384,12 @@
   .tile :is(.name, .ident) { display: none !important; }      /* 中身は .who へ写す元と、検索に使う */
   .chips:empty + .who { max-width: none; }
   .who { display: flex; flex: 0 1 auto; min-width: 0; max-width: 50%; align-items: center; gap: 4px; font-size: 11px; line-height: 17px; color: var(--fg); cursor: pointer; }
+  /* タグの横に空きがあれば名前を伸ばす。足りない時は、名前を段の半分まで縮めてからタグを縮める。calc-size のないブラウザーでは、名前は常に半分まで */
+  @supports (min-width: calc-size(max-content, min(size, 50%))) {
+    .tile .chips { flex: 1 1 auto; }
+    .tile .who { flex-shrink: 100000; min-width: calc-size(max-content, min(size, 50%)); max-width: none; }
+    .tile .chips:empty + .who { min-width: 0; }
+  }
   .who span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .who:hover span { text-decoration: underline; }
   .tile .tagbar .who img { opacity: 1; flex: none; width: 16px; height: 16px; border-radius: 50%; }
@@ -1010,15 +1016,26 @@
   #walltags span.on:not(.pftw, .pfyt) { --tape: #a9c1f3; }
   :root:not(.light) #walltags span.on:not(.pftw, .pfyt) { --tape: #5c7ed4; }
   #walltags span.tc.on { --tape: linear-gradient(var(--rfg) 2px, transparent 2px calc(100% - 2px), var(--rfg) calc(100% - 2px)), color-mix(in srgb, var(--tc) calc(var(--tk) + 14%), var(--tb)) !important; border-width: 1px !important; padding: 2px 10px; }
-  /* リスト：四角い札を2枚重ねた形。::before が後ろの1枚 */
-  :is(#roster .rchip.ev, #roster .rnt) { position: relative; isolation: isolate; border-color: transparent; border-radius: 0; box-shadow: none; background: none; padding-right: 7px; }
-  :is(#roster .rchip.ev, #roster .rnt)::before, :is(#roster .rchip.ev, #roster .rnt)::after { content: ""; position: absolute; inset: 0 3px 3px 0; z-index: -1; border-radius: 2px; background: var(--tape); }
-  :is(#roster .rchip.ev, #roster .rnt)::before { inset: 3px 0 0 3px; background: var(--back); }
-  #roster .rchip.ev { --tape: color-mix(in srgb, var(--l9) 34%, var(--b21)); --back: color-mix(in srgb, var(--l9) 75%, var(--b21)); }
+  /* リスト：罫線の入った紙の形。左に縦線、字の後ろに横の罫線を薄く引く */
+  :is(#roster .rchip.ev, #roster .rnt) { position: relative; isolation: isolate; border-color: transparent; border-radius: 0; box-shadow: none; background: none; padding-left: 11px; }
+  :is(#roster .rchip.ev, #roster .rnt)::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 2px;
+    background: linear-gradient(color-mix(in srgb, currentColor 26%, transparent) 0 0) 5px 0 / 1px 100% no-repeat,
+      repeating-linear-gradient(color-mix(in srgb, currentColor 10%, transparent) 0 1px, transparent 1px 4px) 100% 4px / calc(100% - 6px) calc(100% - 7px) no-repeat, var(--tape); }
+  #roster .rchip.ev { --tape: color-mix(in srgb, var(--l9) 34%, var(--b21)); }
   #roster .rchip.ev:has(.rmenu:not([hidden])) { z-index: 6; }
-  #roster .rnotes .rnt { --tape: color-mix(in srgb, var(--ntf) 14%, var(--ntb)); --back: color-mix(in srgb, var(--ntf) 42%, var(--ntb)); padding: 0 9px 2px 6px; }
-  :is(#roster .rchip.ev, #roster .rnotes .rnt).tc { --tb: var(--b20); --tape: color-mix(in srgb, var(--tc) calc(var(--tk) + 14%), var(--tb)); --back: color-mix(in srgb, var(--tc) 80%, var(--tb)); }
+  #roster .rnotes .rnt { --tape: color-mix(in srgb, var(--ntf) 14%, var(--ntb)); padding: 1px 7px 1px 10px; }
+  :is(#roster .rchip.ev, #roster .rnotes .rnt).tc { --tb: var(--b20); --tape: color-mix(in srgb, var(--tc) calc(var(--tk) + 14%), var(--tb)); }
   .sitem.tc > svg { color: color-mix(in srgb, var(--tc) 78%, var(--rfg)); }
+  /* 灰と白と黒：薄く混ぜると色なしと区別できないので、そのままの色で塗り、地の色に埋もれないよう縁を付ける */
+  .tc:is(.cg, .cw, .cb):is(.cg, .cw, .cb) { --tk: 86%; --tb: var(--tc) !important; --edge: #8c8c94; filter: drop-shadow(0 0 .8px var(--edge)); }
+  :root.light .tc.cw.cw { --edge: #4c4c54; }
+  :is(#walltags, #roster, #wall) .tc:is(.cg, .cw):not(.sitem) { color: #1a1a1c !important; } :is(#walltags, #roster, #wall) .tc.cb:not(.sitem) { color: #f2f2f4 !important; }
+  :is(#walltags, #roster, #wall) .tc:is(.cg, .cw, .cb):not(.sitem)::before, :is(#walltags, #roster, #wall) .tc:is(.cg, .cw, .cb):not(.sitem) > * { color: inherit !important; }
+  :is(#walltags, #roster) .tc:is(.cg, .cw, .cb).on { --rfg: #5c8cf0; }      /* 選択中の線。文字の色では白や黒に埋もれる */
+  /* 明るい画面では、色なしの札が明るい灰色なので、灰は暗い方へ離す */
+  :root.light .tc.cg { --tc: #6c6c75 !important; } :root.light #tagcol .cg { background: #6c6c75 !important; color: #fff; }
+  :root.light :is(#walltags, #roster, #wall) .tc.cg:not(.sitem) { color: #fff !important; }
+  .sitem.tc:is(.cg, .cw, .cb) { filter: none; } .sitem.tc:is(.cg, .cw, .cb) > svg { color: var(--tc); filter: drop-shadow(0 0 .7px var(--edge)) drop-shadow(0 0 .7px var(--edge)); } .sitem.tc.cg > svg { filter: none !important; }
 </style>
 </head>
 <body>
@@ -1264,7 +1281,7 @@
       tagBtn: "\uff0b", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
       tagDel: "このタグを全タイルから削除",
       tagUp: "上へ", tagDown: "下へ", playHere: "この枠で再生",
-      sortTag: "タグ順に並べ替え", findNone: "「{0}」に当てはまるタイルはない", foldN: "タグ {0}", foldHide: "タグを隠す", foldShut: "押すか上に引くと畳む", foldOpen: "押すか下に引くと開く", wtagEdit: "編集", wtagDone: "完了", wtagEditTip: "このリストのタグの名前の変更、削除、追加、並べ替え", wtagRen: "タグ「{0}」を「{1}」に変えた", wtagDel: "タグ「{0}」を削除した", wtagTip: "押すと絞り込む\nつかんで動かすと順番が変わる\nCtrl を押しながらで1つずつ、Shift を押しながらで範囲を選ぶ", tcTip: "タグの色", tcNames: "茶 赤 橙 黄 緑 水色 青 紫 桃 灰 色なし", wtagCol: "「{0}」の色を変えた", wtagEdTip: "押すと名前と色を変更\nつかんで動かすと順番が変わる", wtagHint: "押すと名前と色を変更、× で削除、つかんで動かすと並べ替え。並べ替えは「完了」の後もできる", sortTagTip: "タイルを、上の帯の並びの順に並べ替える。TW と YT も順に入り、帯で先にある方を優先する。タグ無しは末尾",
+      sortTag: "タグ順に並べ替え", findNone: "「{0}」に当てはまるタイルはない", foldN: "タグ {0}", foldHide: "タグを隠す", foldShut: "押すか上に引くと畳む", foldOpen: "押すか下に引くと開く", wtagEdit: "編集", wtagDone: "完了", wtagEditTip: "このリストのタグの名前の変更、削除、追加、並べ替え", wtagRen: "タグ「{0}」を「{1}」に変えた", wtagDel: "タグ「{0}」を削除した", wtagTip: "押すと絞り込む\nつかんで動かすと順番が変わる\nCtrl を押しながらで1つずつ、Shift を押しながらで範囲を選ぶ", tcTip: "タグの色", tcNames: "茶 赤 橙 黄 緑 水色 青 紫 桃 灰 白 黒 色なし", wtagCol: "「{0}」の色を変えた", wtagEdTip: "押すと名前と色を変更\nつかんで動かすと順番が変わる", wtagHint: "押すと名前と色を変更、× で削除、つかんで動かすと並べ替え。並べ替えは「完了」の後もできる", sortTagTip: "タイルを、上の帯の並びの順に並べ替える。TW と YT も順に入り、帯で先にある方を優先する。タグ無しは末尾",
       sortUndo: "元の順に戻す", sortUndoTip: "「タグ順に並べ替え」を押す前の順序に戻す",
       tagRename: "タグ名を変更", tagRenameAsk: "新しいタグ名",
      
@@ -1382,7 +1399,7 @@
       tagBtn: "\uff0b", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
       tagDel: "Delete this tag from every tile",
       tagUp: "Move up", tagDown: "Move down", playHere: "Play here",
-      sortTag: "Sort by tag", findNone: "No tiles match “{0}”", foldN: "Tags {0}", foldHide: "Hide tags", foldShut: "Click or drag up to fold", foldOpen: "Click or drag down to open", wtagEdit: "Edit", wtagDone: "Done", wtagEditTip: "Rename, delete, add and reorder this list's tags", wtagRen: "Renamed tag “{0}” to “{1}”", wtagDel: "Deleted tag “{0}”", wtagTip: "Click to filter\nDrag to reorder\nCtrl-click to add one, Shift-click for a range", tcTip: "Tag color", tcNames: "Brown Red Orange Yellow Green Aqua Blue Purple Pink Gray None", wtagCol: "Changed the color of “{0}”", wtagEdTip: "Click to rename or color\nDrag to reorder", wtagHint: "Click to rename or color, × to delete, drag to reorder. You can also drag outside of editing", sortTagTip: "Order tiles by the tag band. TW and YT count too, and whichever comes first in the band takes priority; untagged last",
+      sortTag: "Sort by tag", findNone: "No tiles match “{0}”", foldN: "Tags {0}", foldHide: "Hide tags", foldShut: "Click or drag up to fold", foldOpen: "Click or drag down to open", wtagEdit: "Edit", wtagDone: "Done", wtagEditTip: "Rename, delete, add and reorder this list's tags", wtagRen: "Renamed tag “{0}” to “{1}”", wtagDel: "Deleted tag “{0}”", wtagTip: "Click to filter\nDrag to reorder\nCtrl-click to add one, Shift-click for a range", tcTip: "Tag color", tcNames: "Brown Red Orange Yellow Green Aqua Blue Purple Pink Gray White Black None", wtagCol: "Changed the color of “{0}”", wtagEdTip: "Click to rename or color\nDrag to reorder", wtagHint: "Click to rename or color, × to delete, drag to reorder. You can also drag outside of editing", sortTagTip: "Order tiles by the tag band. TW and YT count too, and whichever comes first in the band takes priority; untagged last",
       sortUndo: "Undo sort", sortUndoTip: "Restore the order from just before the sort",
       tagRename: "Rename tag", tagRenameAsk: "New tag name",
      
@@ -2086,8 +2103,8 @@
     return a;
   }
 
-  // タグの色。番号（1〜10）だけを持ち、色なしは持たない。リストのタグは tagSets[リスト].col、「すべて」のタグは rtagCol（タグ名 → 番号）
-  var TCOL = ["#a9745b", "#e5392f", "#f5863a", "#f2c94f", "#74c043", "#9bdde3", "#4a86e8", "#a077dc", "#f48fb1", "#8b868d"], rtagCol = {};
+  // タグの色。番号（1〜12）だけを持ち、色なしは持たない。リストのタグは tagSets[リスト].col、「すべて」のタグは rtagCol（タグ名 → 番号）
+  var TCOL = ["#a9745b", "#e5392f", "#f5863a", "#f2c94f", "#74c043", "#9bdde3", "#4a86e8", "#a077dc", "#f48fb1", "#b6b6be", "#ffffff", "#121214"], rtagCol = {};
   function colOf(m, n) { var v = m && Object.prototype.hasOwnProperty.call(m, n) ? m[n] : 0; return Number.isInteger(v) && v >= 1 && v <= TCOL.length ? v : 0; }
   function goodCol(m, list) {                  // 読み込んだ色の表を検査する。使える分が無ければ null
     var o = {}, any = false;
@@ -2096,15 +2113,17 @@
   }
   function addCol(m, more) { Object.keys(more || {}).forEach(function (n) { if (!colOf(m, n) && colOf(more, n)) m[n] = more[n]; }); return m; }      // 手元で付けた色は替えない
   function moveCol(m, a, b) { var v = colOf(m, a); if (!m) return; delete m[a]; if (v && !colOf(m, b)) m[b] = v; }
-  function tint(c, v) { if (v) { c.classList.add("tc"); c.style.setProperty("--tc", TCOL[v - 1]); } }
+  function tint(c, v) { if (v) { c.classList.add("tc"); c.style.setProperty("--tc", TCOL[v - 1]); if (v > 9) c.classList.add(["cg", "cw", "cb"][v - 10]); } }
   // タグの名前を直す欄 i の下に、色の見本を出す。pick(番号、0 = 色なし)、quit(残すか) = 欄を閉じる。戻り値を呼ぶと消える
   function tagColors(i, cur, pick, quit) {
     var d = document.createElement("div"), t = 0;
     d.id = "tagcol"; d.setAttribute("role", "group"); d.setAttribute("aria-label", T("tcTip"));
     TCOL.concat("").forEach(function (c, n) {
       var v = c ? n + 1 : 0, b = document.createElement("button");
+      if (v === 1 && cur !== 1) return;        // 茶は、付けてある時だけ見せる
       b.type = "button"; b.title = T("tcNames").split(" ")[n]; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", v === cur ? "true" : "false");
       if (c) b.style.background = c; else b.classList.add("no");
+      if (v === 12) b.style.color = "#fff"; if (v === 10) b.classList.add("cg");
       if (v === cur) b.classList.add("on");
       b.textContent = !c ? "\u00d7" : v === cur ? "\u2713" : "";
       b.onclick = function (e) { e.stopPropagation(); pick(v); };
@@ -6268,6 +6287,8 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [145, ["配信タイルの名前は、タグの横に空きがあれば、段の半分を超えて出る", "タグとリストの色に白と黒を足し、見本から茶色を外した。すでに付けた茶色はそのまま残る", "灰色を、色なしの札と見分けられる濃さにした", "「すべて」に出るリストの札を、薄い罫線の入った1枚の形にした"],
+          ["On stream tiles, a long name uses the free space next to the tags", "White and black are new colors for tags and lists. Brown is no longer offered, but stays where you already used it", "Gray now stands out from tags without a color", "List labels in All are now a single card with faint ruled lines"]],
     [144, ["配信タイルのアイコンと名前が、サムネイルの上から下の段の右側に移った。再生中も同じ場所に出る", "配信タイルの TW と YT は文字をやめ、下の段の左端の色で示す（紫が Twitch、赤が YouTube）"],
           ["On stream tiles, the icon and name moved from the thumbnail to the right of the row below, and stay there while playing", "Stream tiles show the platform as a color at the left end of the row below: purple for Twitch, red for YouTube"]],
     [143, ["札の形が種類ごとに変わった。プロフィールのタグは四角、リストは2枚重ね、リストの中のタグはテープ", "動画の再生中は、タイルの下の段にアイコンと名前が出る", "リストにも色を付けられる。リスト名のメニューか、「すべて」でリストを開いた時の ⋮ から選ぶ", "ファイルのインポートを、パスフレーズを聞く画面でもキャンセルできる"],
@@ -6275,9 +6296,7 @@
     [142, ["タグに色を付けられる。10色から選び、上の帯と、配信タイルの下の札に出る。リストのタグは帯の「編集」でタグを押し、「すべて」のタグはダブルクリックして選ぶ"],
           ["Give tags a color: pick one of 10, shown in the tag band and on the tiles. In a list, press Edit and click a tag; in All, double-click a tag"]],
     [141, ["スマホの幅で、「すべて」のリストの絞り込みの欄が途中で切れていたのを直した", "スマホの幅でタグの帯を畳んでいる時は、下へ送ると上の行が隠れてつまみだけが残り、上へ戻すと出る"],
-          ["Fixed: on phones, the text in All’s list filter was cut off", "On phones, while the tag band is folded, scrolling down hides the top rows and leaves only the handle; scrolling back up brings them back"]],
-    [140, ["リストの名前を、上のリスト名のメニューと、「すべて」のリストの絞り込みの欄からも変えられる", "タイルを選ぶ丸を、周りの余白でも押せるようにした", "登録を開いて「すべて」へ戻ると、選んだタイルと絞り込みが解除されていたのを直した"],
-          ["Rename a list from the list name menu at the top, or from the list filter in All", "The circle that selects a tile can be pressed in the space around it too", "Fixed: opening an entry and going back to All cleared the selected tiles and the filter"]]
+          ["Fixed: on phones, the text in All’s list filter was cut off", "On phones, while the tag band is folded, scrolling down hides the top rows and leaves only the handle; scrolling back up brings them back"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
