@@ -65,7 +65,8 @@ More detail is on the **Help** page in the sidebar.
   no longer appear in list pickers and filters
 - Trash: deleted entries and lists can be restored
 - **Appearance**: theme (light or dark), color (from a chart or an
-  eyedropper), background image and tile transparency.
+  eyedropper), background image, tile transparency and tiles per row (auto or 1 to 10;
+  narrow screens keep their own number).
   **Use the same look in lists** applies it to every list
 - Press TW or YT on a tile to open that channel
 - **Live** in the sidebar shows only the entries streaming now, with their screens
@@ -89,6 +90,10 @@ More detail is on the **Help** page in the sidebar.
   look like torn tape
 - **Remove from list** is at the bottom of the **+** menu on a tile
 - Tiles: drag to reorder (touch: long-press for about 0.4 s), `▶` to play in place
+- Put tiles away for now: press the crossed-out eye at the top, then click tiles. They
+  move to the row at the bottom and stop playing. Click a name to bring one back;
+  reloading brings back all. With 9 or fewer left, **Enlarge** fills the screen with
+  them and plays the YouTube ones (Twitch tiles, and all tiles in a local file, stay still)
 - The row below a tile: the color at the left end is the platform (purple for Twitch,
   red for YouTube); the icon and name are on the right
 
