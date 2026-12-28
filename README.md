@@ -68,9 +68,10 @@ More detail is on the **Help** page in the sidebar.
   eyedropper), background image, tile transparency and tiles per row (auto or 1 to 10;
   narrow screens keep their own number).
   **Use the same look in lists** applies it to every list
-- Press TW or YT on a tile to open that channel
+- Press the Twitch or YouTube icon on a tile to open that channel. Narrow tiles show
+  the letters TW and YT instead
 - **Live** in the sidebar shows only the entries streaming now, with their screens
-- The letters TW and YT glow while that channel is live. For YouTube, only while a
+- The Twitch and YouTube icons glow while that channel is live. For YouTube, only while a
   check made in a list or with the **Live now?** button is still recent. Turn it off with **Glow when live** under
   **Appearance**
 
@@ -91,6 +92,9 @@ More detail is on the **Help** page in the sidebar.
   Drag to reorder tiles that have the same tags
 - Label shapes: profile tags are square, lists look like ruled paper, tags in a list
   look like torn tape
+- The counts, API usage and update time are at the top right. In a narrow window they
+  show at the bottom of the open tag band instead (below the tiles when a list has no
+  tags). Hovering ↻ shows them too
 - **Remove from list** is at the bottom of the **+** menu on a tile
 - Tiles: drag to reorder (touch: long-press for about 0.4 s), `▶` to play in place
 - **Watch mode**: press the crossed-out eye at the top, then click tiles. They
@@ -229,3 +233,7 @@ against that user's own Google Cloud project.
 ## License
 
 [MIT](LICENSE)
+
+The Twitch and YouTube names and icons are trademarks of their owners and are not
+covered by the MIT license. They are used only to show where a channel streams. This
+tool is not affiliated with or endorsed by Twitch or YouTube.
