@@ -107,7 +107,8 @@ More detail is on the **Help** page in the sidebar.
   reloading brings back all. With 9 or fewer left, **Watch mode: N left** fills the screen with
   them and plays the YouTube ones (Twitch tiles, and all tiles in a local file, stay still)
 - The row below a tile: the color at the left end is the platform (purple for Twitch,
-  red for YouTube); the icon and name are on the right, and long names scroll
+  red for YouTube); the icon and name are on the right; long names slide
+  now and then to show the rest
 
 **Display settings** in the sidebar
 
@@ -116,7 +117,7 @@ More detail is on the **Help** page in the sidebar.
 | Group by tag | Shows tiles in groups, in the order of the tag band (on by default). Untick it to return to your own order |
 | Sort by tag | Only while **Group by tag** is off. Rearranges the tiles once in tag order. Can be undone right afterwards |
 | Hide offline | Hides tiles that are not live |
-| Play all YT | Plays the live YouTube tiles on screen in embedded players; tiles scrolled out of view are stopped. This is the heavy mode |
+| Play all YT | Plays the live YouTube tiles on screen in embedded players; a pause mark stays on the thumbnail until the video appears; tiles scrolled out of view are stopped. This is the heavy mode |
 | Columns | Tiles per row, shared with **Live**. Phones and other narrow screens keep their own number, 2 or 1 until you choose. When tiles get narrow, their tags are hidden to leave room for the name (press **+** to see them) |
 | Auto refresh | How often images are refetched. Uses no API quota |
 | Title filter | Filters YouTube streams by title, e.g. `VCR STORY -clip` (any term may match; a leading `-` excludes) |

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 158 -->
+<!-- stream-tile-version: 159 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-XqPaPIRNziozDYTNtYz54xogQ6szW9CynaLe5acYFIY=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-w9YiQ/NnQz1D8wnA0iWsCIoqFbxgjGyKQG9CBOAEF60=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -459,7 +459,10 @@
   .tile .playzone { display: none; position: absolute; left: 50%; top: 50%;
           transform: translate(-50%, -50%); width: 30%; height: 30%;
           min-width: 48px; min-height: 34px; z-index: 2; cursor: pointer; }
-  .tile[data-mode="freeze"] .playzone { display: block; }
+  .tile[data-mode="freeze"] .playzone, .media:has(> iframe.warm) .playzone { display: block; }
+  /* 動画が映るまでの間、再生を始めた印をサムネイルに出す。プレイヤーより下の層に置き、映ったら消える */
+  .media:has(> iframe.warm)::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; height: 40%; max-height: 64px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+          background: linear-gradient(#fff, #fff) 35% 50% / 13% 44% no-repeat, linear-gradient(#fff, #fff) 65% 50% / 13% 44% no-repeat, rgba(0, 0, 0, .62); }
   .tile.pin { outline: 2px solid #6b6be0; outline-offset: -2px; }
   .tile[data-p="tw"] .pinbtn { display: none; }   /* Twitchは埋め込まないので出さない */
   .tile .pinbtn { position: absolute; right: 2px; bottom: 2px; width: 20px; height: 20px;
@@ -2052,6 +2055,7 @@
     b.textContent = on ? "" : "\u25b6\ufe0e";   // 絵文字字形を避ける。停止記号はCSSで描く
     b.classList.toggle("playing", on);
     b.title = T(on ? "pinOff" : "pinOn");
+    var z = tile.querySelector(".playzone"); if (z) z.title = T(on ? "pinOff" : "playHere");
   }
 
   function play(tile, mode) {
@@ -3240,6 +3244,7 @@
         pz.title = T("playHere");
         pz.onclick = function (ev) {
           ev.preventDefault(); ev.stopPropagation();
+          if (tile.dataset.mode === "live") { pin.onclick(ev); return; }      // 映る前の一時停止の印を押した時
           tile.classList.add("pin"); unlist(tile);    // 右下から再生した場合と同じ扱いにする
           play(tile, "live");
         };
@@ -5915,15 +5920,17 @@
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   function ticker(els) {                       // els：枠。中に .tk、その中に文字の span がある
     Array.prototype.map.call(els, function (te) { var s = te.firstChild.firstChild, w = s.offsetWidth; return { te: te, tk: te.firstChild, t: s.textContent, w: w, run: !calm.matches && te.clientWidth > 0 && w > te.clientWidth + 1 }; }).forEach(function (o) {      // 先にまとめて測る
-      var te = o.te, sig = o.run ? o.w + o.t : "";
+      var te = o.te, nm = te.classList.contains("nmw"), over = o.w - te.clientWidth + 10, sig = o.run ? o.w + o.t + (nm ? over : "") : "";      // 10：右端のぼかしの幅
       if (sig === (te.tkSig || "")) return;
       te.tkSig = sig;
       if (te.tkA) { te.tkA.cancel(); te.tkA = null; }
       te.classList.toggle("run", o.run);
       if (!o.run) return;
-      var len = o.w + 56, wait = te.classList.contains("nmw") ? 30000 : 10000, all = wait + len / 28 * 1000;      // 1秒に28px。タイルの名前は数が多く、同時に動くと目に付くので、長く止める
-      o.tk.dataset.t = o.t; te.scrollLeft = 0;        // 続けて出る2つ目は CSS で書く
-      var m = te.tkA = o.tk.animate([{ transform: "none" }, { transform: "none", offset: wait / all }, { transform: "translateX(" + -len + "px)" }], { duration: all, iterations: Infinity });
+      var go = (nm ? over : o.w + 56) / 28 * 1000, wait = nm ? 30000 : 10000, end = nm ? 2000 : 0, all = wait + go + end + (nm ? go : 0);      // 1秒に28px。タイルの名前は数が多く、同時に動くと目に付くので、長く止める
+      var on = { transform: "none" }, off = { transform: "translateX(" + -(nm ? over : o.w + 56) + "px)" };
+      o.tk.dataset.t = nm ? "" : o.t; te.scrollLeft = 0;        // タイトルは一回りさせるので、続けて出る2つ目を CSS で書く
+      // 名前は、隠れた分だけ左へずらして末尾を見せ、元へ戻す
+      var m = te.tkA = o.tk.animate([on, Object.assign({ offset: wait / all }, on), Object.assign({ offset: (wait + go) / all }, off)].concat(nm ? [Object.assign({ offset: (wait + go + end) / all }, off), on] : []), { duration: all, iterations: Infinity });
       m.currentTime = Date.now() % all;
       te.onmouseenter = function () { if (te.tkA) te.tkA.pause(); }; te.onmouseleave = function () { if (te.tkA) te.tkA.play(); };
     });
@@ -6690,11 +6697,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [159, ["リストのタイルの長い名前は、一回り流す代わりに、隠れた分だけ左へずれて元へ戻るようにした", "YouTube の再生を始めたタイルに、動画が映るまで一時停止の印を出すようにした"], ["Long names on stream tiles now slide just far enough to show the end, then slide back, instead of scrolling all the way around", "YouTube tiles show a pause mark from the moment playback is requested until the video appears"]],
     [158, ["流れるタイトルと名前を、前の7割の速さにし、動き出すまでの時間を3秒から、タイトルは10秒、名前は30秒に延ばした", "リストのタイルの名前を右に詰め、上限の幅に入り切らない名前だけを流すようにした"], ["Scrolling titles and names now move at 70% of the previous speed, and wait 10 seconds (titles) or 30 seconds (names) instead of 3", "Names on stream tiles sit at the right; only names too long for the maximum width scroll"]],
     [157, ["左の列の下に「新しいスマートリスト」を付けた。言葉を入れると、配信タイトルにその言葉がある、YouTube で配信中の登録を自動で集める", "リストのタイルの下の段で、名前の欄の幅をそろえた。入り切らない名前は流れる。タグの間も詰めた", "「配信中」のタイトルを1行にした。長い分は電光掲示板のように流れる"], ["New smart lists, near the bottom of the sidebar: enter words to gather the entries live on YouTube with those words in the title", "Under stream tiles, names now have a fixed width, and long ones scroll. Tags sit closer together", "Titles in the Live view now take one line, and long ones scroll by themselves"]],
     [156, ["「配信中」のタイルに、YouTube の配信タイトルを出すようにした。検索でタイトルも探せる"], ["Live shows YouTube stream titles under the name, and search finds them too"]],
-    [155, ["「すべて」のタイルと一覧を「TW」「YT」の文字に戻した。配信中に光っているかが見分けやすい"], ["All shows the letters TW and YT again, so it is easier to see which ones glow"]],
-    [154, ["Twitch と YouTube のアイコンを小さくした。YouTube は Twitch より一回り小さい"], ["Smaller Twitch and YouTube icons, YouTube the smaller of the two"]]
+    [155, ["「すべて」のタイルと一覧を「TW」「YT」の文字に戻した。配信中に光っているかが見分けやすい"], ["All shows the letters TW and YT again, so it is easier to see which ones glow"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
