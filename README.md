@@ -136,6 +136,9 @@ as with Twitch. They are refreshed every 5 minutes while on screen, and kept for
 after they scroll out of view. Hovering a tile loads it right away (or refreshes a still
 older than a minute). Pressing the middle of a still plays it in place.
 
+To keep the load down, there is a 2-second pause between tiles, and a refresh moves the
+player that is already loaded to the current scene. If it does not advance, it is loaded again.
+
 Untick **Refresh YT as stills** in Display settings to load stills on hover only. An API key
 is needed to know which channels are live. This does not work when the page is opened as a
 local file.

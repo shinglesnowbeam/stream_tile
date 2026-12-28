@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 161 -->
+<!-- stream-tile-version: 162 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-gZfHfj8/Ya+14gwXw7m/P7iQe4wixes0FgndafNlf1c=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-OB7usrqTQmsE+01cQKvoomeK5JpxP2KbB7VBQi39eZ0=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -2035,6 +2035,7 @@
   var FREEZE_TTL = 600000;           // 静止画を表示しておく時間。画面の外へ出ても保持し、過ぎたら扉絵に戻す。枚数の上限は無い
   var STILL_W = 800;
   var STILL_MS = 300000;             // 見えている分を取り直す間隔。Twitch の画像が替わる間隔に合わせる
+  var STILL_GAP = 2000;              // 1枚を止めてから次を読み込むまでの間。負荷が続かないように空ける
   var FREEZE_OLD = 60000;            // これより古い静止画は、もう一度カーソルを乗せた時に読み直す
 
   function embedUrl(tile, mode) {
@@ -2062,10 +2063,36 @@
     var z = tile.querySelector(".playzone"); if (z) z.title = T(on ? "pinOff" : "playHere");
   }
 
-  function play(tile, mode) {
+  function stillFit(box) {
+    var w = box.clientWidth, h = box.clientHeight, z = Math.min(1, w / STILL_W);
+    if (!w || box.closest(".tile").dataset.mode !== "freeze") return;
+    box.querySelectorAll("iframe").forEach(function (f) {
+      f.style.width = w / z + "px"; f.style.height = h / z + "px"; f.style.transform = "scale(" + z + ")";
+    });
+  }
+  var stillRO = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (e) { stillFit(e.target); }); }) : null;
+
+  // 止めてある枠を読み直さずに、止めてからの時間だけ先へ進めて少し再生する。進まなければ replayFail で読み直す
+  function replay(tile, f) {
+    var now = Date.now(), to = f.ct + (now - f.ctAt) / 1000;
+    clearTimers(tile);
+    tile.shotAt = NaN; tile.tryAt = now; tile.busy = true;
+    f.need = f.ct + (to - f.ct) / 2; f.st = null;
+    post(f, { event: "command", func: "seekTo", args: [to, true] });
+    post(f, CMD_PLAY);
+    tile.failT = setTimeout(function () { replayFail(tile, f); }, 8000);
+  }
+  function replayFail(tile, f) {
+    f.need = 0; tile.noRe = true;          // このタイルは次からも読み直す
+    post(f, CMD_PAUSE);
+    play(tile, "freeze", true);
+  }
+
+  function play(tile, mode, anew) {
     var cur = tile.querySelector("iframe"), old = mode === "freeze" && tile.dataset.mode === mode;
-    if (old && !(Date.now() - tile.shotAt > FREEZE_OLD)) return;      // 読み込み中（shotAt が無い）も、そのまま待つ
+    if (old && !anew && !(Date.now() - tile.shotAt > FREEZE_OLD)) return;      // 読み込み中（shotAt が無い）も、そのまま待つ
     if (cur && tile.dataset.mode === mode && !old) return;
+    if (old && !anew && !tile.noRe && cur && cur.ct > 0) { replay(tile, cur); return; }
     if (!old) noFrames(tile);              // 読み直す時は、新しい絵が出るまで前の絵を残す
     tile.shotAt = NaN; tile.tryAt = Date.now();
     clearTimers(tile);                     // 前のモードのタイマーを残さない
@@ -2090,8 +2117,8 @@
     }
     f.style.opacity = "0";                 // 絵が出るまでは扉絵を見せる
     // 止めている間に出る題名や記号は、枠が小さくても大きさが変わらず、絵を覆う。STILL_W の幅で描かせ、枠の大きさまで全体を縮める
-    var zm = Math.min(4, Math.max(1, STILL_W / (box.clientWidth || STILL_W)));
-    f.style.cssText += ";width:" + zm * 100 + "%;height:" + zm * 100 + "%;transform-origin:0 0;transform:scale(" + 1 / zm + ")";
+    f.style.transformOrigin = "0 0"; stillFit(box);
+    if (stillRO) stillRO.observe(box);     // 左の列の開け閉めや列の数で幅が変わった時も、縮め方を直す
     var n = 0;                             // 受付の開始時刻が読めないので繰り返す
     tile.hsT = setInterval(function () {
       post(f, { event: "listening", id: 1, channel: "widget" });
@@ -2124,12 +2151,13 @@
 
   // 見えている配信中のタイルを、Twitch の画像のように今の場面へ取り直す。YouTube の決まりで自動再生は一度に1枚だけのため、
   // 前の1枚を止めてから、まだ絵の無いもの、古いものの順に次を読み込む
-  var ytStill = document.getElementById("ytstill");
+  var ytStill = document.getElementById("ytstill"), stillEnd = 0;
   function stillTick() {
     var iv = parseInt(el.iv.value, 10) * 1000 || 0, now = Date.now();
     if (!ytStill.checked || el.playall.checked || document.hidden || zap || mon || location.protocol === "file:") return;
     var ts = allTiles(), best = null, bt = 0;
-    if (ts.some(function (t) { return t.busy; })) return;
+    if (ts.some(function (t) { return t.busy; })) { stillEnd = now; return; }
+    if (now - stillEnd < STILL_GAP) return;
     ts.forEach(function (t) {
       var m = t.dataset.mode, at = m ? t.shotAt : 0;
       if (m === "live" || !(t.dataset.p === "ytc" ? t.dataset.vid : t.dataset.ytlive === "1")) return;
@@ -2165,12 +2193,21 @@
     else if (d.event === "infoDelivery" && d.info && d.info.playerState !== undefined)
       st = Number(d.info.playerState);
     var bad = d.event === "onError" || d.event === "onAutoplayBlocked";      // 再生できない時は、YouTube の案内を見せる
-    if (!bad && (st === null || isNaN(st))) return;
+    var ct = d.event === "infoDelivery" && d.info ? d.info.currentTime : null;
+    if (!bad && (st === null || isNaN(st)) && typeof ct !== "number") return;
     var fs = el.wall.querySelectorAll("iframe");
     for (var i = 0; i < fs.length; i++) {
       if (fs[i].contentWindow !== e.source) continue;
       var tile = fs[i].closest(".tile"), f = fs[i];
       if (!tile) return;
+      if (typeof ct === "number" && ct !== f.ct) { f.ct = ct; f.ctAt = Date.now(); }
+      if (f.need) {                              // 先へ進めている途中。進んだ場面が映ってから止める
+        if (bad) { replayFail(tile, f); return; }
+        if (st !== null) f.st = st;
+        if (f.st !== 1 || f.ct < f.need) return;
+        f.need = 0; st = 1;
+      }
+      if (!bad && (st === null || isNaN(st))) return;
       if (tile.dataset.mode === "live") {        // 未開始・準備済みなら再生を促す
         if (bad || st === 1 || st === 0) warmed(tile, f);
         if (st === -1 || st === 5) post(f, CMD_PLAY);
@@ -2182,7 +2219,7 @@
       clearTimeout(tile.failT);
       f.style.opacity = "1"; noFrames(tile, f); tile.shotAt = tile.picAt = Date.now();
       clearTimeout(tile.pauseT);                 // 絵が出てから止める
-      tile.pauseT = setTimeout(function () { post(f, CMD_PAUSE); tile.busy = false; stillTick(); }, 700);
+      tile.pauseT = setTimeout(function () { post(f, CMD_PAUSE); tile.busy = false; stillEnd = Date.now(); }, 700);
       stillAge(tile);                            // 一定時間で扉絵に戻す
       return;
     }
@@ -6739,11 +6776,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [162, ["YouTube の静止画を読み込む時の負荷を下げた。1枚ごとに2秒の間を空け、5分ごとの取り直しでは、読み込み済みのプレイヤーを使う", "静止画の上に出る題名と再生マークの大きさを、列の数や窓の幅を変えた後もそろうようにした"], ["Loading YouTube stills is lighter: a 2-second pause between tiles, and the 5-minute refresh reuses the player already loaded", "Titles and play marks on stills stay the same size after the columns or the window change"]],
     [161, ["画面に見えている配信中の YouTube を、Twitch と同じように今の場面の静止画にし、5分ごとに取り直すようにした。「表示の設定」の「YTを静止画で更新」で止められる"], ["Live YouTube tiles on screen now show a still of the current scene, like Twitch, refreshed every 5 minutes. Turn it off with Refresh YT as stills in Display settings"]],
     [160, ["スマートリストの「言葉」の欄の例を替えた", "カーソルを乗せて出した YouTube の静止画を、枚数の上限なしで10分残すようにした。1分より古いものは、もう一度乗せると読み直す", "その静止画の上に出る題名や再生の記号を、小さいタイルでも絵を覆わない大きさにした"], ["Changed the example in the Words box of smart lists", "Stills loaded by hovering a YouTube tile stay for 10 minutes with no limit on their number. Hover again to refresh one older than a minute", "The title and play mark on those stills are now smaller, so they no longer cover the picture on small tiles"]],
     [159, ["リストのタイルの長い名前は、一回り流す代わりに、隠れた分だけ左へずれて元へ戻るようにした", "YouTube の再生を始めたタイルに、動画が映るまで一時停止の印を出すようにした"], ["Long names on stream tiles now slide just far enough to show the end, then slide back, instead of scrolling all the way around", "YouTube tiles show a pause mark from the moment playback is requested until the video appears"]],
-    [158, ["流れるタイトルと名前を、前の7割の速さにし、動き出すまでの時間を3秒から、タイトルは10秒、名前は30秒に延ばした", "リストのタイルの名前を右に詰め、上限の幅に入り切らない名前だけを流すようにした"], ["Scrolling titles and names now move at 70% of the previous speed, and wait 10 seconds (titles) or 30 seconds (names) instead of 3", "Names on stream tiles sit at the right; only names too long for the maximum width scroll"]],
-    [157, ["左の列の下に「新しいスマートリスト」を付けた。言葉を入れると、配信タイトルにその言葉がある、YouTube で配信中の登録を自動で集める", "リストのタイルの下の段で、名前の欄の幅をそろえた。入り切らない名前は流れる。タグの間も詰めた", "「配信中」のタイトルを1行にした。長い分は電光掲示板のように流れる"], ["New smart lists, near the bottom of the sidebar: enter words to gather the entries live on YouTube with those words in the title", "Under stream tiles, names now have a fixed width, and long ones scroll. Tags sit closer together", "Titles in the Live view now take one line, and long ones scroll by themselves"]]
+    [158, ["流れるタイトルと名前を、前の7割の速さにし、動き出すまでの時間を3秒から、タイトルは10秒、名前は30秒に延ばした", "リストのタイルの名前を右に詰め、上限の幅に入り切らない名前だけを流すようにした"], ["Scrolling titles and names now move at 70% of the previous speed, and wait 10 seconds (titles) or 30 seconds (names) instead of 3", "Names on stream tiles sit at the right; only names too long for the maximum width scroll"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
