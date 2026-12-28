@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 160 -->
+<!-- stream-tile-version: 161 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-OEm32xDKc1J/VlGOf6vcAMYuO/lZYjcvwt3QrSR6N9k=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-gZfHfj8/Ya+14gwXw7m/P7iQe4wixes0FgndafNlf1c=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -1156,6 +1156,7 @@
     </div>
     <label data-i18n-title="bandTip"><input type="checkbox" id="byband" checked> <span data-i18n="byBand">タグごとにまとめる</span></label>
     <label><input type="checkbox" id="hideoff"> <span data-i18n="hideOff">オフラインを隠す</span></label>
+    <label data-i18n-title="stillTip"><input type="checkbox" id="ytstill" checked> <span data-i18n="ytStill">YTを静止画で更新</span></label>
     <label data-i18n-title="playAllTip"><input type="checkbox" id="playall"> <span data-i18n="playAll">YT窓全て再生</span></label>
     <label data-i18n-title="colsTip"><span data-i18n="cols">列</span>
       <select id="cols">
@@ -1370,6 +1371,7 @@
       byBand: "タグごとにまとめる", bandTip: "上の帯のタグの順に、まとめて表示する。複数のタグがある時は、帯で先にある方に入る。元の並びは変わらず、チェックを外すと戻る",
       hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
       zapTip: "押したタイルを一時的に下へしまう。再読み込みで元に戻る", zapHint: "しまいたいタイルを押す", zapDone: "完了", zapGo: "タイルをしまう", zapRest: "残り{0}枚", monBtn: "残り{0}枚を鑑賞モードで見る", monBack: "リストに戻る",
+      ytStill: "YTを静止画で更新", stillTip: "画面に見えている配信中のYouTubeを1枚ずつ読み込み、今の場面で止める。5分ごとに取り直す（「自動更新」が5分より長ければ、その間隔。「なし」なら取り直さない）",
       playAll: "YT窓全て再生", playAllTip: "画面に見えている配信中のYouTubeを再生する。スクロールで外れた分は止める",
       mapTitle: "変換結果（@ハンドル → チャンネルID）",
       pinOn: "再生する", pinOff: "再生を止める",
@@ -1479,7 +1481,7 @@
       clearedCache: "キャッシュを消した（解決の再試行が可能）",
       noticeH1: "このページについて", noticeH2: "データの扱い",
       noticeP1: 'このページは YouTube API サービスを利用している。利用することで、利用者は<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 利用規約</a>に拘束されることに同意したものとする。Google のデータの取り扱いについては<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google プライバシーポリシー</a>を参照。',
-      noticeP2: "このページはサーバーを持たない。入力された YouTube API キー、チャンネル一覧、各種設定は、利用者のブラウザの localStorage にのみ保存され、作成者を含む第三者には送信されない。通信先は、YouTube Data API（googleapis.com）、YouTube のサムネイル配信（ytimg.com）、Twitch のサムネイル配信（jtvnw.net）、アップデートの確認とダウンロードのための GitHub（raw.githubusercontent.com）に限られる。アップデートの確認は「表示の設定」で止められる。閲覧履歴や個人情報の収集、解析、広告配信は行わない。保存内容はブラウザのサイトデータを削除すれば消える。API キーは各利用者が自分で発行したものを使用し、その利用は各自の Google Cloud プロジェクトの割り当てに対して計上される。"
+      noticeP2: "このページはサーバーを持たない。入力された YouTube API キー、チャンネル一覧、各種設定は、利用者のブラウザの localStorage にのみ保存され、作成者を含む第三者には送信されない。通信先は、YouTube Data API（googleapis.com）、YouTube のサムネイル配信（ytimg.com）、Twitch のサムネイル配信（jtvnw.net）、YouTube の埋め込みプレイヤー（youtube.com）、アップデートの確認とダウンロードのための GitHub（raw.githubusercontent.com）に限られる。アップデートの確認は「表示の設定」で止められる。閲覧履歴や個人情報の収集、解析、広告配信は行わない。保存内容はブラウザのサイトデータを削除すれば消える。API キーは各利用者が自分で発行したものを使用し、その利用は各自の Google Cloud プロジェクトの割り当てに対して計上される。"
     },
     en: {
       srcPh: "Twitch: name / twitch.tv/name / multitwitch.tv URL    YouTube: @handle, UC… (24-char channel ID), video URL    Force: tw:name / ytc:UC…",
@@ -1490,6 +1492,7 @@
       byBand: "Group by tag", bandTip: "Shows tiles in groups, in the order of the tag band. A tile with several tags goes with the one that comes first in the band. Your own order is kept; untick to return",
       hideOff: "Hide offline", detect: "Detect by image", language: "Language",
       zapTip: "Put away the tiles you click, for now. Reloading brings them back", zapHint: "Click the tiles to put away", zapDone: "Done", zapGo: "Put tiles away", zapRest: "{0} left", monBtn: "Watch mode: {0} left", monBack: "Back to the list",
+      ytStill: "Refresh YT as stills", stillTip: "Loads the live YouTube tiles on screen one at a time and stops each on the current scene. Repeats every 5 minutes (or at the Auto refresh interval if that is longer; never if it is off)",
       playAll: "Play all YT", playAllTip: "Plays the live YouTube tiles on screen; tiles scrolled out of view are stopped",
       mapTitle: "Resolved handles (@handle to channel ID)",
       pinOn: "Keep playing", pinOff: "Stop playing",
@@ -1600,7 +1603,7 @@
       clearedCache: "Cache cleared (resolution can be retried)",
       noticeH1: "About this page", noticeH2: "Data handling",
       noticeP1: 'This page uses YouTube API Services. By using it you agree to be bound by the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> for how Google handles data.',
-      noticeP2: "There is no server. The API key, channel list and settings are stored only in this browser's localStorage and are never sent to the author or any third party. Requests go to the YouTube Data API (googleapis.com), YouTube thumbnails (ytimg.com), Twitch thumbnails (jtvnw.net) and GitHub (raw.githubusercontent.com) to check for and download new versions, only. The version check can be turned off in Display settings. No tracking, analytics or advertising. Clearing the browser's site data removes everything. Each user supplies their own API key, and usage counts against that user's own Google Cloud project."
+      noticeP2: "There is no server. The API key, channel list and settings are stored only in this browser's localStorage and are never sent to the author or any third party. Requests go to the YouTube Data API (googleapis.com), YouTube thumbnails (ytimg.com), Twitch thumbnails (jtvnw.net), the embedded YouTube player (youtube.com) and GitHub (raw.githubusercontent.com) to check for and download new versions, only. The version check can be turned off in Display settings. No tracking, analytics or advertising. Clearing the browser's site data removes everything. Each user supplies their own API key, and usage counts against that user's own Google Cloud project."
     }
   };
   function T(k) {
@@ -2031,6 +2034,7 @@
   var YTO = "https://www.youtube.com";
   var FREEZE_TTL = 600000;           // 静止画を表示しておく時間。画面の外へ出ても保持し、過ぎたら扉絵に戻す。枚数の上限は無い
   var STILL_W = 800;
+  var STILL_MS = 300000;             // 見えている分を取り直す間隔。Twitch の画像が替わる間隔に合わせる
   var FREEZE_OLD = 60000;            // これより古い静止画は、もう一度カーソルを乗せた時に読み直す
 
   function embedUrl(tile, mode) {
@@ -2063,7 +2067,7 @@
     if (old && !(Date.now() - tile.shotAt > FREEZE_OLD)) return;      // 読み込み中（shotAt が無い）も、そのまま待つ
     if (cur && tile.dataset.mode === mode && !old) return;
     if (!old) noFrames(tile);              // 読み直す時は、新しい絵が出るまで前の絵を残す
-    tile.shotAt = NaN;
+    tile.shotAt = NaN; tile.tryAt = Date.now();
     clearTimers(tile);                     // 前のモードのタイマーを残さない
     var u = embedUrl(tile, mode);
     if (!u) return;
@@ -2071,7 +2075,7 @@
     f.src = u;
     f.allow = "autoplay; encrypted-media";
     f.referrerPolicy = "strict-origin-when-cross-origin";
-    tile.dataset.mode = mode;
+    tile.dataset.mode = mode; tile.busy = mode === "freeze";
     var box = tile.querySelector(".media") || tile;
     box.insertBefore(f, box.firstChild);
     mark(tile);
@@ -2093,9 +2097,7 @@
       post(f, { event: "listening", id: 1, channel: "widget" });
       if (++n > 24) clearInterval(tile.hsT);
     }, 250);
-    tile.failT = setTimeout(function () {  // 応答がなければ枠を捨てて扉絵に戻す
-      if (f.parentNode && f.style.opacity === "0") drop(tile);
-    }, 8000);
+    tile.failT = setTimeout(function () { stillFail(tile, f); }, 8000);      // 応答がなければ枠を捨てる
   }
 
   var WARM_MAX = 15000;
@@ -2104,7 +2106,46 @@
     f.classList.remove("warm"); clearInterval(tile.hsT); clearTimeout(tile.failT);
   }
 
+  // 読み込めなかった枠を捨てる。取り直しの時は、前の絵を残して次の回にまた試す
+  function stillFail(tile, f) {
+    if (!f.parentNode || f.style.opacity !== "0") return;
+    if (tile.querySelectorAll("iframe").length < 2) { drop(tile); return; }
+    f.remove(); clearTimers(tile);
+    tile.shotAt = Date.now(); stillAge(tile);
+  }
+
+  // 画面の外では FREEZE_TTL、見えている間はその3倍までで扉絵に戻す
+  function stillAge(tile) {
+    clearTimeout(tile.ageT);
+    tile.ageT = setTimeout(function () {
+      if (onScreen(tile) && Date.now() - tile.picAt < FREEZE_TTL * 3) stillAge(tile); else drop(tile);
+    }, Math.max(30000, FREEZE_TTL - (Date.now() - tile.picAt)));
+  }
+
+  // 見えている配信中のタイルを、Twitch の画像のように今の場面へ取り直す。YouTube の決まりで自動再生は一度に1枚だけのため、
+  // 前の1枚を止めてから、まだ絵の無いもの、古いものの順に次を読み込む
+  var ytStill = document.getElementById("ytstill");
+  function stillTick() {
+    var iv = parseInt(el.iv.value, 10) * 1000 || 0, now = Date.now();
+    if (!ytStill.checked || el.playall.checked || document.hidden || zap || mon || location.protocol === "file:") return;
+    var ts = allTiles(), best = null, bt = 0;
+    if (ts.some(function (t) { return t.busy; })) return;
+    ts.forEach(function (t) {
+      var m = t.dataset.mode, at = m ? t.shotAt : 0;
+      if (m === "live" || !(t.dataset.p === "ytc" ? t.dataset.vid : t.dataset.ytlive === "1")) return;
+      if (m ? !iv || now - at < Math.max(iv, STILL_MS) : now - t.tryAt < STILL_MS) return;
+      if ((!best || at < bt) && onScreen(t, true)) { best = t; bt = at; }
+    });
+    if (best) play(best, "freeze");
+  }
+  setInterval(stillTick, 1000);
+  ytStill.onchange = function () {
+    allTiles().forEach(function (t) { t.tryAt = NaN; if (!ytStill.checked && t.dataset.mode === "freeze") drop(t); });
+    stillTick(); save();
+  };
+
   function clearTimers(tile) {
+    tile.busy = false;
     clearInterval(tile.hsT);
     clearTimeout(tile.pauseT);
     clearTimeout(tile.failT);
@@ -2135,14 +2176,14 @@
         if (st === -1 || st === 5) post(f, CMD_PLAY);
         return;
       }
+      if (bad && tile.dataset.mode === "freeze") { stillFail(tile, f); return; }
       if (bad || tile.dataset.mode !== "freeze" || st !== 1) return;
       clearInterval(tile.hsT);
       clearTimeout(tile.failT);
-      f.style.opacity = "1"; noFrames(tile, f); tile.shotAt = Date.now();
+      f.style.opacity = "1"; noFrames(tile, f); tile.shotAt = tile.picAt = Date.now();
       clearTimeout(tile.pauseT);                 // 絵が出てから止める
-      tile.pauseT = setTimeout(function () { post(f, CMD_PAUSE); }, 700);
-      clearTimeout(tile.ageT);                   // 一定時間で扉絵に戻す
-      tile.ageT = setTimeout(function () { drop(tile); }, FREEZE_TTL);
+      tile.pauseT = setTimeout(function () { post(f, CMD_PAUSE); tile.busy = false; stillTick(); }, 700);
+      stillAge(tile);                            // 一定時間で扉絵に戻す
       return;
     }
   });
@@ -2172,10 +2213,11 @@
   // 全て再生。画面に入っている配信中のタイルだけを1秒ごとに拾い、外れて3回続いたら止める。
   // 個別に再生したもの（pin）には触らず、個別に止めたもの（nop）は入れ直すまで再生しない
   var playT = null;
-  function onScreen(t) {
+  function onScreen(t, half) {                 // half：縦の半分より多く見えている時だけ
     if (t.classList.contains("off") || t.classList.contains("wait")) return false;
     var r = t.getBoundingClientRect();         // 絞り込みなどで消えているタイルは大きさが0になる
-    return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
+    var mid = half ? r.height / 2 : 0;
+    return r.width > 0 && r.bottom > mid && r.top < window.innerHeight - mid;
   }
   function playTick() {
     if (document.hidden) return;
@@ -4043,7 +4085,7 @@
     try {
       localStorage.setItem(KEY, JSON.stringify({
         items: items, cols: colsW, colsn: colsN, iv: el.iv.value, wfold: wFold,
-        hideoff: el.hideoff.checked, detect: el.detect.checked, byband: byBand.checked,
+        hideoff: el.hideoff.checked, detect: el.detect.checked, byband: byBand.checked, ytstill: ytStill.checked,
         apikey: el.apikey.value, chCache: chCache, vidCache: vidCache, tagSets: tagSets, titlefilter: el.titlefilter.value, apiiv: el.apiiv.value, failCache: failCache,
         quotaUntil: quotaUntil, lang: el.lang.value, keyOk: keyOk,
         theme: lightAll ? "light" : "dark", look: look,
@@ -4068,6 +4110,7 @@
     if (o.colsn >= 1 && o.colsn <= 10) colsN = String(parseInt(o.colsn, 10));
     if (o.iv) el.iv.value = o.iv;
     byBand.checked = o.byband !== false; bandUi();
+    ytStill.checked = o.ytstill !== false;
     el.hideoff.checked = !!o.hideoff;
     if (o.detect !== undefined) el.detect.checked = !!o.detect;
     if (o.apikey) el.apikey.value = o.apikey;
@@ -6696,11 +6739,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [161, ["画面に見えている配信中の YouTube を、Twitch と同じように今の場面の静止画にし、5分ごとに取り直すようにした。「表示の設定」の「YTを静止画で更新」で止められる"], ["Live YouTube tiles on screen now show a still of the current scene, like Twitch, refreshed every 5 minutes. Turn it off with Refresh YT as stills in Display settings"]],
     [160, ["スマートリストの「言葉」の欄の例を替えた", "カーソルを乗せて出した YouTube の静止画を、枚数の上限なしで10分残すようにした。1分より古いものは、もう一度乗せると読み直す", "その静止画の上に出る題名や再生の記号を、小さいタイルでも絵を覆わない大きさにした"], ["Changed the example in the Words box of smart lists", "Stills loaded by hovering a YouTube tile stay for 10 minutes with no limit on their number. Hover again to refresh one older than a minute", "The title and play mark on those stills are now smaller, so they no longer cover the picture on small tiles"]],
     [159, ["リストのタイルの長い名前は、一回り流す代わりに、隠れた分だけ左へずれて元へ戻るようにした", "YouTube の再生を始めたタイルに、動画が映るまで一時停止の印を出すようにした"], ["Long names on stream tiles now slide just far enough to show the end, then slide back, instead of scrolling all the way around", "YouTube tiles show a pause mark from the moment playback is requested until the video appears"]],
     [158, ["流れるタイトルと名前を、前の7割の速さにし、動き出すまでの時間を3秒から、タイトルは10秒、名前は30秒に延ばした", "リストのタイルの名前を右に詰め、上限の幅に入り切らない名前だけを流すようにした"], ["Scrolling titles and names now move at 70% of the previous speed, and wait 10 seconds (titles) or 30 seconds (names) instead of 3", "Names on stream tiles sit at the right; only names too long for the maximum width scroll"]],
-    [157, ["左の列の下に「新しいスマートリスト」を付けた。言葉を入れると、配信タイトルにその言葉がある、YouTube で配信中の登録を自動で集める", "リストのタイルの下の段で、名前の欄の幅をそろえた。入り切らない名前は流れる。タグの間も詰めた", "「配信中」のタイトルを1行にした。長い分は電光掲示板のように流れる"], ["New smart lists, near the bottom of the sidebar: enter words to gather the entries live on YouTube with those words in the title", "Under stream tiles, names now have a fixed width, and long ones scroll. Tags sit closer together", "Titles in the Live view now take one line, and long ones scroll by themselves"]],
-    [156, ["「配信中」のタイルに、YouTube の配信タイトルを出すようにした。検索でタイトルも探せる"], ["Live shows YouTube stream titles under the name, and search finds them too"]]
+    [157, ["左の列の下に「新しいスマートリスト」を付けた。言葉を入れると、配信タイトルにその言葉がある、YouTube で配信中の登録を自動で集める", "リストのタイルの下の段で、名前の欄の幅をそろえた。入り切らない名前は流れる。タグの間も詰めた", "「配信中」のタイトルを1行にした。長い分は電光掲示板のように流れる"], ["New smart lists, near the bottom of the sidebar: enter words to gather the entries live on YouTube with those words in the title", "Under stream tiles, names now have a fixed width, and long ones scroll. Tags sit closer together", "Titles in the Live view now take one line, and long ones scroll by themselves"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }

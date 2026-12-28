@@ -117,6 +117,7 @@ More detail is on the **Help** page in the sidebar.
 | Group by tag | Shows tiles in groups, in the order of the tag band (on by default). Untick it to return to your own order |
 | Sort by tag | Only while **Group by tag** is off. Rearranges the tiles once in tag order. Can be undone right afterwards |
 | Hide offline | Hides tiles that are not live |
+| Refresh YT as stills | Shows a still of the current scene on live YouTube tiles on screen, every 5 minutes (at the Auto refresh interval if that is longer; no repeats if it is off) |
 | Play all YT | Plays the live YouTube tiles on screen in embedded players; a pause mark stays on the thumbnail until the video appears; tiles scrolled out of view are stopped. This is the heavy mode |
 | Columns | Tiles per row, shared with **Live**. Phones and other narrow screens keep their own number, 2 or 1 until you choose. When tiles get narrow, their tags are hidden to leave room for the name (press **+** to see them) |
 | Auto refresh | How often images are refetched. Uses no API quota |
@@ -127,12 +128,17 @@ More detail is on the **Help** page in the sidebar.
 | API interval | How often YouTube is queried. This drives quota use |
 | Notify about new versions | Checks GitHub once a day and shows a notice when there is a new version. **Update** downloads it and reopens the page |
 
-### Still frame on hover
+### Stills for YouTube
 
-Hovering a YouTube tile loads the embedded player and stops it on the first
-frame, so you can see the current scene even when the cover image is stale. Stills
-stay for 10 minutes, with no limit on their number; hover again to refresh one older
-than a minute. This does not work when the page is opened as a local file.
+Live YouTube tiles on screen are loaded in the embedded player one at a time and stopped
+on the current scene, so you can see what is going on even when the cover image is stale,
+as with Twitch. They are refreshed every 5 minutes while on screen, and kept for 10 minutes
+after they scroll out of view. Hovering a tile loads it right away (or refreshes a still
+older than a minute). Pressing the middle of a still plays it in place.
+
+Untick **Refresh YT as stills** in Display settings to load stills on hover only. An API key
+is needed to know which channels are live. This does not work when the page is opened as a
+local file.
 
 ## YouTube API key
 
