@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 163 -->
+<!-- stream-tile-version: 164 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,12 +175,12 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-lQsICRsHRYEVX6/L2wQ8yVPuJLKYSqTX3EpV0X4lqCA=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-HeNjfhpnEOThYW4flBR3O6YRMjIL3o5sh8goS+YooY8=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
   connect-src 'self' https://www.googleapis.com https://raw.githubusercontent.com;
-  frame-src https://www.youtube.com;
+  frame-src https://www.youtube.com https://player.twitch.tv;
   manifest-src data:;
   base-uri 'none';
   form-action 'none'">
@@ -491,8 +491,20 @@
   body.mon:not(.zap) #wall > .tile.big.pin { outline: none; }
   body.mon #hiddenbar { position: fixed; z-index: 91; left: 0; right: 0; bottom: 0; height: 40px; box-sizing: border-box; padding: 0 8px; background: #17171a; border-top: 0; --sub: #b9b9c0; }
   body.mon #hiddenbar .hlabel { color: #b9b9c0; }
+  /* 鑑賞モードで1枚も再生できない時の知らせ。タイルに重ねず、上に帯を取る。高さは monSync が --nt に入れる */
+  #monnote { display: none; }
+  body.mon #monnote:not([hidden]) { display: block; position: fixed; z-index: 91; left: 0; right: 0; top: 0; padding: 12px 16px; background: #ffd54a; color: #1a1a1c; text-align: center; line-height: 1.4; }
+  #monnote b { display: block; font-size: clamp(20px, 3vw, 32px); }
+  #monnote span { font-size: 15px; }
+  @media (max-height: 520px) { body.mon #monnote:not([hidden]) { padding: 5px 12px; } #monnote b { display: inline; font-size: 18px; margin-right: 10px; } #monnote span { font-size: 13px; } }
+  body.mon #wall { top: var(--nt, 0px); }
+  body.mon #hiddenbar .montw { flex: none; padding: 1px 8px; border-radius: 4px; color: #b9b9c0; font-size: 13px; }
+  body.mon #hiddenbar .montw.warn { background: #ffd54a; color: #1a1a1c; font-weight: 600; }
+  /* Twitch のプレーヤーは、400×300 に満たない時と、上に何か重なっている時は再生されない */
+  body.mon #wall.tall > .tile.big .media { aspect-ratio: auto; height: 300px; }
+  .tile.tw[data-mode="live"] :is(.hidebtn, .name) { display: none; }
   body.mon #hiddenbar button:not(.bmain) { background: #2b2b30; color: #f0f0f2; border-color: #55555c; }
-  @media (any-pointer: coarse) { body:is(.zap, .mon) #hiddenbar { height: 52px; box-sizing: border-box; gap: 6px; } body:is(.zap, .mon) #hiddenbar button { padding: 7px 12px; line-height: 20px; } body.mon #wall { inset: 0 0 52px; } }
+  @media (any-pointer: coarse) { body:is(.zap, .mon) #hiddenbar { height: 52px; box-sizing: border-box; gap: 6px; } body:is(.zap, .mon) #hiddenbar button { padding: 7px 12px; line-height: 20px; } body.mon #wall { bottom: 52px; } }
   #mapbox { margin-top: 6px; }
   #mapbox summary { color: var(--sub); cursor: pointer; font-size: 12px; }
   #map { width: 100%; margin-top: 4px; }
@@ -1309,6 +1321,7 @@
 <div id="wall"></div>
 <div id="findnone" hidden></div>
 <div id="emptyhint" hidden><button type="button" data-i18n="emptyGo"></button><p data-i18n="emptyHint"></p></div>
+<div id="monnote" role="status" hidden></div>
 <div id="hiddenbar" hidden></div>
 <div id="roster" hidden>
   <div id="datamsg" role="status" hidden></div>
@@ -1391,7 +1404,7 @@
       ivNone: "なし", iv30: "30秒", iv60: "60秒", iv180: "3分", iv600: "10分",
       byBand: "タグごとにまとめる", bandTip: "上の帯のタグの順に、まとめて表示する。複数のタグがある時は、帯で先にある方に入る。元の並びは変わらず、チェックを外すと戻る",
       hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
-      zapTip: "押したタイルを一時的に下へしまう。再読み込みで元に戻る", zapHint: "しまいたいタイルを押す", zapDone: "完了", zapGo: "タイルをしまう", zapRest: "残り{0}枚", monBtn: "残り{0}枚を鑑賞モードで見る", monBack: "リストに戻る",
+      zapTip: "押したタイルを一時的に下へしまう。再読み込みで元に戻る", zapHint: "しまいたいタイルを押す", zapDone: "完了", zapGo: "タイルをしまう", zapRest: "残り{0}枚", monBtn: "残り{0}枚を鑑賞モードで見る", monBack: "リストに戻る", monBtnFile: "（再生はされない）", monTw: "Twitch は今は再生されない", monFile: "手元のファイルでは再生されない", monStill: "絵を押すと、その人の配信ページが開く", monMix: "Twitch の{0}枚は静止画", monMost: "{0}枚以下に減らすと再生される", monSmall: "画面が小さい（1枚に 400×300 が要る）", monHost: "https のサイトに置くと再生される", monSep: "。", monAd: "Twitch では広告が出ることがある",
       ytStill: "YTを静止画で更新", stillTip: "画面に見えている配信中のYouTubeを1枚ずつ読み込み、今の場面で止める。5分ごとに取り直す（「自動更新」が5分より長ければ、その間隔。「なし」なら取り直さない）",
       playAll: "YT窓全て再生", playAllTip: "画面に見えている配信中のYouTubeを再生する。スクロールで外れた分は止める",
       mapTitle: "変換結果（@ハンドル → チャンネルID）",
@@ -1502,7 +1515,7 @@
       clearedCache: "キャッシュを消した（解決の再試行が可能）",
       noticeH1: "このページについて", noticeH2: "データの扱い",
       noticeP1: 'このページは YouTube API サービスを利用している。利用することで、利用者は<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 利用規約</a>に拘束されることに同意したものとする。Google のデータの取り扱いについては<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google プライバシーポリシー</a>を参照。',
-      noticeP2: "このページはサーバーを持たない。入力された YouTube API キー、チャンネル一覧、各種設定は、利用者のブラウザの localStorage にのみ保存され、作成者を含む第三者には送信されない。通信先は、YouTube Data API（googleapis.com）、YouTube のサムネイル配信（ytimg.com）、Twitch のサムネイル配信（jtvnw.net）、YouTube の埋め込みプレイヤー（youtube.com）、アップデートの確認とダウンロードのための GitHub（raw.githubusercontent.com）に限られる。アップデートの確認は「表示の設定」で止められる。閲覧履歴や個人情報の収集、解析、広告配信は行わない。保存内容はブラウザのサイトデータを削除すれば消える。API キーは各利用者が自分で発行したものを使用し、その利用は各自の Google Cloud プロジェクトの割り当てに対して計上される。"
+      noticeP2: "このページはサーバーを持たない。入力された YouTube API キー、チャンネル一覧、各種設定は、利用者のブラウザの localStorage にのみ保存され、作成者を含む第三者には送信されない。通信先は、YouTube Data API（googleapis.com）、YouTube のサムネイル配信（ytimg.com）、Twitch のサムネイル配信（jtvnw.net）、YouTube の埋め込みプレイヤー（youtube.com）、鑑賞モードで使う Twitch の埋め込みプレイヤー（player.twitch.tv）、アップデートの確認とダウンロードのための GitHub（raw.githubusercontent.com）に限られる。アップデートの確認は「表示の設定」で止められる。このページ自身は、閲覧履歴や個人情報の収集、解析、広告配信を行わない。埋め込みプレイヤーの中では、YouTube と Twitch の広告が出ることがある。保存内容はブラウザのサイトデータを削除すれば消える。API キーは各利用者が自分で発行したものを使用し、その利用は各自の Google Cloud プロジェクトの割り当てに対して計上される。"
     },
     en: {
       srcPh: "Twitch: name / twitch.tv/name / multitwitch.tv URL    YouTube: @handle, UC… (24-char channel ID), video URL    Force: tw:name / ytc:UC…",
@@ -1512,7 +1525,7 @@
       ivNone: "off", iv30: "30 s", iv60: "60 s", iv180: "3 min", iv600: "10 min",
       byBand: "Group by tag", bandTip: "Shows tiles in groups, in the order of the tag band. A tile with several tags goes with the one that comes first in the band. Your own order is kept; untick to return",
       hideOff: "Hide offline", detect: "Detect by image", language: "Language",
-      zapTip: "Put away the tiles you click, for now. Reloading brings them back", zapHint: "Click the tiles to put away", zapDone: "Done", zapGo: "Put tiles away", zapRest: "{0} left", monBtn: "Watch mode: {0} left", monBack: "Back to the list",
+      zapTip: "Put away the tiles you click, for now. Reloading brings them back", zapHint: "Click the tiles to put away", zapDone: "Done", zapGo: "Put tiles away", zapRest: "{0} left", monBtn: "Watch mode: {0} left", monBack: "Back to the list", monBtnFile: " (does not play)", monTw: "Twitch is not playing", monFile: "Nothing plays when opened as a local file", monStill: "Click a picture to open that stream's page", monMix: "Twitch stays still: {0}", monMost: "It plays with {0} tiles or fewer", monSmall: "The window is too small (each needs 400×300)", monHost: "It plays when hosted on an https site", monSep: ". ", monAd: "Twitch may show ads",
       ytStill: "Refresh YT as stills", stillTip: "Loads the live YouTube tiles on screen one at a time and stops each on the current scene. Repeats every 5 minutes (or at the Auto refresh interval if that is longer; never if it is off)",
       playAll: "Play all YT", playAllTip: "Plays the live YouTube tiles on screen; tiles scrolled out of view are stopped",
       mapTitle: "Resolved handles (@handle to channel ID)",
@@ -1624,7 +1637,7 @@
       clearedCache: "Cache cleared (resolution can be retried)",
       noticeH1: "About this page", noticeH2: "Data handling",
       noticeP1: 'This page uses YouTube API Services. By using it you agree to be bound by the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> for how Google handles data.',
-      noticeP2: "There is no server. The API key, channel list and settings are stored only in this browser's localStorage and are never sent to the author or any third party. Requests go to the YouTube Data API (googleapis.com), YouTube thumbnails (ytimg.com), Twitch thumbnails (jtvnw.net), the embedded YouTube player (youtube.com) and GitHub (raw.githubusercontent.com) to check for and download new versions, only. The version check can be turned off in Display settings. No tracking, analytics or advertising. Clearing the browser's site data removes everything. Each user supplies their own API key, and usage counts against that user's own Google Cloud project."
+      noticeP2: "There is no server. The API key, channel list and settings are stored only in this browser's localStorage and are never sent to the author or any third party. Requests go to the YouTube Data API (googleapis.com), YouTube thumbnails (ytimg.com), Twitch thumbnails (jtvnw.net), the embedded YouTube player (youtube.com), the embedded Twitch player used in Watch mode (player.twitch.tv) and GitHub (raw.githubusercontent.com) to check for and download new versions, only. The version check can be turned off in Display settings. This page itself does no tracking, analytics or advertising; the embedded players may show YouTube and Twitch ads. Clearing the browser's site data removes everything. Each user supplies their own API key, and usage counts against that user's own Google Cloud project."
     }
   };
   function T(k) {
@@ -2060,7 +2073,8 @@
   var FREEZE_OLD = 60000;            // これより古い静止画は、もう一度カーソルを乗せた時に読み直す
 
   function embedUrl(tile, mode) {
-    if (tile.dataset.p === "tw") return "";          // Twitchは埋め込まない
+    if (tile.dataset.p === "tw")                     // Twitch は、鑑賞モードの大きいタイルだけで再生する（twSync）
+      return mode === "live" && tile.twOk ? "https://player.twitch.tv/?channel=" + encodeURIComponent(tile.dataset.id) + "&parent=" + encodeURIComponent(location.hostname) + "&autoplay=true&muted=true" : "";
     var q = "enablejsapi=1&autoplay=1&mute=1&playsinline=1&controls=" +
             (mode === "live" ? "1" : "0");
     var v = tile.dataset.p === "yt" ? tile.dataset.id : tile.dataset.vid;
@@ -2127,6 +2141,7 @@
     var box = tile.querySelector(".media") || tile;
     box.insertBefore(f, box.firstChild);
     mark(tile);
+    if (tile.dataset.p === "tw") return;   // 映り始めた合図は来ないので、すぐ枠を見せる
     if (mode !== "freeze") {               // 再生のみ。自動再生が効かない場合に備えて命令も送る
       var hi = function () { post(f, { event: "listening", id: 1, channel: "widget" }); };
       f.addEventListener("load", hi);
@@ -2313,6 +2328,49 @@
     zapSet()[tkey(tile)] = true;
     hideTile(tile, true);
   }
+  // Twitch のプレーヤーは、置いているサイトの名前と https が要る。手元のファイルでは動かない
+  var TW_HOST = location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  function isTw(t) { return t.dataset.p === "tw"; }
+  function monLabel() {
+    var ts = shownTiles();
+    return F("monBtn", ts.length) + (location.protocol === "file:" ? T("monBtnFile") : "");
+  }
+  // n 枚を W×H に並べる。tw = どのタイルも 400×300 以上にする（足りなければ null）。w = タイルの幅、c = 列、tall = 絵の高さを300pxに広げる
+  function monFit(n, W, H, bar, tw) {
+    var G = 6, best = null;
+    for (var i = 1; i <= n; i++) {
+      var k = Math.ceil(n / i), cw = (W - G * (i + 1)) / i, ch = (H - G * (k + 1)) / k - bar - 2, y = Math.floor(Math.min(cw, ch * 16 / 9)), tall = false;
+      if (tw && (y - 2) * 9 / 16 < 300) { if (ch < 300 || cw < 402) continue; y = Math.floor(Math.min(cw, 536)); tall = true; }
+      if (!best || y > best.w + 1) best = { w: y, c: i, tall: tall };
+    }
+    return best;
+  }
+  function monNote(ts, on, most) {
+    var n = document.getElementById("monnote"), bar = el.hiddenbar, file = location.protocol === "file:", tw = ts.filter(isTw).length;
+    var why = !tw || on ? "" : !TW_HOST ? T("monHost") : most ? F("monMost", most) : T("monSmall");
+    var big = file ? T("monFile") : tw === ts.length && why ? T("monTw") : "", sub = big && (file ? "" : why + T("monSep")) + T("monStill");
+    if (n.dataset.m !== big + sub) {
+      n.dataset.m = big + sub; n.textContent = "";
+      if (big) { var b = document.createElement("b"), s = document.createElement("span"); b.textContent = big; s.textContent = sub; n.appendChild(b); n.appendChild(s); }
+    }
+    n.hidden = !big;
+    document.body.style.setProperty("--nt", n.offsetHeight + "px");
+    var x = big || !tw ? "" : on ? T("monAd") : F("monMix", tw) + T("monSep") + why, c = bar.querySelector(".montw");      // 再生中は広告が出る旨、混ざっていて再生できない時はそのわけを、下の段に出す
+    if (!x) { if (c) c.remove(); return n.offsetHeight; }
+    if (!c) { c = document.createElement("span"); bar.insertBefore(c, bar.querySelector(".hlabel, .hall")); }
+    var k = "montw" + (on ? "" : " warn");
+    if (c.className !== k) c.className = k;
+    if (c.textContent !== x) c.textContent = x;
+    return n.offsetHeight;
+  }
+  // 大きさが足りている間だけ、Twitch を再生する。再生中のものは読み直さない
+  function twSync(ts, on) {
+    ts.filter(isTw).forEach(function (t) {
+      t.twOk = on;
+      if (on && t.dataset.mode !== "live") { t.monPlay = true; play(t, "live"); }
+      else if (!on && t.dataset.mode === "live") drop(t);
+    });
+  }
   // 下の段の先頭に置く操作
   function zapCtl(bar) {
     var add = function (cls, text, fn) {
@@ -2325,37 +2383,40 @@
     else if (mon) add("bzap", T("zapGo"), function () { setZap(true); });
     if (!mon) {
       var n = shownTiles().length;
-      if (n && n <= MON_MAX) add("bmain bmon", F("monBtn", n), monOpen);
+      if (n && n <= MON_MAX) add("bmain bmon", monLabel(), monOpen);
       else { var s = document.createElement("span"); s.className = "hrest"; s.textContent = F("zapRest", n); bar.appendChild(s); }
     }
     if (zap && !Object.keys(hidden).length) { var h = document.createElement("span"); h.className = "hlabel"; h.textContent = T("zapHint"); bar.appendChild(h); }
   }
   function monAdd(t) {
     t.classList.add("big");
-    if (location.protocol !== "file:" && t.dataset.mode !== "live" && embedUrl(t, "live")) {      // 手元のファイルでは再生できないので、静止画のまま大きくする
+    if (location.protocol !== "file:" && t.dataset.mode !== "live" && !isTw(t) && embedUrl(t, "live")) {      // Twitch は大きさが決まってから twSync で。手元のファイルでは再生できないので、静止画のまま大きくする
        play(t, "live"); t.monPlay = true; }      // 開いた時に再生し、閉じる時に止める。▶ で始めた分はそのまま
   }
   function monSync() {
     monT = 0;
     if (!mon) {
       var x = el.hiddenbar.querySelector(".bmon, .hrest");
-      if (x) { var c0 = shownTiles().length; if (x.textContent !== (x.classList.contains("bmon") ? F("monBtn", c0) : F("zapRest", c0))) paintHidden(); }
+      if (x) { var c0 = shownTiles().length; if (x.textContent !== (x.classList.contains("bmon") ? monLabel() : F("zapRest", c0))) paintHidden(); }
       return;
     }
     var ts = allTiles().filter(function (t) { return t.classList.contains("big"); }), n = ts.length;
     if (!n) { monClose(); return; }
-    var G = 6, W = document.documentElement.clientWidth, H = window.innerHeight - el.hiddenbar.offsetHeight, bar = ts[0].querySelector(".tagbar").offsetHeight + 2, w = 0, c = 1;
-    for (var i = 1; i <= n; i++) {             // 1枚が一番大きくなる列の数を選ぶ
-      var k = Math.ceil(n / i), y = Math.min((W - G * (i + 1)) / i, ((H - G * (k + 1)) / k - bar - 2) * 16 / 9);
-      if (y > w + 1) { w = y; c = i; }
-    }
-    el.wall.style.setProperty("--mc", c);
-    el.wall.style.setProperty("--mw", Math.floor(Math.max(w, Math.min(200, W - 2 * G))) + "px");
+    var W = document.documentElement.clientWidth, H = window.innerHeight - el.hiddenbar.offsetHeight, bar = ts[0].querySelector(".tagbar").offsetHeight + 2;
+    var tw = ts.some(isTw), q = tw && TW_HOST ? monFit(n, W, H, bar, true) : null, on = !!q, most = 0;
+    if (tw && TW_HOST && !on) for (var i = n - 1; i > 0 && !most; i--) if (monFit(i, W, H, bar, true)) most = i;      // 何枚まで減らせば再生できるか
+    if (!on) twSync(ts, false);
+    var nt = monNote(ts, on, most);
+    q = q || monFit(n, W, H - nt, bar, false);
+    el.wall.classList.toggle("tall", q.tall);
+    el.wall.style.setProperty("--mc", q.c);
+    el.wall.style.setProperty("--mw", Math.max(q.w, Math.min(200, W - 12)) + "px");
+    if (on) twSync(ts, true);
   }
   function monOpen() {
     var ts = shownTiles();
     if (mon || !ts.length || ts.length > MON_MAX) return;
-    stopBack(); monY = window.scrollY; mon = true; setZap(false);
+    stopBack(); monY = window.scrollY; setZap(false); mon = true;      // 先に「しまう」を終える。逆にすると、まだ大きいタイルが無いので閉じる処理が走る
     ts.forEach(monAdd);
     document.body.classList.add("mon");
     if (!monGuard) { history.pushState({ stMon: 1 }, ""); monGuard = true; }      // 端末の「戻る」でも閉じられるように
@@ -2368,7 +2429,8 @@
     document.body.classList.remove("mon");
     allTiles().forEach(function (t) {
       t.classList.remove("big");
-      if (t.monPlay && !t.classList.contains("pin") && !el.playall.checked) drop(t);
+      t.twOk = false;
+      if (t.monPlay && (isTw(t) || !t.classList.contains("pin") && !el.playall.checked)) drop(t);
       t.monPlay = false;
     });
     paintHidden(); window.scrollTo(0, monY);
@@ -6600,7 +6662,7 @@
       "<h3>スマートリスト</h3>",
       "<p>左の列の下の方にある「新しいスマートリスト」に、ゲームや企画の名前を入れると、YouTube で配信中の登録のうち、配信のタイトルか動画のタグにその言葉がある分だけが並ぶ。言葉は空白で区切り、どれか1つに当たれば出る。「-切り抜き」のように - を付けた言葉がタイトルにある分は除く。大文字と小文字、全角と半角、ひらがなとカタカナは区別しない</p><p>中身は「配信中？」で調べた結果から選ぶため、API の使用は増えない。Twitch はタイトルを取れず、Twitch だけで配信している分は出ない。名前と言葉の変更、削除は、名前の右の「⋮」から行う。「すべて」のエクスポートに入り、暗号化はしない</p>",
       "<h3>鑑賞モード</h3>",
-      "<p>リストの上の、目に斜線の付いたボタンを押すと、押したタイルが下の段にしまわれ、再生も止まる。下の段の名前を押すと元の位置に戻り、再読み込みすると全部戻る。Twitch のタイルの「一時的に隠す」（12時間）とは別になる。残りが9枚以下になると「残りN枚を鑑賞モードで見る」が出る。押すと、残ったタイルが画面いっぱいに並び、YouTube は再生が始まる。「リストに戻る」、Esc キー、端末の「戻る」で元に戻る。音は、動画の中の音量ボタンで出す。Twitch と、手元のファイル（file://）で開いた場合の YouTube は、鑑賞モードでも静止画のままとなる。</p>",
+      "<p>リストの上の、目に斜線の付いたボタンを押すと、押したタイルが下の段にしまわれ、再生も止まる。下の段の名前を押すと元の位置に戻り、再読み込みすると全部戻る。Twitch のタイルの「一時的に隠す」（12時間）とは別になる。残りが9枚以下になると「残りN枚を鑑賞モードで見る」が出る。押すと、残ったタイルが画面いっぱいに並び、再生が始まる。「リストに戻る」、Esc キー、端末の「戻る」で元に戻る。音は、動画の中の音量ボタンで出す。Twitch は、1枚に 400×300 ピクセル以上の大きさが取れる時だけ再生される。足りない時は、何枚まで減らせばよいかを画面に出す。Twitch の再生中は、Twitch の広告が出ることがある。同じブラウザで Twitch にログインしていて、広告なしで見られるチャンネルなら、ここでも出ないとされている。スマホでは、Twitch の再生ボタンを1枚ずつ押す。手元のファイル（file://）で開いた場合は、YouTube も Twitch も静止画のままとなる。</p>",
       "<h3>リストのタグ</h3>",
       "<p>タグは、タイルの「＋」か、「すべて」で登録を開いた画面の「リストのタグ」から付ける。タイルにタグを付けると、リストの上にタグの帯が出る。帯の下のつまみを押すか上に引くと、帯が畳まれる。もう一度押すか、下に引くと戻る。絞り込みに使っているタグは、帯を畳んでも残る。名前と色の変更、削除、追加は、右端の「編集」から行う。色は、編集中にタグを押すと出る見本から選ぶ。「すべて」の帯にも同じ「編集」がある。リストの色は、左の列のリスト名に出る「⋮」（右クリックでもよい）か、リスト名のメニューの「色を変更」で選ぶ。札の形は、プロフィールのタグが四角、リストが罫線の入った紙、リストの中のタグがテープとなっている。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。Twitch と YouTube の両方があるリストでは、TW と YT の札も並ぶ。タグと一緒に選ぶと、両方に当てはまるタイルだけになる。タイルは、帯のタグの順に集団で並び、タグを付けると、メニューを閉じた時にその集団へ移る。複数のタグがある人は、帯で先にあるタグの集団に入り、その中で2つ目のタグごとにまとまる。同じタグの人の間は元の並びのままで、ドラッグで動かせる。「表示の設定」の「タグごとにまとめる」のチェックを外すと、全体が元の並びに戻り、「タグ順に並べ替え」のボタンが出る。「タグ順に並べ替え」では、TW と YT を先頭に置くと配信先で分かれ、タグの後ろに置くとタグごとにまとまる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。並びはその場で保存される。同じ「＋」のメニューの下に「リストから外す」がある。再生中や、再生できない枠でも使える。前の並びにするには、別のリストへ移る前に「元の順に戻す」を押す。</p>",
       "<h3>見た目を変える</h3>",
@@ -6647,7 +6709,7 @@
       "<h3>Smart lists</h3>",
       "<p>Press New smart list near the bottom of the sidebar and enter the name of a game or event. It shows the entries live on YouTube whose stream title or video tags contain any of the words. Separate words with spaces. Put - before a word, as in -clips, to leave out streams with that word in the title. Upper and lower case, and hiragana and katakana, count as the same</p><p>Results come from the last “Live now?” check, so no extra API quota is used. Twitch titles are not available, so entries live only on Twitch do not show. Press ⋮ next to a name to edit or delete it. Smart lists are included, unencrypted, when you export everything</p>",
       "<h3>Watch mode</h3>",
-      "<p>Press the crossed-out eye at the top of a list, then click tiles: each one goes to the row at the bottom and stops playing. Click a name there to bring it back; reloading brings all of them back. This is separate from “Hide for now” (12 hours) on Twitch tiles. With 9 tiles or fewer left, press “Watch mode: N left”: it fills the screen with them and starts the YouTube ones. “Back to the list”, Esc or your device’s Back returns. Turn sound on with the volume button inside the video. Twitch tiles, and YouTube tiles when the page is opened as a local file (file://), stay still pictures.</p>",
+      "<p>Press the crossed-out eye at the top of a list, then click tiles: each one goes to the row at the bottom and stops playing. Click a name there to bring it back; reloading brings all of them back. This is separate from “Hide for now” (12 hours) on Twitch tiles. With 9 tiles or fewer left, press “Watch mode: N left”: it fills the screen with them and starts playing. “Back to the list”, Esc or your device’s Back returns. Turn sound on with the volume button inside the video. Twitch plays only when each tile can be at least 400×300 pixels; if not, the screen tells how many tiles would fit. Twitch may show its own ads while playing; channels you watch ad-free on Twitch should be ad-free here too when you are logged in to Twitch in the same browser. On phones, press play on each Twitch tile. When the page is opened as a local file (file://), both YouTube and Twitch stay still pictures.</p>",
       "<h3>Tags in a list</h3>",
       "<p>Add tags with + on a tile, or under “Tags in lists” on an entry’s page in All. Once a tile has a tag, a tag band appears at the top of the list. Press the handle below the band, or drag it up, to fold the band. Press it again or drag it down to bring it back. Tags you are filtering by stay visible when the band is folded. Use “Edit” at the right end to rename, color, delete or add tags: while editing, click a tag to see the color swatches. The band in All has the same “Edit”. For a list, use ⋮ next to its name in the sidebar (or right-click it), or “Change color” in the list name menu. Profile tags are square, lists look like ruled paper, and tags in a list look like tape. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. Lists with both Twitch and YouTube also get TW and YT chips; combined with a tag, they show only tiles that match both. Tiles show in groups, in the order of the band, and a tile you tag moves to its group when you close the menu; a tile with several tags goes with the one that comes first in the band, and is grouped there by its other tags. Tiles with the same tags keep your own order. Untick “Group by tag” in Display settings to return to it; the “Sort by tag” button appears then. For “Sort by tag”, put TW and YT first to split by platform, or after the tags to group by tag. “Sort by tag” in Display settings arranges the tiles in that order. The same + menu on a tile has “Remove from list” at the bottom; it works while a tile is playing or cannot play. The order is saved at once; to go back, press “Undo sort” before leaving the list.</p>",
       "<h3>Changing the look</h3>",
@@ -6797,11 +6859,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [164, ["鑑賞モードで Twitch も再生するようにした。1枚に 400×300 の大きさが要るため、足りない時は何枚まで減らせばよいかを出す。Twitch の広告が出ることがある", "タイルをしまう途中で、「完了」を押さずに鑑賞モードを開くと、画面が崩れていたのを直した"], ["Watch mode plays Twitch too. Each tile needs 400×300, so the screen tells how many tiles fit. Twitch may show its ads", "Fixed the broken layout when Watch mode was opened without pressing Done first"]],
     [163, ["スマホなどの狭い画面で、「すべて」と「配信中」の上の行を1段に収めた。表示の切り替えと並べ替えは ⋮ の中に移した"], ["On phones, the top of All and Live now fits on one row. View and sort moved into the \u22ee menu"]],
     [162, ["YouTube の静止画を読み込む時の負荷を下げた。1枚ごとに2秒の間を空け、5分ごとの取り直しでは、読み込み済みのプレイヤーを使う", "静止画の上に出る題名と再生マークの大きさを、列の数や窓の幅を変えた後もそろうようにした"], ["Loading YouTube stills is lighter: a 2-second pause between tiles, and the 5-minute refresh reuses the player already loaded", "Titles and play marks on stills stay the same size after the columns or the window change"]],
     [161, ["画面に見えている配信中の YouTube を、Twitch と同じように今の場面の静止画にし、5分ごとに取り直すようにした。「表示の設定」の「YTを静止画で更新」で止められる"], ["Live YouTube tiles on screen now show a still of the current scene, like Twitch, refreshed every 5 minutes. Turn it off with Refresh YT as stills in Display settings"]],
-    [160, ["スマートリストの「言葉」の欄の例を替えた", "カーソルを乗せて出した YouTube の静止画を、枚数の上限なしで10分残すようにした。1分より古いものは、もう一度乗せると読み直す", "その静止画の上に出る題名や再生の記号を、小さいタイルでも絵を覆わない大きさにした"], ["Changed the example in the Words box of smart lists", "Stills loaded by hovering a YouTube tile stay for 10 minutes with no limit on their number. Hover again to refresh one older than a minute", "The title and play mark on those stills are now smaller, so they no longer cover the picture on small tiles"]],
-    [159, ["リストのタイルの長い名前は、一回り流す代わりに、隠れた分だけ左へずれて元へ戻るようにした", "YouTube の再生を始めたタイルに、動画が映るまで一時停止の印を出すようにした"], ["Long names on stream tiles now slide just far enough to show the end, then slide back, instead of scrolling all the way around", "YouTube tiles show a pause mark from the moment playback is requested until the video appears"]]
+    [160, ["スマートリストの「言葉」の欄の例を替えた", "カーソルを乗せて出した YouTube の静止画を、枚数の上限なしで10分残すようにした。1分より古いものは、もう一度乗せると読み直す", "その静止画の上に出る題名や再生の記号を、小さいタイルでも絵を覆わない大きさにした"], ["Changed the example in the Words box of smart lists", "Stills loaded by hovering a YouTube tile stay for 10 minutes with no limit on their number. Hover again to refresh one older than a minute", "The title and play mark on those stills are now smaller, so they no longer cover the picture on small tiles"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }

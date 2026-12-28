@@ -106,7 +106,9 @@ More detail is on the **Help** page in the sidebar.
 - **Watch mode**: press the crossed-out eye at the top, then click tiles. They
   move to the row at the bottom and stop playing. Click a name to bring one back;
   reloading brings back all. With 9 or fewer left, **Watch mode: N left** fills the screen with
-  them and plays the YouTube ones (Twitch tiles, and all tiles in a local file, stay still)
+  them and plays them muted. Twitch needs at least 400×300 pixels per tile and an https site;
+  otherwise its tiles stay still and the screen tells how many would fit. Twitch may show its
+  own ads. In a local file, everything stays still
 - The row below a tile: the color at the left end is the platform (purple for Twitch,
   red for YouTube); the icon and name are on the right; long names slide
   now and then to show the rest
@@ -240,10 +242,12 @@ are never sent to the author or any third party. The page connects only to:
 | `i.ytimg.com` · `yt3.ggpht.com` · `yt3.googleusercontent.com` | YouTube thumbnails and icons |
 | `static-cdn.jtvnw.net` | Twitch thumbnails |
 | `www.youtube.com` | Embedded player |
+| `player.twitch.tv` | Embedded Twitch player, only while playing in Watch mode |
 | `raw.githubusercontent.com` | Checking for and downloading new versions. Checking can be turned off in **Display settings** |
 | The site it is hosted on | Checking for new versions. Turned off by the same setting |
 
-There is no tracking, analytics or advertising. Clearing the browser's site data
+This tool itself does no tracking, analytics or advertising; the embedded players may show
+YouTube and Twitch ads. Clearing the browser's site data
 removes everything. Each user supplies their own API key, and usage is counted
 against that user's own Google Cloud project.
 
