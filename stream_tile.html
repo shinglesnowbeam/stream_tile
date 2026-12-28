@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 155 -->
+<!-- stream-tile-version: 156 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-jKN4cbCXp+ZYM0k2h5Wk/CXzwo3PcRorsApqT3kuhKI=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-RWYJcrGe2IaX/mXF6t6WsV/RMYcu+9y47UrbKg1aB0o=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -629,13 +629,17 @@
   #roster .rlnm { display: flex; align-items: center; gap: 8px; padding: 6px 10px; min-width: 0; }
   #roster .rrow .rlnm .ricon { flex: none; width: 24px; height: 24px; font-size: 12px; line-height: 24px; }
   #roster .rlnm .rnm { flex: 0 1 auto; min-width: 0; } #roster .rlnm .rtl { flex: 1 1 0; text-align: right; min-width: 0; }
+  #roster .rltt { margin: -1px 10px 8px; font-size: 13px; line-height: 1.4; color: var(--rsub); overflow-wrap: anywhere;
+          display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }      /* 配信のタイトル。2行まで。内側に余白を付けると、そこに3行目が見えるため、外側に付ける */
   @container (max-width: 190px) {              /* 列が多くて狭い時は、名前を先に残す */
+    #roster .rltt { font-size: 11px; }
     #roster .rrow .rlnm { padding: 4px 6px; gap: 5px; }
     #roster .rrow .rlnm .rtl { display: none; }
     #roster .rrow .rlnm .ricon { width: 18px; height: 18px; font-size: 10px; line-height: 18px; }
     #roster .rrow .rlnm .rnm { font-size: 12px; }
   }
   @container (max-width: 130px) {              /* 選ぶ丸と札を小さくし、札は横に並べて、画面と名前に重ならないようにする */
+    #roster .rltt { display: none; }
     #roster .rrow.rlive input.rpick { width: 16px; height: 16px; top: 4px; left: 4px; }
     #roster .rrow.rlive .rpick::before { left: -6px; top: -6px; width: 32px; height: 32px; }
     #roster .rrow.rlive .rpf { flex-direction: row; top: 4px; right: 4px; gap: 2px; }
@@ -1389,7 +1393,7 @@
       event: "リスト",
       srcPending: "まだリストに反映していない",
       switchAsk: "「{0}」の配信先を文字で編集した内容が、適用されていない。捨てて切り替えるか",
-      allLabel: "すべて", rosterCount: "{0}", rosterSearch: "名前・IDで検索",
+      allLabel: "すべて", rosterCount: "{0}", rosterSearch: "名前・IDで検索", liveSearch: "名前・配信タイトルで検索",
       rosterBack: "\u2190 一覧へ", rosterAdd: "\uff0b 追加", rosterNew: "新しい登録", rosterEmpty: "左の一覧から選ぶ",
       candTw: "Twitch候補（名前・ID・ハンドルが3文字以上一致）", candYt: "YouTube候補（名前・ID・ハンドルが3文字以上一致。押すとそちらへまとめる）", candTip: "一致：{0}",
       nameLabel: "名前", srcLabel: "配信先", srcAddPh: "URL・@ハンドル・チャンネルID・Twitch IDを入力してEnter",
@@ -1509,7 +1513,7 @@
       event: "List",
       srcPending: "Text box changes not applied yet",
       switchAsk: "\"{0}\" has text edits that were not applied. Discard them and switch?",
-      allLabel: "All", rosterCount: "{0}", rosterSearch: "Filter by name or ID",
+      allLabel: "All", rosterCount: "{0}", rosterSearch: "Filter by name or ID", liveSearch: "Filter by name or stream title",
       rosterBack: "\u2190 List", rosterAdd: "+ Add", rosterNew: "New entry", rosterEmpty: "Pick someone on the left",
       candTw: "Twitch suggestions (3+ matching characters in ID or handle)", candYt: "YouTube suggestions (3+ matching characters; click to merge into it)", candTip: "Match: {0}",
       nameLabel: "Name", srcLabel: "Channels", srcAddPh: "Paste a URL, @handle, channel ID or Twitch ID and press Enter",
@@ -5824,7 +5828,12 @@
   var rLive = false, rFill = null, liveKey = "", shotT = 0;
   function onLive() { return rLive && !rView && !rList && look.glow; }
   function liveSrc(pr) { return look.glow ? pr.srcs.filter(liveOn)[0] : null; }      // 両方で配信中なら、先に並べた方
-  function liveIds() { return roster.filter(liveSrc).map(function (pr) { return pr.id; }).join(); }
+  function liveTitle(pr) {                     // 配信のタイトル。わかるのは YouTube だけで、Twitch の画面を出している時も、同時に配信していればその分を使う
+    if (!look.glow) return "";
+    var it = pr.srcs.filter(function (x) { return x.p !== "tw" && liveOn(x) && apiMemo[key(x)].title; })[0];
+    return it ? apiMemo[key(it)].title : "";
+  }
+  function liveIds() { return JSON.stringify(roster.filter(liveSrc).map(function (pr) { return [pr.id, liveTitle(pr)]; })); }      // タイトルが変わった時も並べ直す
   function shotSrc(it) {                       // 今の配信の画面。自動更新が「なし」なら、開いた時のまま
     var t = parseInt(el.iv.value, 10) ? Math.floor(Date.now() / LIVE_MS) : shotT, m = apiMemo[key(it)] || {};
     return it.p === "tw" ? TW + it.k + "-440x248.jpg?t=" + t : YTI + (it.p === "yt" ? it.k : m.vid) + "/hqdefault_live.jpg?t=" + t;
@@ -6379,7 +6388,7 @@
       "<li><b>4. 控えを取る</b>「すべて」の右上 ⋮ の「エクスポート」で、保存先を選んでファイルに保存する。別の端末では「インポート」で読み込む。</li></ol>",
       "<p>列の数、自動更新、オフラインを隠す、タイトル条件は、リストを開いた時の左の列「表示の設定」にある。Twitch のタイルの「一時的に隠す」は、そのリストだけで12時間続く。リストを移っても、再読み込みしても残り、タイルの下の「隠したタイル」で名前を押すと戻る。左の列を閉じていても、上のリスト名を押すと別のリストへ移れる。リストは左の列でドラッグすると順番が変わり、ゴミ箱に落とすとリストだけが消え、登録は「すべて」に残る。登録のパネルを「すべて」からゴミ箱に落とすと、全リストからも外れる。</p>",
       "<p>見出しの横の「リスト：すべて」でリストを選ぶと、そのリストに入っている登録だけが並ぶ。「配信中」でも使え、タグや検索と重ねられる。</p>",
-      "<p>「すべて」では、配信中の TW・YT の文字が光る。TW・YT を押すと、その人の配信ページが開く。光るのは、左の列の「見た目」にある「配信中を光らせる」で切れる。Twitch は開いている間に3分ごとに確かめる。YouTube は確認に API の割り当てを使うため、自動では調べない。右上の「配信中？」を押すと、登録した YouTube を1回調べる。10分以内に調べた分は飛ばす。調べ終わると「配信中 N件」に変わり、押すと配信中だけを画面つきで並べる。左の列の「配信中」でも同じ一覧が開く。画面を押すと配信、名前を押すと登録が開く。もう一度押すと元の一覧に戻る。隣の丸い矢印で調べ直す。使うユニットの目安は、ボタンにカーソルを合わせると出る。結果はリストで調べた分と共通で、20分（API更新間隔の方が長ければその時間）使う。光っていなくても、配信していないとは限らない</p>",
+      "<p>「すべて」では、配信中の TW・YT の文字が光る。TW・YT を押すと、その人の配信ページが開く。光るのは、左の列の「見た目」にある「配信中を光らせる」で切れる。Twitch は開いている間に3分ごとに確かめる。YouTube は確認に API の割り当てを使うため、自動では調べない。右上の「配信中？」を押すと、登録した YouTube を1回調べる。10分以内に調べた分は飛ばす。調べ終わると「配信中 N件」に変わり、押すと配信中だけを画面つきで並べる。左の列の「配信中」でも同じ一覧が開く。画面を押すと配信、名前を押すと登録が開く。YouTube は名前の下に配信のタイトルが出て、虫眼鏡の検索でタイトルも探せる。Twitch のタイトルは取れない。もう一度押すと元の一覧に戻る。隣の丸い矢印で調べ直す。使うユニットの目安は、ボタンにカーソルを合わせると出る。結果はリストで調べた分と共通で、20分（API更新間隔の方が長ければその時間）使う。光っていなくても、配信していないとは限らない</p>",
       "<p>リストの名前は、上のリスト名を押したメニューの「名前を変更」で変える。「すべて」では、絞り込みでリストを選んでから、同じ欄の一番下の「名前を変更」を選ぶ。付けたタグや並びはそのまま残る。</p>" +
       "<p>使わなくなったリストは、左の列の「アーカイブ」へドラッグするとしまえる。リスト名のメニューの「アーカイブに移動」でもよい。中身とタグはそのまま残り、行き先の一覧、絞り込み、タイルの下のリスト名には出なくなる。「アーカイブ」を押すと中が開き、リストを外へドラッグすると戻る。</p>",
       "<h3>鑑賞モード</h3>",
@@ -6424,7 +6433,7 @@
       "<li><b>4. Back up</b>In All, use Export in the ⋮ menu and choose where to save the file. Use Import to load it on another device.</li></ol>",
       "<p>Columns, auto refresh, hiding offline tiles and the title filter are under “Display settings” in the sidebar while a list is open. “Hide for now” on a Twitch tile lasts 12 hours in that list, even after switching lists or reloading. Click the name under the tiles to bring it back. You can also switch lists from the list name at the top, even with the sidebar closed. Drag lists in the sidebar to reorder them, or onto the trash to remove only the list; its entries stay in All. Dropping entry tiles from All onto the trash removes them from every list too.</p>",
       "<p>Pick a list next to the heading (“List: all”) to show only the entries in that list. It works in Live too, and together with tags and search.</p>",
-      "<p>In All, the letters TW or YT glow while that channel is live. Press TW or YT to open that channel. Turn the glow off with “Glow when live” under “Appearance” in the sidebar. Twitch is checked every 3 minutes while All is open. Checking YouTube uses API quota, so it is not automatic: press “Live now?” at the top right to check every registered YouTube channel once. The button then reads “N live”: press it, or Live in the sidebar, to see only the live ones with their screens (press a screen for the stream, a name for the entry), and again to go back. The round arrow checks again. Channels checked in the last 10 minutes are skipped, and the button’s tooltip shows the approximate units. Results are shared with your lists and kept for 20 minutes, or for the API interval if that is longer. A channel that does not glow may still be live.</p>",
+      "<p>In All, the letters TW or YT glow while that channel is live. Press TW or YT to open that channel. Turn the glow off with “Glow when live” under “Appearance” in the sidebar. Twitch is checked every 3 minutes while All is open. Checking YouTube uses API quota, so it is not automatic: press “Live now?” at the top right to check every registered YouTube channel once. The button then reads “N live”: press it, or Live in the sidebar, to see only the live ones with their screens (press a screen for the stream, a name for the entry), and again to go back. YouTube titles show under the name, and the magnifier searches them too. Twitch titles are not available. The round arrow checks again. Channels checked in the last 10 minutes are skipped, and the button’s tooltip shows the approximate units. Results are shared with your lists and kept for 20 minutes, or for the API interval if that is longer. A channel that does not glow may still be live.</p>",
       "<p>To rename a list, press its name at the top and choose “Rename list”. In All, pick the list in the list filter, then choose “Rename list” at the bottom of the same box. Its tags and order are kept.</p>" +
       "<p>Drag a list you no longer use onto Archive in the sidebar, or choose “Move to archive” in the list name menu. Its entries and tags are kept, but it no longer appears in list pickers, filters or the labels on tiles. Press Archive to open it, and drag a list out to bring it back.</p>",
       "<h3>Watch mode</h3>",
@@ -6577,13 +6586,12 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [156, ["「配信中」のタイルに、YouTube の配信タイトルを出すようにした。検索でタイトルも探せる"], ["Live shows YouTube stream titles under the name, and search finds them too"]],
     [155, ["「すべて」のタイルと一覧を「TW」「YT」の文字に戻した。配信中に光っているかが見分けやすい"], ["All shows the letters TW and YT again, so it is easier to see which ones glow"]],
     [154, ["Twitch と YouTube のアイコンを小さくした。YouTube は Twitch より一回り小さい"], ["Smaller Twitch and YouTube icons, YouTube the smaller of the two"]],
     [153, ["上の段に収まらない幅では、リストの件数、API の消費、更新した時刻は、タグの帯を開いた時に帯の下に出るようにした。タグの無いリストではタイルの下に出る。上の「↻」にカーソルを合わせても出る", "狭い画面では、検索の欄を縮めて上の段を1行に収めた", "タグの帯を畳んだ時のつまみを、上の段の空いている所に入れるようにした"],
           ["When the window is too narrow for the top bar, the counts, API usage and update time now show at the bottom of the open tag band, or below the tiles when a list has no tags. Hovering ↻ shows them too", "On narrow screens the search box shrinks so the top bar fits on one line", "The handle of the folded tag band now sits in any free space of the top bar"]],
-    [152, ["リストの札の横の罫線を破線にした"], ["The ruled lines on list labels are now dashed"]],
-    [151, ["「すべて」のタイルと一覧、登録の画面の配信先で、「TW」「YT」の文字を Twitch と YouTube のアイコンにした。押すとそのサイトが開く"],
-          ["In All and on an entry’s page, the letters TW and YT are now the Twitch and YouTube icons. Press one to open the site"]]
+    [152, ["リストの札の横の罫線を破線にした"], ["The ruled lines on list labels are now dashed"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -7162,7 +7170,7 @@
     var body = mk("div", "rbody");
     // 左：一覧
     var list = mk("div", "rlist"), tools = mk("div", "rtools");
-    var q = mk("input"); q.type = "search"; q.placeholder = T("rosterSearch"); q.value = rQuery;
+    var q = mk("input"); q.type = "search"; q.placeholder = T(onLive() ? "liveSearch" : "rosterSearch"); q.value = rQuery;
     var ul = mk("div", "rul");
     // 並べ替え：名前（よみがな）／配信先の種類（TW+YT → TW → YT → なし）／タグ（タグの並び順、なしは後ろ）／リスト。同じなら名前順
     var pfRank = function (pr) { var t = hasTW(pr), y = hasYT(pr); return t && y ? 0 : t ? 1 : y ? 2 : 3; };
@@ -7210,7 +7218,7 @@
       if (cur && !base.length) ul.appendChild(mk("div", "rempty", T("emptyList")));
       base.slice().sort(cmp)
         .forEach(function (pr) {
-          if (w && (pr.name + " " + kanaOf(pr) + " " + srcKeys(pr).join(" ") + " " + (pr.rtags || []).join(" ")).toLowerCase().indexOf(w) < 0) return;
+          if (w && (pr.name + " " + kanaOf(pr) + " " + srcKeys(pr).join(" ") + " " + (pr.rtags || []).join(" ") + (lv ? " " + liveTitle(pr) : "")).toLowerCase().indexOf(w) < 0) return;
           if (rTagF === "\u0000none" ? pr.rtags && pr.rtags.length : rTagF && !(pr.rtags && pr.rtags.indexOf(rTagF) >= 0)) return;
           if (lv && !liveSrc(pr)) return;
           shown.push(pr);
@@ -7267,6 +7275,7 @@
             var nl = mk("span", "rlnm"); nl.appendChild(iconEl(pr)); nl.appendChild(mk("span", "rnm", pr.name));
             if (pr.rtags && pr.rtags.length) { var lt = mk("span", "rtl", pr.rtags.join("・")); lt.title = lt.textContent; nl.appendChild(lt); }
             row.appendChild(nl);
+            var tt = liveTitle(pr); if (tt) { var te = mk("span", "rltt", tt); te.title = tt; row.appendChild(te); }
           } else {
             row.appendChild(ck);
             var bl = blurEl(pr); if (bl) { row.classList.add("blurred"); row.appendChild(bl); }

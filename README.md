@@ -70,7 +70,9 @@ More detail is on the **Help** page in the sidebar.
   **Use the same look in lists** applies it to every list
 - Press TW or YT on a tile, or the icon next to a channel on an entry's page, to open
   that channel
-- **Live** in the sidebar shows only the entries streaming now, with their screens
+- **Live** in the sidebar shows only the entries streaming now, with their screens.
+  YouTube stream titles show under the name and can be searched (Twitch titles are not
+  available)
 - The letters TW and YT glow while that channel is live. For YouTube, only while a
   check made in a list or with the **Live now?** button is still recent. Turn it off with **Glow when live** under
   **Appearance**
