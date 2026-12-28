@@ -130,8 +130,9 @@ More detail is on the **Help** page in the sidebar.
 ### Still frame on hover
 
 Hovering a YouTube tile loads the embedded player and stops it on the first
-frame, so you can see the current scene even when the cover image is stale. Up to
-30 stills are kept. This does not work when the page is opened as a local file.
+frame, so you can see the current scene even when the cover image is stale. Stills
+stay for 10 minutes, with no limit on their number; hover again to refresh one older
+than a minute. This does not work when the page is opened as a local file.
 
 ## YouTube API key
 
