@@ -73,6 +73,9 @@ More detail is on the **Help** page in the sidebar.
 - **Live** in the sidebar shows only the entries streaming now, with their screens.
   YouTube stream titles show under the name and can be searched (Twitch titles are not
   available)
+- **Smart lists**, near the bottom of the sidebar: save words such as the name of a game
+  or event to see the entries live on YouTube with those words in the stream title or
+  video tags
 - The letters TW and YT glow while that channel is live. For YouTube, only while a
   check made in a list or with the **Live now?** button is still recent. Turn it off with **Glow when live** under
   **Appearance**
@@ -104,7 +107,7 @@ More detail is on the **Help** page in the sidebar.
   reloading brings back all. With 9 or fewer left, **Watch mode: N left** fills the screen with
   them and plays the YouTube ones (Twitch tiles, and all tiles in a local file, stay still)
 - The row below a tile: the color at the left end is the platform (purple for Twitch,
-  red for YouTube); the icon and name are on the right
+  red for YouTube); the icon and name are on the right, and long names scroll
 
 **Display settings** in the sidebar
 
