@@ -68,10 +68,10 @@ More detail is on the **Help** page in the sidebar.
   eyedropper), background image, tile transparency and tiles per row (auto or 1 to 10;
   narrow screens keep their own number).
   **Use the same look in lists** applies it to every list
-- Press the Twitch or YouTube icon on a tile to open that channel. Narrow tiles show
-  the letters TW and YT instead
+- Press TW or YT on a tile, or the icon next to a channel on an entry's page, to open
+  that channel
 - **Live** in the sidebar shows only the entries streaming now, with their screens
-- The Twitch and YouTube icons glow while that channel is live. For YouTube, only while a
+- The letters TW and YT glow while that channel is live. For YouTube, only while a
   check made in a list or with the **Live now?** button is still recent. Turn it off with **Glow when live** under
   **Appearance**
 
