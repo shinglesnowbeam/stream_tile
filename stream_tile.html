@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 171 -->
+<!-- stream-tile-version: 172 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-kjjOOWdd0v6WGif0aHs4n3cwZvGv4j0WIjsjjakiyg8=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-1IoumD/QxfaCH9Nj4kZDi9tU25BN/owuNG0qLEO3TvQ=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -189,6 +189,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwAgMAAAAqbBEUAAAACVBMVEWRRv//AAAtLCz88UfVAAAASklEQVR42tWSMQ6AMAwDzxZPRH0jon9MGDLAUtSpAi+RT8pysk7umFHZ6ABob+AsmPH68+miujKgWQet4NHBUTDyvw78cKFFO7gAcbYPtVSZNS0AAAAASUVORK5CYII=">
 <title>stream tile</title>
 <meta name="description" content="TwitchとYouTubeの配信サムネイルを1画面に並べるツール。登録したチャンネルのうち、誰が配信中かをまとめて見られる。インストールは不要で、登録と設定はブラウザの中に保存される。">
+<link rel="canonical" href="https://stream-tile.cokeraita.workers.dev/stream_tile">
 <script>
   // サイトに置いた時だけ、シェルフやホーム画面用のアイコンを渡す。maskable は丸などの形いっぱいに切り抜かれる絵
   if (/^https?:$/.test(location.protocol)) (function () {
@@ -408,18 +409,18 @@
   .who:hover span { text-decoration: underline; }
   .tile .tagbar .who img { opacity: 1; flex: none; width: 16px; height: 16px; border-radius: 50%; }
   .tile:has(.ident.ytsrc) .who img { margin: 1px; box-shadow: 0 0 0 1px #d43a3a; }
-  .tagtoggle { font-size: 16px; padding: 0 6px; line-height: 17px; }
+  .tagtoggle { font-size: 16px; padding: 0 6px; line-height: 17px; } .tagtoggle svg { display: block; width: 16px; height: 17px; margin: auto; pointer-events: none; }
   .raddbtn svg { vertical-align: -3px; margin-right: 4px; }
   @media (min-width: 761px) and (max-width: 800px) { .raddbtn svg { display: none; } }      /* この幅では、足した分で見出しが2段になる */
   .tile iframe.warm { opacity: 0; pointer-events: none !important; }      /* 映り始めるまでは、サムネイルを見せたままにする */
-  /* 列が多くてタイルが狭い時は、読めない札を出さず、「＋」も細くして、名前に幅を回す。「＋」の押せる範囲は見た目より広く取る */
+  /* 列が多くてタイルが狭い時は、読めない札を出さず、「⋮」も細くして、名前に幅を回す。「⋮」の押せる範囲は見た目より広く取る */
   #wall.nar .chips { display: none; }
   #wall.nar .tagbar { gap: 3px; padding-right: 2px; }
   #wall.nar .who { flex: 1 1 0; min-width: 0; max-width: none; gap: 3px; }
   #wall.nar .tagtoggle { position: relative; flex: none; box-sizing: border-box; width: 18px; padding: 0; font-size: 14px; text-align: center; }
   #wall.nar .tagtoggle::before { content: ""; position: absolute; inset: -2px -5px -6px -3px; }
   .tagmenu .cmd1 { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 8px; }
-  .tagmenu .cmd1, .tagmenu .cmd2 { white-space: nowrap; }
+  .tagmenu :is(.cmd1, .cmd2, .cmdh) { white-space: nowrap; }
   #tileback { margin-left: 10px; padding: 1px 10px; }
   .tagmenu { position: absolute; right: 4px; bottom: 24px; z-index: 30;
           min-width: 160px; max-width: 260px; max-height: 50vh; overflow-y: auto;   /* 高さと向きは開くときに placeTagMenu で決める */
@@ -1436,11 +1437,11 @@
       clearCache: "全チャンネルを再取得（1件1ユニット）",
       clearCacheTip: "保存してあるチャンネルIDの対応表を破棄して取り直す。チャンネル数と同じユニットを消費する",
       remove: "外す",
-      hideNow: "一時的に隠す", hideTip: "このリストで12時間隠す。タイルの下の一覧で押すと戻る",
+      tagBtnTip: "タグを付ける、一時的に隠す、リストから外す", hideNow: "一時的に隠す", hideTip: "このリストで12時間隠す。タイルの下の一覧で押すと戻る",
       hiddenLabel: "隠したタイル", unhideTip: "押すと元の位置に戻す", unhideAll: "すべて戻す",
       keyOver: "入力済みのAPIキーをファイルの内容で上書きするか",
       stHidden: " / 非表示{0}",
-      tagBtn: "\uff0b", tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
+      tagNew: "\uff0b 新しいタグ", tagAsk: "タグの名前を入力",
       tagDel: "このタグを全タイルから削除",
       tagUp: "上へ", tagDown: "下へ", playHere: "この枠で再生",
       sortTag: "タグ順に並べ替え", findNone: "「{0}」に当てはまるタイルはない", foldN: "タグ {0}", foldHide: "タグを隠す", foldShut: "押すか上に引くと畳む", foldOpen: "押すか下に引くと開く", wtagEdit: "編集", wtagDone: "完了", wtagEditTip: "このリストのタグの名前の変更、削除、追加、並べ替え", wtagRen: "タグ「{0}」を「{1}」に変えた", wtagDel: "タグ「{0}」を削除した", wtagTip: "押すと絞り込む\nつかんで動かすと順番が変わる\nCtrl を押しながらで1つずつ、Shift を押しながらで範囲を選ぶ", tcTip: "タグの色", tcNames: "茶 赤 橙 黄 緑 水色 青 紫 桃 灰 白 黒 色なし", wtagCol: "「{0}」の色を変えた", wtagEdTip: "押すと名前と色を変更\nつかんで動かすと順番が変わる", wtagHint: "押すと名前と色を変更、× で削除、つかんで動かすと並べ替え。並べ替えは「完了」の後もできる", sortTagTip: "タイルを、上の帯の並びの順に並べ替える。TW と YT も順に入り、帯で先にある方を優先する。タグ無しは末尾",
@@ -1557,11 +1558,11 @@
       clearCache: "Re-resolve all channels (1 unit each)",
       clearCacheTip: "Discard the stored channel-ID table and fetch it again. Costs one unit per channel.",
       remove: "Remove",
-      hideNow: "Hide for now", hideTip: "Hides it in this list for 12 hours. Click it in the bar below the tiles to bring it back",
+      tagBtnTip: "Add tags, hide for now, remove from the list", hideNow: "Hide for now", hideTip: "Hides it in this list for 12 hours. Click it in the bar below the tiles to bring it back",
       hiddenLabel: "Hidden", unhideTip: "Click to bring it back", unhideAll: "Show all",
       keyOver: "Overwrite the API key already entered?",
       stHidden: " / {0} hidden",
-      tagBtn: "\uff0b", tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
+      tagNew: "\uff0b New tag", tagAsk: "Enter a tag name",
       tagDel: "Delete this tag from every tile",
       tagUp: "Move up", tagDown: "Move down", playHere: "Play here",
       sortTag: "Sort by tag", findNone: "No tiles match “{0}”", foldN: "Tags {0}", foldHide: "Hide tags", foldShut: "Click or drag up to fold", foldOpen: "Click or drag down to open", wtagEdit: "Edit", wtagDone: "Done", wtagEditTip: "Rename, delete, add and reorder this list's tags", wtagRen: "Renamed tag “{0}” to “{1}”", wtagDel: "Deleted tag “{0}”", wtagTip: "Click to filter\nDrag to reorder\nCtrl-click to add one, Shift-click for a range", tcTip: "Tag color", tcNames: "Brown Red Orange Yellow Green Aqua Blue Purple Pink Gray White Black None", wtagCol: "Changed the color of “{0}”", wtagEdTip: "Click to rename or color\nDrag to reorder", wtagHint: "Click to rename or color, × to delete, drag to reorder. You can also drag outside of editing", sortTagTip: "Order tiles by the tag band. TW and YT count too, and whichever comes first in the band takes priority; untagged last",
@@ -2125,7 +2126,7 @@
   function replay(tile, f) {
     var now = Date.now(), to = f.ct + (now - f.ctAt) / 1000;
     clearTimers(tile);
-    tile.shotAt = NaN; tile.tryAt = now; tile.busy = true;
+    tile.shotAt = NaN; tile.tryAt = now; tile.busy = true; f.old = false;
     f.need = f.ct + (to - f.ct) / 2; f.st = null;
     post(f, { event: "command", func: "seekTo", args: [to, true] });
     post(f, CMD_PLAY);
@@ -2210,7 +2211,7 @@
     if (now - stillEnd < STILL_GAP) return;
     ts.forEach(function (t) {
       var m = t.dataset.mode, at = m ? t.shotAt : 0;
-      if (m === "live" || !(t.dataset.p === "ytc" ? t.dataset.vid : t.dataset.ytlive === "1")) return;
+      if (m === "live" || !onAir(t)) return;
       if (m ? !iv || now - at < Math.max(iv, STILL_MS) : now - t.tryAt < STILL_MS) return;
       if ((!best || at < bt) && onScreen(t, true)) { best = t; bt = at; }
     });
@@ -2221,6 +2222,17 @@
     allTiles().forEach(function (t) { t.tryAt = NaN; if (!ytStill.checked && t.dataset.mode === "freeze") drop(t); });
     stillTick(); save();
   };
+
+  function onAir(t) { return t.dataset.p === "ytc" ? !!t.dataset.vid : t.dataset.ytlive === "1"; }
+
+  // 再生中のタイルを、今の場面の静止画にする。前のプレーヤーは一時停止して残し、新しい絵が出たら捨てる（stillFail なら残る）
+  function toStill(tile) {
+    var f = tile.querySelector("iframe");
+    if (!f || f.classList.contains("warm") || !onAir(tile) || !embedUrl(tile, "freeze") || location.protocol === "file:") { drop(tile); return; }
+    f.old = true; post(f, CMD_PAUSE);
+    f.style.transformOrigin = "0 0"; tile.dataset.mode = "freeze"; tile.picAt = Date.now();
+    play(tile, "freeze", true);
+  }
 
   function clearTimers(tile) {
     tile.busy = false;
@@ -2258,6 +2270,7 @@
         f.need = 0; st = 1;
       }
       if (!bad && (st === null || isNaN(st))) return;
+      if (f.old) return;                         // 止める命令が届くまでの「再生中」を、新しい絵の合図と取り違えない
       if (tile.dataset.mode === "live") {        // 未開始・準備済みなら再生を促す
         if (bad || st === 1 || st === 0) warmed(tile, f);
         if (st === -1 || st === 5) post(f, CMD_PLAY);
@@ -2867,7 +2880,7 @@
     if (!none.hidden) none.textContent = F("findNone", el.find.value.trim());
   }
 
-  // タグの帯。順番は「タグ順に並べ替え」と、タイルの「＋」で開くタグの一覧に効く
+  // タグの帯。順番は「タグ順に並べ替え」と、タイルの「⋮」で開くタグの一覧に効く
   var wTagF = [], wTagOf = "", wTagAt = null;                 // 絞り込み中のタグ（空文字＝タグなし。複数ならどれかに当てはまるもの）と、そのリスト名
   function wTagHit(k, tg) {                    // タグどうし、TW と YT どうしは「どれか」、タグと TW・YT の組は「両方」
     var isPf = function (f) { return PF.indexOf(f) >= 0; }, p = wTagF.filter(isPf), t = wTagF.filter(function (f) { return !isPf(f); });
@@ -3296,10 +3309,11 @@
       d.className = "dditem " + cls;
       d.textContent = text;
       d.onclick = function (e) { e.stopPropagation(); closeTagMenus(); fn(); };
-      menu.appendChild(d);
+      menu.appendChild(d); return d;
     };
     var o = ownerOf(k);
     cmd(F("tileOpen", o ? o.name : srcName(it)), "cmd1", function () { openPerson(it); });
+    if (!mon) cmd(T("hideNow"), "cmdh", function () { hideTile(tile); }).title = T("hideTip");      // YouTube はプレーヤーの上にボタンを置けないので、ここから隠す
     cmd(T("pickOut"), "cmd2", function () { tileOut(tile, it, o ? o.name : srcName(it)); });
   }
 
@@ -3340,6 +3354,7 @@
     if (!e.target.closest || !e.target.closest(".hidebtn")) disarmHide();
   }, true);
   function hideTile(tile, once) {      // once = 再読み込みまで。時刻は残さない
+    if (tile.dataset.mode) { tile.classList.remove("pin"); drop(tile); }      // 再生中なら止める
     hidden[tkey(tile)] = tile;  // 隠した順に並ぶ
     tile.classList.remove("big", "pick");
     tile.style.display = "none";
@@ -3437,7 +3452,7 @@
       pin.title = T("pinOn");
       pin.onclick = function (ev) {
         ev.preventDefault(); ev.stopPropagation();
-        if (tile.dataset.mode === "live") { tile.classList.remove("pin"); tile.nop = true; drop(tile); }
+        if (tile.dataset.mode === "live") { tile.classList.remove("pin"); tile.nop = true; toStill(tile); }
         else { tile.classList.add("pin"); play(tile, "live"); }
       };
       media.appendChild(pin);
@@ -3498,7 +3513,7 @@
       var tbtn = document.createElement("button");
       tbtn.type = "button";
       tbtn.className = "tagtoggle";
-      tbtn.textContent = T("tagBtn");
+      tbtn.appendChild(svgEl("more")); tbtn.title = T("tagBtnTip"); tbtn.setAttribute("aria-label", T("tagBtnTip"));
       var menu = document.createElement("div");
       menu.className = "tagmenu";
       menu.hidden = true;
@@ -6870,7 +6885,7 @@
       "<li><b>2. リストに入れる</b>タイルの丸を押して選び、「リストに入れる」で行き先を選ぶ。左の列のリストへドラッグしてもよい。</li>",
       "<li><b>3. 見る</b>左の列でリストを押すと、配信のサムネイルが並ぶ。画像を押すと配信ページが開き、名前を押すと登録の編集に移る。</li>",
       "<li><b>4. 控えを取る</b>「すべて」の右上 ⋮ の「エクスポート」で、保存先を選んでファイルに保存する。別の端末では「インポート」で読み込む。</li></ol>",
-      "<p>列の数、自動更新、オフラインを隠す、タイトル条件は、リストを開いた時の左の列「表示の設定」にある。Twitch のタイルの「一時的に隠す」は、そのリストだけで12時間続く。リストを移っても、再読み込みしても残り、タイルの下の「隠したタイル」で名前を押すと戻る。左の列を閉じていても、上のリスト名を押すと別のリストへ移れる。リストは左の列でドラッグすると順番が変わり、ゴミ箱に落とすとリストだけが消え、登録は「すべて」に残る。登録のパネルを「すべて」からゴミ箱に落とすと、全リストからも外れる。</p>",
+      "<p>列の数、自動更新、オフラインを隠す、タイトル条件は、リストを開いた時の左の列「表示の設定」にある。タイルの「⋮」にある「一時的に隠す」は、YouTube と Twitch の両方で使え（Twitch はタイルの中央にも出る。YouTube は、規約で動画の上に物を重ねられないため「⋮」だけ）、そのリストだけで12時間続く。リストを移っても、再読み込みしても残り、タイルの下の「隠したタイル」で名前を押すと戻る。左の列を閉じていても、上のリスト名を押すと別のリストへ移れる。リストは左の列でドラッグすると順番が変わり、ゴミ箱に落とすとリストだけが消え、登録は「すべて」に残る。登録のパネルを「すべて」からゴミ箱に落とすと、全リストからも外れる。</p>",
       "<p>見出しの横の「リスト：すべて」でリストを選ぶと、そのリストに入っている登録だけが並ぶ。「配信中」でも使え、タグや検索と重ねられる。</p>",
       "<p>「すべて」では、配信中の TW・YT の文字が光る。TW・YT を押すと、その人の配信ページが開く。光るのは、左の列の「見た目」にある「配信中を光らせる」で切れる。Twitch は開いている間に3分ごとに確かめる。YouTube は確認に API の割り当てを使うため、自動では調べない。右上の「配信中？」を押すと、登録した YouTube を1回調べる。10分以内に調べた分は飛ばす。調べ終わると「配信中 N件」に変わり、押すと配信中だけを画面つきで並べる。左の列の「配信中」でも同じ一覧が開く。画面を押すと配信、名前を押すと登録が開く。YouTube は名前の下に配信のタイトルが1行で出る。入り切らない分は横に流れ、カーソルを合わせると止まる。虫眼鏡の検索でタイトルも探せる。Twitch のタイトルは取れない。もう一度押すと元の一覧に戻る。隣の丸い矢印で調べ直す。使うユニットの目安は、ボタンにカーソルを合わせると出る。結果はリストで調べた分と共通で、20分（API更新間隔の方が長ければその時間）使う。光っていなくても、配信していないとは限らない</p>",
       "<p>リストの名前は、上のリスト名を押したメニューの「名前を変更」で変える。「すべて」では、絞り込みでリストを選んでから、同じ欄の一番下の「名前を変更」を選ぶ。付けたタグや並びはそのまま残る。</p>" +
@@ -6880,7 +6895,7 @@
       "<h3>鑑賞モード</h3>",
       "<p>リストの上の、映写機のボタンを押してから、見たいタイルを9枚まで押して選ぶ。もう一度押すか、下の段の名前を押すと外れる。「選んだN枚を鑑賞モードで見る」を押すと、選んだタイルが画面いっぱいに並び、再生が始まる。「窓を閉じる」を押すと、見ている途中でタイルを減らせる。「リストに戻る」、Esc キー、端末の「戻る」で、選んだまま元に戻る。「終了」を押すと、選んだ印が消える。「配信中」や「すべて」でも、登録を選ぶと上の段に同じボタンが出て、選んだうちの配信中の分を見られる。音は、動画の中の音量ボタンで出す。Twitch は、1枚に 400×300 ピクセル以上の大きさが取れる時だけ再生される。足りない時は、何枚まで減らせばよいかを画面に出す。Twitch の再生中は、Twitch の広告が出ることがある。同じブラウザで Twitch にログインしていて、広告なしで見られるチャンネルなら、ここでも出ないとされている。スマホでは、Twitch の再生ボタンを1枚ずつ押す。手元のファイル（file://）で開いた場合は、YouTube も Twitch も静止画のままとなる。</p>",
       "<h3>リストのタグ</h3>",
-      "<p>タグは、タイルの「＋」か、「すべて」で登録を開いた画面の「リストのタグ」から付ける。タイルにタグを付けると、リストの上にタグの帯が出る。帯の下のつまみを押すか上に引くと、帯が畳まれる。もう一度押すか、下に引くと戻る。絞り込みに使っているタグは、帯を畳んでも残る。名前と色の変更、削除、追加は、右端の「編集」から行う。「すべて」のタグは、登録を開いた画面の「配信者プロフィール用タグ」の横の「編集」からも直せる。色は、編集中にタグを押すと出る見本から選ぶ。「すべて」の帯にも同じ「編集」がある。リストの色は、左の列のリスト名に出る「⋮」（右クリックでもよい）か、リスト名のメニューの「色を変更」で選ぶ。札の形は、プロフィールのタグが四角、リストが罫線の入った紙、リストの中のタグがテープとなっている。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。Twitch と YouTube の両方があるリストでは、TW と YT の札も並ぶ。タグと一緒に選ぶと、両方に当てはまるタイルだけになる。タイルは、帯のタグの順に集団で並び、タグを付けると、メニューを閉じた時にその集団へ移る。複数のタグがある人は、帯で先にあるタグの集団に入り、その中で2つ目のタグごとにまとまる。同じタグの人の間は元の並びのままで、ドラッグで動かせる。「表示の設定」の「タグごとにまとめる」のチェックを外すと、全体が元の並びに戻り、「タグ順に並べ替え」のボタンが出る。「タグ順に並べ替え」では、TW と YT を先頭に置くと配信先で分かれ、タグの後ろに置くとタグごとにまとまる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。並びはその場で保存される。同じ「＋」のメニューの下に「リストから外す」がある。再生中や、再生できない枠でも使える。前の並びにするには、別のリストへ移る前に「元の順に戻す」を押す。</p>",
+      "<p>タグは、タイルの「⋮」か、「すべて」で登録を開いた画面の「リストのタグ」から付ける。タイルにタグを付けると、リストの上にタグの帯が出る。帯の下のつまみを押すか上に引くと、帯が畳まれる。もう一度押すか、下に引くと戻る。絞り込みに使っているタグは、帯を畳んでも残る。名前と色の変更、削除、追加は、右端の「編集」から行う。「すべて」のタグは、登録を開いた画面の「配信者プロフィール用タグ」の横の「編集」からも直せる。色は、編集中にタグを押すと出る見本から選ぶ。「すべて」の帯にも同じ「編集」がある。リストの色は、左の列のリスト名に出る「⋮」（右クリックでもよい）か、リスト名のメニューの「色を変更」で選ぶ。札の形は、プロフィールのタグが四角、リストが罫線の入った紙、リストの中のタグがテープとなっている。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。Twitch と YouTube の両方があるリストでは、TW と YT の札も並ぶ。タグと一緒に選ぶと、両方に当てはまるタイルだけになる。タイルは、帯のタグの順に集団で並び、タグを付けると、メニューを閉じた時にその集団へ移る。複数のタグがある人は、帯で先にあるタグの集団に入り、その中で2つ目のタグごとにまとまる。同じタグの人の間は元の並びのままで、ドラッグで動かせる。「表示の設定」の「タグごとにまとめる」のチェックを外すと、全体が元の並びに戻り、「タグ順に並べ替え」のボタンが出る。「タグ順に並べ替え」では、TW と YT を先頭に置くと配信先で分かれ、タグの後ろに置くとタグごとにまとまる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。並びはその場で保存される。同じ「⋮」のメニューの下に「リストから外す」がある。再生中や、再生できない枠でも使える。前の並びにするには、別のリストへ移る前に「元の順に戻す」を押す。</p>",
       "<h3>見た目を変える</h3>",
       "<p>テーマ（ライト、ダーク）、色、背景画像は、「すべて」とリストで別々に選べる。「すべて」の分は左の列の「見た目」、リストの分は「表示の設定」にある。「見た目」の「リストも同じにする」にチェックを付けると、全リストが「すべて」と同じになる。チェックを外すと、リストの元の設定に戻る。「カードの色の透明度」は、登録ごとの背景の色が、カードにどのくらい濃く出るかを変える。「タイルの透明度」は「すべて」に背景画像がある時だけ出て、タイルの地を透かす。「見た目」の「列」では、「すべて」のタイルを横に並べる数を選ぶ。「自動」は画面の幅に合わせる。狭い画面では別に覚える。</p>",
       "<p>「色」の四角を押すと、カラーチャートから地の色を選べる。「スポイト」を押すと、背景画像を含め、画面に見えている所の色を取れる（対応しているブラウザだけに出る）。左の列とタイルは、選んだ色に合わせた濃さになる。テーマは、文字が読みやすい方へ自動で切り替わる。色はライトとダークで1つずつ覚え、「元の色に戻す」で消える。</p>",
@@ -6918,7 +6933,7 @@
       "<li><b>2. Put them in a list</b>Select tiles with the circles and choose a list from the bar at the top, or drag tiles onto a list in the sidebar.</li>",
       "<li><b>3. Watch</b>Press a list in the sidebar to see its stream thumbnails. Press an image to open the stream, or a name to edit the entry.</li>",
       "<li><b>4. Back up</b>In All, use Export in the ⋮ menu and choose where to save the file. Use Import to load it on another device.</li></ol>",
-      "<p>Columns, auto refresh, hiding offline tiles and the title filter are under “Display settings” in the sidebar while a list is open. “Hide for now” on a Twitch tile lasts 12 hours in that list, even after switching lists or reloading. Click the name under the tiles to bring it back. You can also switch lists from the list name at the top, even with the sidebar closed. Drag lists in the sidebar to reorder them, or onto the trash to remove only the list; its entries stay in All. Dropping entry tiles from All onto the trash removes them from every list too.</p>",
+      "<p>Columns, auto refresh, hiding offline tiles and the title filter are under “Display settings” in the sidebar while a list is open. “Hide for now”, in the ⋮ menu of a tile (YouTube and Twitch; also in the middle of Twitch tiles, but not of YouTube tiles, because nothing may cover the YouTube player), lasts 12 hours in that list, even after switching lists or reloading. Click the name under the tiles to bring it back. You can also switch lists from the list name at the top, even with the sidebar closed. Drag lists in the sidebar to reorder them, or onto the trash to remove only the list; its entries stay in All. Dropping entry tiles from All onto the trash removes them from every list too.</p>",
       "<p>Pick a list next to the heading (“List: all”) to show only the entries in that list. It works in Live too, and together with tags and search.</p>",
       "<p>In All, the letters TW or YT glow while that channel is live. Press TW or YT to open that channel. Turn the glow off with “Glow when live” under “Appearance” in the sidebar. Twitch is checked every 3 minutes while All is open. Checking YouTube uses API quota, so it is not automatic: press “Live now?” at the top right to check every registered YouTube channel once. The button then reads “N live”: press it, or Live in the sidebar, to see only the live ones with their screens (press a screen for the stream, a name for the entry), and again to go back. YouTube titles show on one line under the name. Long ones scroll by themselves and stop under the pointer. The magnifier searches them too. Twitch titles are not available. The round arrow checks again. Channels checked in the last 10 minutes are skipped, and the button’s tooltip shows the approximate units. Results are shared with your lists and kept for 20 minutes, or for the API interval if that is longer. A channel that does not glow may still be live.</p>",
       "<p>To rename a list, press its name at the top and choose “Rename list”. In All, pick the list in the list filter, then choose “Rename list” at the bottom of the same box. Its tags and order are kept.</p>" +
@@ -6928,7 +6943,7 @@
       "<h3>Watch mode</h3>",
       "<p>Press the film projector button at the top of a list, then click up to 9 tiles to watch. Click a tile again, or its name in the bottom row, to drop it. “Watch these N” fills the screen with them and starts playing. “Close tiles” lets you drop tiles while watching. “Back to the list”, Esc or your device’s Back returns with your choice kept; “Exit” clears it. In Live and All, selecting entries shows the same button at the top, for those that are live. Turn sound on with the volume button inside the video. Twitch plays only when each tile can be at least 400×300 pixels; if not, the screen tells how many tiles would fit. Twitch may show its own ads while playing; channels you watch ad-free on Twitch should be ad-free here too when you are logged in to Twitch in the same browser. On phones, press play on each Twitch tile. When the page is opened as a local file (file://), both YouTube and Twitch stay still pictures.</p>",
       "<h3>Tags in a list</h3>",
-      "<p>Add tags with + on a tile, or under “Tags in lists” on an entry’s page in All. Once a tile has a tag, a tag band appears at the top of the list. Press the handle below the band, or drag it up, to fold the band. Press it again or drag it down to bring it back. Tags you are filtering by stay visible when the band is folded. Use “Edit” at the right end to rename, color, delete or add tags: while editing, click a tag to see the color swatches. The band in All has the same “Edit”, and so does an entry’s page, next to its profile tags. For a list, use ⋮ next to its name in the sidebar (or right-click it), or “Change color” in the list name menu. Profile tags are square, lists look like ruled paper, and tags in a list look like tape. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. Lists with both Twitch and YouTube also get TW and YT chips; combined with a tag, they show only tiles that match both. Tiles show in groups, in the order of the band, and a tile you tag moves to its group when you close the menu; a tile with several tags goes with the one that comes first in the band, and is grouped there by its other tags. Tiles with the same tags keep your own order. Untick “Group by tag” in Display settings to return to it; the “Sort by tag” button appears then. For “Sort by tag”, put TW and YT first to split by platform, or after the tags to group by tag. “Sort by tag” in Display settings arranges the tiles in that order. The same + menu on a tile has “Remove from list” at the bottom; it works while a tile is playing or cannot play. The order is saved at once; to go back, press “Undo sort” before leaving the list.</p>",
+      "<p>Add tags with ⋮ on a tile, or under “Tags in lists” on an entry’s page in All. Once a tile has a tag, a tag band appears at the top of the list. Press the handle below the band, or drag it up, to fold the band. Press it again or drag it down to bring it back. Tags you are filtering by stay visible when the band is folded. Use “Edit” at the right end to rename, color, delete or add tags: while editing, click a tag to see the color swatches. The band in All has the same “Edit”, and so does an entry’s page, next to its profile tags. For a list, use ⋮ next to its name in the sidebar (or right-click it), or “Change color” in the list name menu. Profile tags are square, lists look like ruled paper, and tags in a list look like tape. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. Lists with both Twitch and YouTube also get TW and YT chips; combined with a tag, they show only tiles that match both. Tiles show in groups, in the order of the band, and a tile you tag moves to its group when you close the menu; a tile with several tags goes with the one that comes first in the band, and is grouped there by its other tags. Tiles with the same tags keep your own order. Untick “Group by tag” in Display settings to return to it; the “Sort by tag” button appears then. For “Sort by tag”, put TW and YT first to split by platform, or after the tags to group by tag. “Sort by tag” in Display settings arranges the tiles in that order. The same ⋮ menu on a tile has “Remove from list” at the bottom; it works while a tile is playing or cannot play. The order is saved at once; to go back, press “Undo sort” before leaving the list.</p>",
       "<h3>Changing the look</h3>",
       "<p>All and the lists each have their own theme (light or dark), color and background image. For All, use Appearance in its sidebar; for lists, use Display settings. Tick “Use the same look in lists” under Appearance to make every list match All; untick it to return to the lists’ own settings. “Card color transparency” sets how strongly entry background colors show on cards. “Tile transparency” appears when All has a background image, and lets it show through the tiles. “Columns” under Appearance sets how many tiles All shows per row; Auto fits the width, and narrow screens keep their own number.</p>",
       "<p>Press the box next to “Color” to pick the page color from a chart. “Eyedropper” takes the color of anything on the screen, including the background image (shown only in browsers that support it). The sidebar and tiles use shades of that color, and the theme switches to whichever keeps text readable. One color is kept for light and one for dark; “Reset color” removes it.</p>",
@@ -7077,11 +7092,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [172, ["YouTube のタイルも一時的に隠せるようにした。タイルの右下の「＋」は「⋮」に替わり、その中の「一時的に隠す」で、そのリストだけ12時間隠れる", "再生中の YouTube を ⏸ で止めた時に、扉絵へ戻さず、今の場面の静止画にするようにした", "検索に出す場所を Cloudflare のサイトにそろえる指定を付けた。使い方は変わらない"], ["YouTube tiles can be hidden for now too: the + at the bottom right of a tile is now ⋮, with Hide for now in it (12 hours, in that list only)", "Stopping a live YouTube tile now leaves a still of the current scene instead of going back to the thumbnail", "Search engines are now pointed to the Cloudflare site. Nothing changes in use"]],
     [171, ["検索結果に出る説明文を付けた。使い方は変わらない"], ["Added a description for search results. Nothing changes in use"]],
     [170, ["登録の背景の色を選ぶ256色の一覧をなくし、スポイトだけにした。スポイトの無いブラウザでは、ブラウザの色の画面で選ぶ", "スポイトの隣に、その登録のアイコンと背景画像を並べた。上まで戻らずに色を取れる", "スポイトを使った時に、ページが下へ動いていたのを直した", "カードの左上の丸で、押すと選択になる範囲を丸の周りだけに狭めた"], ["The table of 256 colors for an entry's background is gone; use the eyedropper. Browsers without one show their own color picker", "The entry's icon and background image now stand next to the eyedropper, so you can take a color without scrolling up", "An entry's page no longer moves down after you use the eyedropper", "Only the circle at the top left of a card, and a few pixels around it, now selects the card"]],
     [169, ["鑑賞モードの「タイルをしまう」を「窓を閉じる」に変えた。働きは同じ", "「すべて」のカードに登録の背景画像を敷くのをやめた。画像は登録のページにだけ出る", "「カードの色の透明度」で、登録ごとの背景の色の濃さを変えられるようにした", "登録の背景の色を、Mac と同じ256色の一覧と、スポイトで選べるようにした", "「すべて」を名前順で速くスクロールすると、頭の文字が大きく出る"], ["In Watch mode, Put tiles away is now called Close tiles; it works the same", "Entry background images are no longer shown on cards in All, only on the entry's page", "Card color transparency sets how strongly entry background colors show on cards", "Pick an entry's background color from the same 256 colors as on classic Macs, or with the eyedropper", "When All is sorted by name, scrolling fast shows the first letter in large type"]],
-    [168, ["配信先の YouTube のURLを変えた後、アイコンが頭文字のままになっていたのを直した。登録のページで変えるか、開いた時に取りに行く（APIキーがある時）", "登録のページの「配信者プロフィール用タグ」の横に「編集」を付けた。一覧に戻らずに、タグの名前、色、順番を変えられる"], ["After changing an entry's YouTube URL, the icon no longer stays a letter; it is fetched when you change the URL or open the entry's page (needs an API key)", "An entry's page now has Edit next to its profile tags, to rename, color and reorder tags without going back to the list"]],
-    [167, ["「すべて」のカードに、ぼかしたアイコンを敷くのをやめた。登録の背景画像がある時だけ、その画像をはっきり敷く", "「タイルの透明度」は、その画像の濃さを変える。右端でも消えない"], ["Cards in All no longer show a blurred icon behind them; only entry background images are shown, clearly", "Tile transparency now sets how strongly those images show, and never hides them"]]
+    [168, ["配信先の YouTube のURLを変えた後、アイコンが頭文字のままになっていたのを直した。登録のページで変えるか、開いた時に取りに行く（APIキーがある時）", "登録のページの「配信者プロフィール用タグ」の横に「編集」を付けた。一覧に戻らずに、タグの名前、色、順番を変えられる"], ["After changing an entry's YouTube URL, the icon no longer stays a letter; it is fetched when you change the URL or open the entry's page (needs an API key)", "An entry's page now has Edit next to its profile tags, to rename, color and reorder tags without going back to the list"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
