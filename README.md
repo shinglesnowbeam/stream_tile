@@ -108,7 +108,7 @@ More detail is on the **Help** page in the sidebar.
 - The counts, API usage and update time are at the top right. In a narrow window they
   show at the bottom of the open tag band instead (below the tiles when a list has no
   tags). Hovering ↻ shows them too
-- **Remove from list** is at the bottom of the **⋮** menu on a tile
+- **Remove from list** is near the top of the **⋮** menu on a tile
 - **Hide for now**, in the same menu, hides a tile in that list for 12 hours; click its name
   below the tiles to bring it back. Twitch tiles also show it in the middle; YouTube tiles
   do not, because nothing may cover the YouTube player
@@ -131,7 +131,7 @@ More detail is on the **Help** page in the sidebar.
 | Sort by tag | Only while **Group by tag** is off. Rearranges the tiles once in tag order. Can be undone right afterwards |
 | Hide offline | Hides tiles that are not live |
 | Refresh YT as stills | Shows a still of the current scene on live YouTube tiles on screen, every 5 minutes (at the Auto refresh interval if that is longer; no repeats if it is off) |
-| Play all YT | Plays the live YouTube tiles on screen in embedded players; a pause mark stays on the thumbnail until the video appears; tiles scrolled out of view are stopped. This is the heavy mode |
+| Play all | Plays the streams on screen in embedded players, muted: Twitch with up to 2 columns (each tile needs at least 400×300 pixels), YouTube with up to 6; with more columns they stay stills. A pause mark stays on a YouTube thumbnail until the video appears; tiles scrolled out of view are stopped. This is the heavy mode |
 | Columns | Tiles per row, shared with **Live**. Phones and other narrow screens keep their own number, 2 or 1 until you choose. When tiles get narrow, their tags are hidden to leave room for the name (press **⋮** to see them) |
 | Auto refresh | How often images are refetched. Uses no API quota |
 | Title filter | Filters YouTube streams by title, e.g. `VCR STORY -clip` (any term may match; a leading `-` excludes) |
@@ -257,7 +257,7 @@ are never sent to the author or any third party. The page connects only to:
 | `i.ytimg.com` · `yt3.ggpht.com` · `yt3.googleusercontent.com` | YouTube thumbnails and icons |
 | `static-cdn.jtvnw.net` | Twitch thumbnails |
 | `www.youtube.com` | Embedded player |
-| `player.twitch.tv` | Embedded Twitch player, only while playing in Watch mode |
+| `player.twitch.tv` | Embedded Twitch player, only while playing in Watch mode or with Play all |
 | `raw.githubusercontent.com` | Checking for and downloading new versions. Checking can be turned off in **Display settings** |
 | The site it is hosted on | Checking for new versions. Turned off by the same setting |
 
