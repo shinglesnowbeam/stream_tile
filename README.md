@@ -68,7 +68,8 @@ More detail is on the **Help** page in the sidebar.
   no longer appear in list pickers and filters
 - Trash: deleted entries and lists can be restored
 - **Appearance**: theme (light or dark), color (from a chart or an
-  eyedropper), background image, tile transparency and tiles per row (auto or 1 to 10;
+  eyedropper), background image, tile transparency (also sets how strongly
+  entry background images show) and tiles per row (auto or 1 to 10;
   narrow screens keep their own number).
   **Use the same look in lists** applies it to every list
 - Press TW or YT on a tile, or the icon next to a channel on an entry's page, to open
