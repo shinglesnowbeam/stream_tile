@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 170 -->
+<!-- stream-tile-version: 171 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-B6W+ZIT7psiS2r2dXBnAaIVTT/MZm8waRMTe2GpxNl8=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-kjjOOWdd0v6WGif0aHs4n3cwZvGv4j0WIjsjjakiyg8=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -188,6 +188,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAgMAAAAOFJJnAAAACVBMVEWRRv//AAAtLCz88UfVAAAATElEQVR42q3PsQmAMABE0ZeQwrncQXEbcZ3oDM6VQtRCC0ELQa+5g198LmRH4tnSNqFpxQXmC/o6EtSEu3TtkEexQP+jtILhUfri6Q7J8g9TBcsnmAAAAABJRU5ErkJggg==">
 <link rel="icon" type="image/png" sizes="48x48" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwAgMAAAAqbBEUAAAACVBMVEWRRv//AAAtLCz88UfVAAAASklEQVR42tWSMQ6AMAwDzxZPRH0jon9MGDLAUtSpAi+RT8pysk7umFHZ6ABob+AsmPH68+miujKgWQet4NHBUTDyvw78cKFFO7gAcbYPtVSZNS0AAAAASUVORK5CYII=">
 <title>stream tile</title>
+<meta name="description" content="TwitchとYouTubeの配信サムネイルを1画面に並べるツール。登録したチャンネルのうち、誰が配信中かをまとめて見られる。インストールは不要で、登録と設定はブラウザの中に保存される。">
 <script>
   // サイトに置いた時だけ、シェルフやホーム画面用のアイコンを渡す。maskable は丸などの形いっぱいに切り抜かれる絵
   if (/^https?:$/.test(location.protocol)) (function () {
@@ -7076,11 +7077,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [171, ["検索結果に出る説明文を付けた。使い方は変わらない"], ["Added a description for search results. Nothing changes in use"]],
     [170, ["登録の背景の色を選ぶ256色の一覧をなくし、スポイトだけにした。スポイトの無いブラウザでは、ブラウザの色の画面で選ぶ", "スポイトの隣に、その登録のアイコンと背景画像を並べた。上まで戻らずに色を取れる", "スポイトを使った時に、ページが下へ動いていたのを直した", "カードの左上の丸で、押すと選択になる範囲を丸の周りだけに狭めた"], ["The table of 256 colors for an entry's background is gone; use the eyedropper. Browsers without one show their own color picker", "The entry's icon and background image now stand next to the eyedropper, so you can take a color without scrolling up", "An entry's page no longer moves down after you use the eyedropper", "Only the circle at the top left of a card, and a few pixels around it, now selects the card"]],
     [169, ["鑑賞モードの「タイルをしまう」を「窓を閉じる」に変えた。働きは同じ", "「すべて」のカードに登録の背景画像を敷くのをやめた。画像は登録のページにだけ出る", "「カードの色の透明度」で、登録ごとの背景の色の濃さを変えられるようにした", "登録の背景の色を、Mac と同じ256色の一覧と、スポイトで選べるようにした", "「すべて」を名前順で速くスクロールすると、頭の文字が大きく出る"], ["In Watch mode, Put tiles away is now called Close tiles; it works the same", "Entry background images are no longer shown on cards in All, only on the entry's page", "Card color transparency sets how strongly entry background colors show on cards", "Pick an entry's background color from the same 256 colors as on classic Macs, or with the eyedropper", "When All is sorted by name, scrolling fast shows the first letter in large type"]],
     [168, ["配信先の YouTube のURLを変えた後、アイコンが頭文字のままになっていたのを直した。登録のページで変えるか、開いた時に取りに行く（APIキーがある時）", "登録のページの「配信者プロフィール用タグ」の横に「編集」を付けた。一覧に戻らずに、タグの名前、色、順番を変えられる"], ["After changing an entry's YouTube URL, the icon no longer stays a letter; it is fetched when you change the URL or open the entry's page (needs an API key)", "An entry's page now has Edit next to its profile tags, to rename, color and reorder tags without going back to the list"]],
-    [167, ["「すべて」のカードに、ぼかしたアイコンを敷くのをやめた。登録の背景画像がある時だけ、その画像をはっきり敷く", "「タイルの透明度」は、その画像の濃さを変える。右端でも消えない"], ["Cards in All no longer show a blurred icon behind them; only entry background images are shown, clearly", "Tile transparency now sets how strongly those images show, and never hides them"]],
-    [166, ["登録ごとに背景画像と背景の色を決められるようにした。登録のページと、「すべて」のカードに敷かれる。色は「配信中」のカードにも付く"], ["Each entry can have its own background image and color, used for its page and its card in All; the color shows in Live too"]]
+    [167, ["「すべて」のカードに、ぼかしたアイコンを敷くのをやめた。登録の背景画像がある時だけ、その画像をはっきり敷く", "「タイルの透明度」は、その画像の濃さを変える。右端でも消えない"], ["Cards in All no longer show a blurred icon behind them; only entry background images are shown, clearly", "Tile transparency now sets how strongly those images show, and never hides them"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -8600,10 +8601,12 @@
   </form>
 </dialog>
 <footer id="notice">
+<div data-nosnippet>      <!-- 検索結果の説明文には、上の description を使わせる -->
   <h2 data-i18n="noticeH1">このページについて</h2>
   <div data-i18n-html="noticeP1"></div>
   <h2 style="margin-top:8px" data-i18n="noticeH2">データの扱い</h2>
   <div data-i18n-html="noticeP2"></div>
+</div>
 </footer>
 </body>
 </html>
