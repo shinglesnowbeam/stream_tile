@@ -58,18 +58,20 @@ More detail is on the **Help** page in the sidebar.
 ### All
 
 - One entry holds a streamer's Twitch and YouTube channels, reading, tags, memo,
-  icon, background image and background color. The image is shown behind the entry's page
-  and on its card in All; the color is used in Live too. Images are reduced to 960px and
+  icon, background image and background color. The image is shown behind the entry's page;
+  the color is used on its cards in All and Live too. Pick the color from a table of 256,
+  the browser's own picker, or an eyedropper (where the browser has one). Images are reduced to 960px and
   about 50 KB
 - While the first channel (★) of an entry is live, its other channels are hidden
 - Filter (by tag, list or text), sort, and switch between tile view and list view
   (on narrow screens such as phones, sorting and the view switch are in the ⋮ menu)
+- Sorted by name, scrolling fast shows the first letter in large type (from the reading)
 - Archive: put away lists you no longer use. Their entries and tags are kept, but they
   no longer appear in list pickers and filters
 - Trash: deleted entries and lists can be restored
 - **Appearance**: theme (light or dark), color (from a chart or an
-  eyedropper), background image, tile transparency (also sets how strongly
-  entry background images show) and tiles per row (auto or 1 to 10;
+  eyedropper), background image, card color transparency (how strongly entry
+  colors show), tile transparency (only with a background image) and tiles per row (auto or 1 to 10;
   narrow screens keep their own number).
   **Use the same look in lists** applies it to every list
 - Press TW or YT on a tile, or the icon next to a channel on an entry's page, to open
@@ -109,7 +111,7 @@ More detail is on the **Help** page in the sidebar.
 - **Remove from list** is at the bottom of the **+** menu on a tile
 - Tiles: drag to reorder (touch: long-press for about 0.4 s), `▶` to play in place
 - **Watch mode**: press the film projector button at the top, click up to 9 tiles to watch,
-  then **Watch these N**. They fill the screen and play muted. **Put tiles away** drops
+  then **Watch these N**. They fill the screen and play muted. **Close tiles** drops
   tiles while watching. Your choice stays when you return to the list; **Exit** clears it.
   Twitch needs at least 400×300 pixels per tile and an https site;
   otherwise its tiles stay still and the screen tells how many would fit. Twitch may show its
