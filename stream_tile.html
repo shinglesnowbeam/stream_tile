@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 175 -->
+<!-- stream-tile-version: 176 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-NIL8PX4WqKp+6lHymmrPpKB/4vgsK3Zm2xZWs2KuO+Y=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-4z9orQv2ppSWDQ9EPrBTjR44Sf8p1zHIcW6l7+2RPaQ=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -510,6 +510,7 @@
   body.mon #hiddenbar .montw { flex: none; padding: 1px 8px; border-radius: 4px; color: #b9b9c0; font-size: 13px; }
   body.mon #hiddenbar .montw.warn { background: #ffd54a; color: #1a1a1c; font-weight: 600; }
   /* Twitch のプレーヤーは、400×300 に満たない時と、上に何か重なっている時は再生されない */
+  body:not(.mon) #wall.tw300 > .tile .media { aspect-ratio: auto; height: 300px; }      /* 「窓を全て再生」で、幅だけ足りている時。段がそろうよう、YouTube も同じ高さにする */
   body.mon :is(#wall, #monwall).tall > .tile.big .media { aspect-ratio: auto; height: 300px; }
   .tile.tw[data-mode="live"] :is(.hidebtn, .name) { display: none; }
   body.mon #hiddenbar button:not(.bmain) { background: #2b2b30; color: #f0f0f2; border-color: #55555c; }
@@ -1428,7 +1429,7 @@
       hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
       zapTip: "鑑賞モード：見たいタイルを選んで大きく見る", zapHint: "見たいタイルを押す（{0}枚まで）", zapEnd: "終了", zapDone: "完了", zapGo: "窓を閉じる", monBtn: "選んだ{0}枚を鑑賞モードで見る", monLive: "配信中の{0}枚を鑑賞モードで見る", monOver: "鑑賞モードは{0}枚まで", monBack: "リストに戻る", monBackG: "戻る", monBtnFile: "（再生はされない）", monTw: "Twitch は今は再生されない", monFile: "手元のファイルでは再生されない", monStill: "絵を押すと、その人の配信ページが開く", monMix: "Twitch の{0}枚は静止画", monMost: "{0}枚以下に減らすと再生される", monSmall: "画面が小さい（1枚に 400×300 が要る）", monHost: "https のサイトに置くと再生される", monSep: "。", monAd: "Twitch では広告が出ることがある",
       ytStill: "YTを静止画で更新", stillTip: "画面に見えている配信中のYouTubeを1枚ずつ読み込み、今の場面で止める。5分ごとに取り直す（「自動更新」が5分より長ければ、その間隔。「なし」なら取り直さない）",
-      playAll: "窓を全て再生", playAllTip: "画面に見えている配信を、音を消して再生する。Twitch は2列まで、YouTube は6列まで。それより列が多い時は静止画にする。スクロールで外れた分は止める",
+      playAll: "窓を全て再生", playAllTip: "画面に見えている配信を、音を消して再生する。Twitch は3列まで、YouTube は6列まで。それより列が多い時は静止画にする。スクロールで外れた分は止める",
       playTw: "{0}列以上では、Twitch は静止画", playBoth: "{0}列以上では、Twitch も YouTube も静止画", playYt: "{0}列以上では静止画", playSmall: "この幅では、Twitch は静止画（1枚に400×300が要る）", playHost: "Twitch は、https のサイトに置くと再生される", playMon: "。静止画で見当をつけ、見たい視点を上の映写機のボタン（鑑賞モード）で選ぶと、大きく再生できる",
       mapTitle: "変換結果（@ハンドル → チャンネルID）",
       pinOn: "再生する", pinOff: "再生を止める",
@@ -1550,7 +1551,7 @@
       hideOff: "Hide offline", detect: "Detect by image", language: "Language",
       zapTip: "Watch mode: pick the tiles to watch large", zapHint: "Click the tiles to watch (up to {0})", zapEnd: "Exit", zapDone: "Done", zapGo: "Close tiles", monBtn: "Watch these {0}", monLive: "Watch the {0} live", monOver: "Watch mode: up to {0}", monBack: "Back to the list", monBackG: "Back", monBtnFile: " (does not play)", monTw: "Twitch is not playing", monFile: "Nothing plays when opened as a local file", monStill: "Click a picture to open that stream's page", monMix: "Twitch stays still: {0}", monMost: "It plays with {0} tiles or fewer", monSmall: "The window is too small (each needs 400×300)", monHost: "It plays when hosted on an https site", monSep: ". ", monAd: "Twitch may show ads",
       ytStill: "Refresh YT as stills", stillTip: "Loads the live YouTube tiles on screen one at a time and stops each on the current scene. Repeats every 5 minutes (or at the Auto refresh interval if that is longer; never if it is off)",
-      playAll: "Play all", playAllTip: "Plays the streams on screen, muted: Twitch up to 2 columns, YouTube up to 6. With more columns they stay stills. Tiles scrolled out of view are stopped",
+      playAll: "Play all", playAllTip: "Plays the streams on screen, muted: Twitch up to 3 columns, YouTube up to 6. With more columns they stay stills. Tiles scrolled out of view are stopped",
       playTw: "Twitch stays still with {0} or more columns", playBoth: "Twitch and YouTube stay still with {0} or more columns", playYt: "Tiles stay still with {0} or more columns", playSmall: "Twitch stays still at this width (each needs 400×300)", playHost: "Twitch plays when hosted on an https site", playMon: ". Use the stills to find the views you want, then pick them with the projector button at the top (Watch mode) to play them large",
       mapTitle: "Resolved handles (@handle to channel ID)",
       pinOn: "Keep playing", pinOff: "Stop playing",
@@ -2334,9 +2335,19 @@
     var mid = half ? r.height / 2 : 0;
     return r.width > 0 && r.bottom > mid && r.top < window.innerHeight - mid;
   }
-  var TW_COLS = 2, YT_COLS = 6;                // 再生する列の数の上限
+  var TW_COLS = 3, YT_COLS = 6;                // 再生する列の数の上限
   function colsNow() { return parseInt(el.cols.value, 10) || 4; }
   function twFits(t) { var m = t.querySelector(".media"); return !!m && m.clientWidth >= 400 && m.clientHeight >= 300; }
+  // Twitch が要る 400×300 に、幅は足りて高さだけ足りない時は、絵の高さを300に広げる（映像の上下に黒い帯が付く）
+  function twTall() {
+    if (mon) return;
+    var on = false;
+    if (el.playall.checked && TW_HOST && colsNow() <= TW_COLS) {
+      var o = allTiles().filter(function (t) { return isTw(t) && t.offsetWidth > 0; })[0], w = o ? o.querySelector(".media").clientWidth : 0;
+      on = w >= 400 && w * 9 / 16 < 300;
+    }
+    if (el.wall.classList.contains("tw300") !== on) el.wall.classList.toggle("tw300", on);
+  }
   // Twitch は、絵の全体が見えていないと自動再生が始まらないことがある。画面より大きい絵は、画面の7割を占めたら始める
   function twSeen(t) {
     var h = document.querySelector("header").getBoundingClientRect(), r = t.querySelector(".media").getBoundingClientRect(), top = Math.max(0, h.bottom), H = window.innerHeight;
@@ -2356,7 +2367,7 @@
   }
   function playTick() {
     if (document.hidden) return;
-    playNote();
+    twTall(); playNote();
     var c = colsNow();
     allTiles().map(function (t) { return [t, onScreen(t)]; }).forEach(function (x) {
       var t = x[0];
@@ -2376,7 +2387,7 @@
       t.nop = false;
       if (!el.playall.checked && !t.classList.contains("pin")) drop(t);
     });
-    if (el.playall.checked) { playTick(); playT = setInterval(playTick, 1000); } else playNote();
+    if (el.playall.checked) { playTick(); playT = setInterval(playTick, 1000); } else { twTall(); playNote(); }
   }
 
   // 見たいタイルを選んで（.pick）大きく並べる。鑑賞モードの中では、押したタイルを下へしまえる。どちらもその場限りで、保存しない。
@@ -6939,7 +6950,7 @@
       "<p>左の列の下の方にある「新しいスマートリスト」に、ゲームや企画の名前を入れると、YouTube で配信中の登録のうち、配信のタイトルか動画のタグにその言葉がある分だけが並ぶ。言葉は空白で区切り、どれか1つに当たれば出る。「-切り抜き」のように - を付けた言葉がタイトルにある分は除く。大文字と小文字、全角と半角、ひらがなとカタカナは区別しない</p><p>中身は「配信中？」で調べた結果から選ぶため、API の使用は増えない。Twitch はタイトルを取れず、Twitch だけで配信している分は出ない。名前と言葉の変更、削除は、名前の右の「⋮」から行う。「すべて」のエクスポートに入り、暗号化はしない</p>",
       "<h3>鑑賞モード</h3>",
       "<p>リストの上の、映写機のボタンを押してから、見たいタイルを9枚まで押して選ぶ。もう一度押すか、下の段の名前を押すと外れる。「選んだN枚を鑑賞モードで見る」を押すと、選んだタイルが画面いっぱいに並び、再生が始まる。「窓を閉じる」を押すと、見ている途中でタイルを減らせる。「リストに戻る」、Esc キー、端末の「戻る」で、選んだまま元に戻る。「終了」を押すと、選んだ印が消える。「配信中」や「すべて」でも、登録を選ぶと上の段に同じボタンが出て、選んだうちの配信中の分を見られる。音は、動画の中の音量ボタンで出す。Twitch は、1枚に 400×300 ピクセル以上の大きさが取れる時だけ再生される。足りない時は、何枚まで減らせばよいかを画面に出す。Twitch の再生中は、Twitch の広告が出ることがある。同じブラウザで Twitch にログインしていて、広告なしで見られるチャンネルなら、ここでも出ないとされている。スマホでは、Twitch の再生ボタンを1枚ずつ押す。手元のファイル（file://）で開いた場合は、YouTube も Twitch も静止画のままとなる。</p>",
-      "<p>リストのまま見る時は、「表示の設定」の「窓を全て再生」を使う。Twitch は2列まで、YouTube は6列まで再生し、それより列が多い時は静止画にする。静止画で見当をつけ、見たい視点を鑑賞モードで開く。</p>",
+      "<p>リストのまま見る時は、「表示の設定」の「窓を全て再生」を使う。Twitch は3列まで、YouTube は6列まで再生し、それより列が多い時は静止画にする。静止画で見当をつけ、見たい視点を鑑賞モードで開く。</p>",
       "<h3>リストのタグ</h3>",
       "<p>タグは、タイルの「⋮」か、「すべて」で登録を開いた画面の「リストのタグ」から付ける。タイルにタグを付けると、リストの上にタグの帯が出る。帯の下のつまみを押すか上に引くと、帯が畳まれる。もう一度押すか、下に引くと戻る。絞り込みに使っているタグは、帯を畳んでも残る。名前と色の変更、削除、追加は、右端の「編集」から行う。「すべて」のタグは、登録を開いた画面の「配信者プロフィール用タグ」の横の「編集」からも直せる。色は、編集中にタグを押すと出る見本から選ぶ。「すべて」の帯にも同じ「編集」がある。リストの色は、左の列のリスト名に出る「⋮」（右クリックでもよい）か、リスト名のメニューの「色を変更」で選ぶ。札の形は、プロフィールのタグが四角、リストが罫線の入った紙、リストの中のタグがテープとなっている。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。Twitch と YouTube の両方があるリストでは、TW と YT の札も並ぶ。タグと一緒に選ぶと、両方に当てはまるタイルだけになる。タイルは、帯のタグの順に集団で並び、タグを付けると、メニューを閉じた時にその集団へ移る。複数のタグがある人は、帯で先にあるタグの集団に入り、その中で2つ目のタグごとにまとまる。同じタグの人の間は元の並びのままで、ドラッグで動かせる。「表示の設定」の「タグごとにまとめる」のチェックを外すと、全体が元の並びに戻り、「タグ順に並べ替え」のボタンが出る。「タグ順に並べ替え」では、TW と YT を先頭に置くと配信先で分かれ、タグの後ろに置くとタグごとにまとまる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。並びはその場で保存される。同じ「⋮」のメニューの上の方に「リストから外す」がある。再生中や、再生できない枠でも使える。前の並びにするには、別のリストへ移る前に「元の順に戻す」を押す。</p>",
       "<h3>見た目を変える</h3>",
@@ -6988,7 +6999,7 @@
       "<p>Press New smart list near the bottom of the sidebar and enter the name of a game or event. It shows the entries live on YouTube whose stream title or video tags contain any of the words. Separate words with spaces. Put - before a word, as in -clips, to leave out streams with that word in the title. Upper and lower case, and hiragana and katakana, count as the same</p><p>Results come from the last “Live now?” check, so no extra API quota is used. Twitch titles are not available, so entries live only on Twitch do not show. Press ⋮ next to a name to edit or delete it. Smart lists are included, unencrypted, when you export everything</p>",
       "<h3>Watch mode</h3>",
       "<p>Press the film projector button at the top of a list, then click up to 9 tiles to watch. Click a tile again, or its name in the bottom row, to drop it. “Watch these N” fills the screen with them and starts playing. “Close tiles” lets you drop tiles while watching. “Back to the list”, Esc or your device’s Back returns with your choice kept; “Exit” clears it. In Live and All, selecting entries shows the same button at the top, for those that are live. Turn sound on with the volume button inside the video. Twitch plays only when each tile can be at least 400×300 pixels; if not, the screen tells how many tiles would fit. Twitch may show its own ads while playing; channels you watch ad-free on Twitch should be ad-free here too when you are logged in to Twitch in the same browser. On phones, press play on each Twitch tile. When the page is opened as a local file (file://), both YouTube and Twitch stay still pictures.</p>",
-      "<p>To watch in the list itself, use Play all in Display settings. Twitch plays with up to 2 columns, YouTube with up to 6; with more columns they stay stills. Use the stills to find the views you want and open them in Watch mode.</p>",
+      "<p>To watch in the list itself, use Play all in Display settings. Twitch plays with up to 3 columns, YouTube with up to 6; with more columns they stay stills. Use the stills to find the views you want and open them in Watch mode.</p>",
       "<h3>Tags in a list</h3>",
       "<p>Add tags with ⋮ on a tile, or under “Tags in lists” on an entry’s page in All. Once a tile has a tag, a tag band appears at the top of the list. Press the handle below the band, or drag it up, to fold the band. Press it again or drag it down to bring it back. Tags you are filtering by stay visible when the band is folded. Use “Edit” at the right end to rename, color, delete or add tags: while editing, click a tag to see the color swatches. The band in All has the same “Edit”, and so does an entry’s page, next to its profile tags. For a list, use ⋮ next to its name in the sidebar (or right-click it), or “Change color” in the list name menu. Profile tags are square, lists look like ruled paper, and tags in a list look like tape. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. Lists with both Twitch and YouTube also get TW and YT chips; combined with a tag, they show only tiles that match both. Tiles show in groups, in the order of the band, and a tile you tag moves to its group when you close the menu; a tile with several tags goes with the one that comes first in the band, and is grouped there by its other tags. Tiles with the same tags keep your own order. Untick “Group by tag” in Display settings to return to it; the “Sort by tag” button appears then. For “Sort by tag”, put TW and YT first to split by platform, or after the tags to group by tag. “Sort by tag” in Display settings arranges the tiles in that order. The same ⋮ menu on a tile has “Remove from list” near the top; it works while a tile is playing or cannot play. The order is saved at once; to go back, press “Undo sort” before leaving the list.</p>",
       "<h3>Changing the look</h3>",
@@ -7139,11 +7150,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [176, ["「窓を全て再生」で、Twitch を3列まで再生するようにした。絵の高さが300ピクセルに足りない時は300に広げるため、映像の上下に黒い帯が付く。4列からは静止画になる"], ["With Play all, Twitch now plays with up to 3 columns. Pictures lower than 300 pixels are made 300 high, which adds black bars above and below the video. From 4 columns on they stay stills"]],
     [175, ["「YT窓全て再生」を「窓を全て再生」に改め、Twitch も再生できるようにした。Twitch は2列まで、YouTube は6列までで、それより列が多い時は静止画になる。Twitch では広告が出ることがある"], ["Play all YT is now Play all and also plays Twitch: Twitch up to 2 columns, YouTube up to 6. With more columns they stay stills. Twitch may show ads"]],
     [174, ["タイルの ⋮ のメニューで、「登録を開く」「一時的に隠す」「リストから外す」「新しいタグ」をタグの上に移した。メニューは、入る限り下に開く", "「YT窓全て再生」で多くのタイルを一度に読み込む時、映像が出る前に黒い画面になりにくいよう、扉絵を長く残すようにした"], ["In the ⋮ menu of a tile, Open entry, Hide for now, Remove from list and New tag now come before the tags. The menu opens downward when it fits", "When Play all YT tiles loads many at once, thumbnails stay longer so that fewer tiles turn black before the video shows"]],
     [173, ["タイルの ⋮ の枠をなくして右に寄せ、名前と札に幅を回した。押せる範囲は前より広く、名前の末尾までが ⋮ になる"], ["The ⋮ on tiles has no frame and sits further right, leaving more room for names and tags. The area you can press is larger and includes the end of the name"]],
-    [172, ["YouTube のタイルも一時的に隠せるようにした。タイルの右下の「＋」は「⋮」に替わり、その中の「一時的に隠す」で、そのリストだけ12時間隠れる", "再生中の YouTube を ⏸ で止めた時に、扉絵へ戻さず、今の場面の静止画にするようにした", "検索に出す場所を Cloudflare のサイトにそろえる指定を付けた。使い方は変わらない"], ["YouTube tiles can be hidden for now too: the + at the bottom right of a tile is now ⋮, with Hide for now in it (12 hours, in that list only)", "Stopping a live YouTube tile now leaves a still of the current scene instead of going back to the thumbnail", "Search engines are now pointed to the Cloudflare site. Nothing changes in use"]],
-    [171, ["検索結果に出る説明文を付けた。使い方は変わらない"], ["Added a description for search results. Nothing changes in use"]]
+    [172, ["YouTube のタイルも一時的に隠せるようにした。タイルの右下の「＋」は「⋮」に替わり、その中の「一時的に隠す」で、そのリストだけ12時間隠れる", "再生中の YouTube を ⏸ で止めた時に、扉絵へ戻さず、今の場面の静止画にするようにした", "検索に出す場所を Cloudflare のサイトにそろえる指定を付けた。使い方は変わらない"], ["YouTube tiles can be hidden for now too: the + at the bottom right of a tile is now ⋮, with Hide for now in it (12 hours, in that list only)", "Stopping a live YouTube tile now leaves a still of the current scene instead of going back to the thumbnail", "Search engines are now pointed to the Cloudflare site. Nothing changes in use"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }

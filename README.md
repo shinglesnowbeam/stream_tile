@@ -131,7 +131,7 @@ More detail is on the **Help** page in the sidebar.
 | Sort by tag | Only while **Group by tag** is off. Rearranges the tiles once in tag order. Can be undone right afterwards |
 | Hide offline | Hides tiles that are not live |
 | Refresh YT as stills | Shows a still of the current scene on live YouTube tiles on screen, every 5 minutes (at the Auto refresh interval if that is longer; no repeats if it is off) |
-| Play all | Plays the streams on screen in embedded players, muted: Twitch with up to 2 columns (each tile needs at least 400×300 pixels), YouTube with up to 6; with more columns they stay stills. A pause mark stays on a YouTube thumbnail until the video appears; tiles scrolled out of view are stopped. This is the heavy mode |
+| Play all | Plays the streams on screen in embedded players, muted: Twitch with up to 3 columns (each tile needs at least 400×300 pixels; pictures that are only too low are made 300 high), YouTube with up to 6; with more columns they stay stills. A pause mark stays on a YouTube thumbnail until the video appears; tiles scrolled out of view are stopped. This is the heavy mode |
 | Columns | Tiles per row, shared with **Live**. Phones and other narrow screens keep their own number, 2 or 1 until you choose. When tiles get narrow, their tags are hidden to leave room for the name (press **⋮** to see them) |
 | Auto refresh | How often images are refetched. Uses no API quota |
 | Title filter | Filters YouTube streams by title, e.g. `VCR STORY -clip` (any term may match; a leading `-` excludes) |
