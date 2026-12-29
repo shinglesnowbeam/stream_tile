@@ -57,8 +57,10 @@ More detail is on the **Help** page in the sidebar.
 
 ### All
 
-- One entry holds a streamer's Twitch and YouTube channels, reading, tags, memo
-  and icon
+- One entry holds a streamer's Twitch and YouTube channels, reading, tags, memo,
+  icon, background image and background color. The image is shown behind the entry's page
+  and on its card in All; the color is used in Live too. Images are reduced to 960px and
+  about 50 KB
 - While the first channel (★) of an entry is live, its other channels are hidden
 - Filter (by tag, list or text), sort, and switch between tile view and list view
   (on narrow screens such as phones, sorting and the view switch are in the ⋮ menu)
@@ -74,6 +76,8 @@ More detail is on the **Help** page in the sidebar.
 - **Live** in the sidebar shows only the entries streaming now, with their screens.
   YouTube stream titles show under the name and can be searched (Twitch titles are not
   available)
+- Select entries in **All** or **Live** to open the live ones (up to 9) in Watch mode from the
+  top row
 - **Smart lists**, near the bottom of the sidebar: save words such as the name of a game
   or event to see the entries live on YouTube with those words in the stream title or
   video tags
@@ -103,10 +107,10 @@ More detail is on the **Help** page in the sidebar.
   tags). Hovering ↻ shows them too
 - **Remove from list** is at the bottom of the **+** menu on a tile
 - Tiles: drag to reorder (touch: long-press for about 0.4 s), `▶` to play in place
-- **Watch mode**: press the crossed-out eye at the top, then click tiles. They
-  move to the row at the bottom and stop playing. Click a name to bring one back;
-  reloading brings back all. With 9 or fewer left, **Watch mode: N left** fills the screen with
-  them and plays them muted. Twitch needs at least 400×300 pixels per tile and an https site;
+- **Watch mode**: press the film projector button at the top, click up to 9 tiles to watch,
+  then **Watch these N**. They fill the screen and play muted. **Put tiles away** drops
+  tiles while watching. Your choice stays when you return to the list; **Exit** clears it.
+  Twitch needs at least 400×300 pixels per tile and an https site;
   otherwise its tiles stay still and the screen tells how many would fit. Twitch may show its
   own ads. In a local file, everything stays still
 - The row below a tile: the color at the left end is the platform (purple for Twitch,
@@ -187,10 +191,14 @@ Both are in the ⋮ menu of **All**.
   download folder
 - Tags, memos and the API key are included only if you tick them, and are then
   encrypted with a passphrase (AES-GCM-256, PBKDF2-SHA256, 600,000 iterations).
-  Entry names, lists and icons are not encrypted
+  Entry names, lists, icons, and entry background images and colors are not encrypted
 - The passphrase is not kept anywhere. If you lose it, the encrypted parts cannot
   be opened
-- The trash and background images are not exported
+- Entry background images are included when you export everything, unless you untick them;
+  each is up to about 68 KB in the file
+- The trash and the background images of the screens and lists are not exported. Exports of
+  selected lists leave out icons and entry background images too
+- Files up to 100 MB can be imported
 - You can cancel an import from the passphrase dialog too; nothing is changed
 - When an import overlaps with what you have, choose to merge, skip, replace or keep
   both. You are asked about each channel whose URL differs. Display settings and your
@@ -233,7 +241,7 @@ handles data.
 ## Data handling
 
 There is no server-side storage. Channels, settings and the API key are stored in
-your browser's localStorage, and per-list background images in IndexedDB. They
+your browser's localStorage, and background images of lists and entries in IndexedDB. They
 are never sent to the author or any third party. The page connects only to:
 
 | Host | Purpose |
