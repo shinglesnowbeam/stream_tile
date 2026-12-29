@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 176 -->
+<!-- stream-tile-version: 177 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-4z9orQv2ppSWDQ9EPrBTjR44Sf8p1zHIcW6l7+2RPaQ=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-Chz87eELJjiB9/oseKElYMVdUD4Za7qdfb2vMzyjShQ=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -461,6 +461,7 @@
   .tile iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1;
           pointer-events: none; }
   .tile[data-mode="live"] iframe { pointer-events: auto; }
+  .tile.tw iframe { color-scheme: light; }      /* 暗い配色のままだと、読み込みが済むまで白い枠になる。明るい配色にすると透けて、下の静止画が見える */
   /* 静止画モードのときだけ、中央にこの枠で再生する当たり判定を出す */
   .tile .playzone { display: none; position: absolute; left: 50%; top: 50%;
           transform: translate(-50%, -50%); width: 30%; height: 30%;
@@ -7150,11 +7151,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [177, ["Twitch の再生を始める時、読み込みが済むまで白い枠になっていたのを直し、静止画を残すようにした"], ["Twitch tiles no longer turn white while the player loads; the still picture stays until then"]],
     [176, ["「窓を全て再生」で、Twitch を3列まで再生するようにした。絵の高さが300ピクセルに足りない時は300に広げるため、映像の上下に黒い帯が付く。4列からは静止画になる"], ["With Play all, Twitch now plays with up to 3 columns. Pictures lower than 300 pixels are made 300 high, which adds black bars above and below the video. From 4 columns on they stay stills"]],
     [175, ["「YT窓全て再生」を「窓を全て再生」に改め、Twitch も再生できるようにした。Twitch は2列まで、YouTube は6列までで、それより列が多い時は静止画になる。Twitch では広告が出ることがある"], ["Play all YT is now Play all and also plays Twitch: Twitch up to 2 columns, YouTube up to 6. With more columns they stay stills. Twitch may show ads"]],
     [174, ["タイルの ⋮ のメニューで、「登録を開く」「一時的に隠す」「リストから外す」「新しいタグ」をタグの上に移した。メニューは、入る限り下に開く", "「YT窓全て再生」で多くのタイルを一度に読み込む時、映像が出る前に黒い画面になりにくいよう、扉絵を長く残すようにした"], ["In the ⋮ menu of a tile, Open entry, Hide for now, Remove from list and New tag now come before the tags. The menu opens downward when it fits", "When Play all YT tiles loads many at once, thumbnails stay longer so that fewer tiles turn black before the video shows"]],
-    [173, ["タイルの ⋮ の枠をなくして右に寄せ、名前と札に幅を回した。押せる範囲は前より広く、名前の末尾までが ⋮ になる"], ["The ⋮ on tiles has no frame and sits further right, leaving more room for names and tags. The area you can press is larger and includes the end of the name"]],
-    [172, ["YouTube のタイルも一時的に隠せるようにした。タイルの右下の「＋」は「⋮」に替わり、その中の「一時的に隠す」で、そのリストだけ12時間隠れる", "再生中の YouTube を ⏸ で止めた時に、扉絵へ戻さず、今の場面の静止画にするようにした", "検索に出す場所を Cloudflare のサイトにそろえる指定を付けた。使い方は変わらない"], ["YouTube tiles can be hidden for now too: the + at the bottom right of a tile is now ⋮, with Hide for now in it (12 hours, in that list only)", "Stopping a live YouTube tile now leaves a still of the current scene instead of going back to the thumbnail", "Search engines are now pointed to the Cloudflare site. Nothing changes in use"]]
+    [173, ["タイルの ⋮ の枠をなくして右に寄せ、名前と札に幅を回した。押せる範囲は前より広く、名前の末尾までが ⋮ になる"], ["The ⋮ on tiles has no frame and sits further right, leaving more room for names and tags. The area you can press is larger and includes the end of the name"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
