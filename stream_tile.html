@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 172 -->
+<!-- stream-tile-version: 173 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-1IoumD/QxfaCH9Nj4kZDi9tU25BN/owuNG0qLEO3TvQ=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-UvAaBCCpqqTZELKl1SKnLvC2i+MmSwZNnw8IHvv1yx8=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -409,7 +409,12 @@
   .who:hover span { text-decoration: underline; }
   .tile .tagbar .who img { opacity: 1; flex: none; width: 16px; height: 16px; border-radius: 50%; }
   .tile:has(.ident.ytsrc) .who img { margin: 1px; box-shadow: 0 0 0 1px #d43a3a; }
-  .tagtoggle { font-size: 16px; padding: 0 6px; line-height: 17px; } .tagtoggle svg { display: block; width: 16px; height: 17px; margin: auto; pointer-events: none; }
+  /* タイルの ⋮。場所は点の分だけ取り、押せる範囲（::before）は、帯の高さいっぱい、名前との間とタイルの右端まで広げる。名前の末尾に指がかかった時も、who.onclick がこちらへ回す。::after はカーソルを載せた時の地 */
+  .tagtoggle { position: relative; z-index: 1; flex: none; box-sizing: border-box; width: 11px; height: 19px; padding: 0; border: 0; background: none; color: inherit; }
+  .tagtoggle svg { position: relative; display: block; width: 16px; height: 17px; margin: 0 0 0 -2px; pointer-events: none; } .tagtoggle svg path { stroke-width: 2.4; }
+  .tagtoggle::before { content: ""; position: absolute; inset: -1.5px -4px -1.5px -4px; }
+  .tagtoggle::after { content: ""; position: absolute; inset: -1.5px -4px -1.5px -2px; border-radius: 4px; pointer-events: none; }
+  .tagtoggle:hover { background: none; } @media (hover: hover) { .tagtoggle:hover::after { background: color-mix(in srgb, currentColor 18%, transparent); } }
   .raddbtn svg { vertical-align: -3px; margin-right: 4px; }
   @media (min-width: 761px) and (max-width: 800px) { .raddbtn svg { display: none; } }      /* この幅では、足した分で見出しが2段になる */
   .tile iframe.warm { opacity: 0; pointer-events: none !important; }      /* 映り始めるまでは、サムネイルを見せたままにする */
@@ -417,8 +422,7 @@
   #wall.nar .chips { display: none; }
   #wall.nar .tagbar { gap: 3px; padding-right: 2px; }
   #wall.nar .who { flex: 1 1 0; min-width: 0; max-width: none; gap: 3px; }
-  #wall.nar .tagtoggle { position: relative; flex: none; box-sizing: border-box; width: 18px; padding: 0; font-size: 14px; text-align: center; }
-  #wall.nar .tagtoggle::before { content: ""; position: absolute; inset: -2px -5px -6px -3px; }
+  #wall.nar .tagtoggle::before { inset: -1.5px -5px -6px -3px; } #wall.nar .tagtoggle::after { right: -2px; }
   .tagmenu .cmd1 { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 8px; }
   .tagmenu :is(.cmd1, .cmd2, .cmdh) { white-space: nowrap; }
   #tileback { margin-left: 10px; padding: 1px 10px; }
@@ -3508,7 +3512,11 @@
       bar.appendChild(chips);
       var who = document.createElement("span");
       who.className = "who"; who.title = T("toPerson");
-      who.onclick = function () { if (!dragged) openPerson(it); };
+      who.onclick = function (e) {      // 末尾の14px（短い名前では3分の1）は、隣の ⋮ を押したものとみなす
+        if (dragged) return;
+        var q = who.querySelector("span"), i = who.querySelector("img"), r = q ? q.getBoundingClientRect() : who.getBoundingClientRect(), x = i ? i.getBoundingClientRect().left : r.left;      // 狭いタイルでは who が字より広いので、アイコンと字の幅で測る
+        if (e.clientX && r.right - e.clientX < Math.min(14, (r.right - x) / 3)) tbtn.click(); else openPerson(it);
+      };
       bar.appendChild(who);
       var tbtn = document.createElement("button");
       tbtn.type = "button";
@@ -7092,11 +7100,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [173, ["タイルの ⋮ の枠をなくして右に寄せ、名前と札に幅を回した。押せる範囲は前より広く、名前の末尾までが ⋮ になる"], ["The ⋮ on tiles has no frame and sits further right, leaving more room for names and tags. The area you can press is larger and includes the end of the name"]],
     [172, ["YouTube のタイルも一時的に隠せるようにした。タイルの右下の「＋」は「⋮」に替わり、その中の「一時的に隠す」で、そのリストだけ12時間隠れる", "再生中の YouTube を ⏸ で止めた時に、扉絵へ戻さず、今の場面の静止画にするようにした", "検索に出す場所を Cloudflare のサイトにそろえる指定を付けた。使い方は変わらない"], ["YouTube tiles can be hidden for now too: the + at the bottom right of a tile is now ⋮, with Hide for now in it (12 hours, in that list only)", "Stopping a live YouTube tile now leaves a still of the current scene instead of going back to the thumbnail", "Search engines are now pointed to the Cloudflare site. Nothing changes in use"]],
     [171, ["検索結果に出る説明文を付けた。使い方は変わらない"], ["Added a description for search results. Nothing changes in use"]],
     [170, ["登録の背景の色を選ぶ256色の一覧をなくし、スポイトだけにした。スポイトの無いブラウザでは、ブラウザの色の画面で選ぶ", "スポイトの隣に、その登録のアイコンと背景画像を並べた。上まで戻らずに色を取れる", "スポイトを使った時に、ページが下へ動いていたのを直した", "カードの左上の丸で、押すと選択になる範囲を丸の周りだけに狭めた"], ["The table of 256 colors for an entry's background is gone; use the eyedropper. Browsers without one show their own color picker", "The entry's icon and background image now stand next to the eyedropper, so you can take a color without scrolling up", "An entry's page no longer moves down after you use the eyedropper", "Only the circle at the top left of a card, and a few pixels around it, now selects the card"]],
-    [169, ["鑑賞モードの「タイルをしまう」を「窓を閉じる」に変えた。働きは同じ", "「すべて」のカードに登録の背景画像を敷くのをやめた。画像は登録のページにだけ出る", "「カードの色の透明度」で、登録ごとの背景の色の濃さを変えられるようにした", "登録の背景の色を、Mac と同じ256色の一覧と、スポイトで選べるようにした", "「すべて」を名前順で速くスクロールすると、頭の文字が大きく出る"], ["In Watch mode, Put tiles away is now called Close tiles; it works the same", "Entry background images are no longer shown on cards in All, only on the entry's page", "Card color transparency sets how strongly entry background colors show on cards", "Pick an entry's background color from the same 256 colors as on classic Macs, or with the eyedropper", "When All is sorted by name, scrolling fast shows the first letter in large type"]],
-    [168, ["配信先の YouTube のURLを変えた後、アイコンが頭文字のままになっていたのを直した。登録のページで変えるか、開いた時に取りに行く（APIキーがある時）", "登録のページの「配信者プロフィール用タグ」の横に「編集」を付けた。一覧に戻らずに、タグの名前、色、順番を変えられる"], ["After changing an entry's YouTube URL, the icon no longer stays a letter; it is fetched when you change the URL or open the entry's page (needs an API key)", "An entry's page now has Edit next to its profile tags, to rename, color and reorder tags without going back to the list"]]
+    [169, ["鑑賞モードの「タイルをしまう」を「窓を閉じる」に変えた。働きは同じ", "「すべて」のカードに登録の背景画像を敷くのをやめた。画像は登録のページにだけ出る", "「カードの色の透明度」で、登録ごとの背景の色の濃さを変えられるようにした", "登録の背景の色を、Mac と同じ256色の一覧と、スポイトで選べるようにした", "「すべて」を名前順で速くスクロールすると、頭の文字が大きく出る"], ["In Watch mode, Put tiles away is now called Close tiles; it works the same", "Entry background images are no longer shown on cards in All, only on the entry's page", "Card color transparency sets how strongly entry background colors show on cards", "Pick an entry's background color from the same 256 colors as on classic Macs, or with the eyedropper", "When All is sorted by name, scrolling fast shows the first letter in large type"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
