@@ -59,8 +59,8 @@ More detail is on the **Help** page in the sidebar.
 
 - One entry holds a streamer's Twitch and YouTube channels, reading, tags, memo,
   icon, background image and background color. The image is shown behind the entry's page;
-  the color is used on its cards in All and Live too. Pick the color from a table of 256,
-  the browser's own picker, or an eyedropper (where the browser has one). Images are reduced to 960px and
+  the color is used on its cards in All and Live too. Take the color from the icon,
+  the image or anything on the screen with the eyedropper (browsers without one show their own color picker). Images are reduced to 960px and
   about 50 KB
 - While the first channel (★) of an entry is live, its other channels are hidden
 - Filter (by tag, list or text), sort, and switch between tile view and list view
