@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 167 -->
+<!-- stream-tile-version: 168 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-7BB2RfMu7+J+Eg/xopP2D9hzJkvl9ccBTCKkelwC1rE=';
+  script-src 'sha256-Kcsbct6oYHZvdjmh3L+DgPK6+uZKHFB1Ir6X8jJO1dw=' 'sha256-jaer5C0JCLt3RKYf+wIKXdaQfyIX9V6KynjzK4QYzDo=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -1051,6 +1051,8 @@
   #roster .rinrow > .namedd, #roster .rinrow > input { flex: 1; min-width: 0; width: auto; }
   #roster .rnamecol input.rkana { font-size: 12px; padding: 3px 8px; box-sizing: border-box; }
   #roster .rsec { margin-bottom: 16px; }
+  #roster .ptedit { font-size: 12px; font-weight: 400; padding: 2px 10px; border-radius: 12px; margin-left: 10px; }
+  #roster .ptagbar.ptagbar { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rline, rgba(128, 128, 128, .4)); max-height: none; }
   #roster .rsec h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--rsub); }
   #roster .rchips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   #roster .rchip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 8px;
@@ -6138,6 +6140,29 @@
     var d = askDue(), c = d.filter(function (it) { return it.p === "ytc"; }).length;
     return c + Math.ceil(c * PER_CH / 50) + Math.ceil((d.length - c) / 50);
   }
+  // 登録のページを開いた時と、そこで配信先を足した時、直した時に、まだ無いアイコンを取る。1つの配信先につき1回だけ
+  var icoTried = bare();
+  function icoFill(pr) {
+    if (personIcon(pr) || !el.apikey.value.trim() || stopped()) return;
+    var due = pr.srcs.filter(function (it) { return it.p !== "tw" && !icoTried[key(it)]; });
+    if (!due.length) return;
+    due.forEach(function (it) { icoTried[key(it)] = true; });
+    var vs = due.filter(function (it) { return it.p === "yt"; }).map(function (it) { return it.k; });
+    var jobs = due.filter(function (it) { return it.p === "ytc"; }).map(function (it) { return resolveChannel(it.k).catch(function () {}); });
+    if (vs.length) jobs.push(askVideos(vs).then(function (got) {
+      vs.forEach(function (id) {
+        var sn = got[id] && got[id].snippet;
+        if (sn) vidCache[id] = { cid: sn.channelId, name: sn.channelTitle, icon: (vidCache[id] || {}).icon || "", ts: Date.now() };
+      });
+      return vidIcons(vs);
+    }).catch(function () { vs.forEach(function (id) { delete icoTried["yt:" + id]; }); }));      // 通信の失敗なら、次に開いた時にまた取る
+    Promise.all(jobs).then(function () {
+      if (!personIcon(pr)) return;
+      save(); paintLive();
+      var e = rSel === pr && el.roster.querySelector(".riconbox > span.ricon:not([data-bad])");
+      if (e) e.parentNode.replaceChild(iconEl(pr, true), e);
+    });
+  }
   function askVideos(ids) {                    // 動画ID → 応答。50件で1ユニット
     var got = {}, cs = [];
     for (var i = 0; i < ids.length; i += 50) cs.push(ids.slice(i, i + 50));
@@ -6635,6 +6660,7 @@
     if (!pr.rtags.length) delete pr.rtags;
     save();
   }
+  var rTagPg = null;                          // 登録のページで、タグの「編集」を開いている登録
   var rTagEdit = false, rTagOnce = false, rTagTop = 0, rUndo = null;      // 帯の「編集」中か、1枚だけ直しているか、編集中の帯を送った位置、知らせの横に出す「元に戻す」の中身
   function rtagUndo(text, run) {               // 変更の直後だけ、「すべて」のタグを丸ごと戻せるようにする
     var l = rtagList.slice(), c = JSON.stringify(rtagCol), m = {}, f = rTagF;
@@ -6670,6 +6696,16 @@
     save(); paintRoster();
   }
   function rtagCount(name) { return roster.filter(function (pr) { return pr.rtags && pr.rtags.indexOf(name) >= 0; }).length; }
+  function rtagEditor(tb, cur, end) {         // 「すべて」のタグの編集。帯と、登録のページで同じものを使う
+    tagEditor(tb, rtagList.slice(), {
+      cls: "rtagf", col: function (t) { return colOf(rtagCol, t); }, hint: T("rtagHint"),
+      ren: function (t, v, nc) { rtagUndo(v === t ? F("wtagCol", t) : F("wtagRen", t, v), function () { if (nc) rtagCol[t] = nc; else if (nc === 0) delete rtagCol[t]; save(); rtagRename(t, v); }); },
+      del: function (t) { rtagUndo(F("wtagDel", t), function () { rtagDrop(t); }); },
+      add: function (v) { rtagAdd([], v); paintRoster(); },
+      drag: function (c) { dragTag(tb, c, function (l) { if (l) { rtagList = l; save(); } paintRoster(); }); },
+      cur: cur, end: end
+    });
+  }
   function rtagDatalist() {                    // 入力欄の候補
     var dl = document.getElementById("rtagdl");
     if (!dl) { dl = document.createElement("datalist"); dl.id = "rtagdl"; document.body.appendChild(dl); }
@@ -6816,7 +6852,7 @@
       "<h3>鑑賞モード</h3>",
       "<p>リストの上の、映写機のボタンを押してから、見たいタイルを9枚まで押して選ぶ。もう一度押すか、下の段の名前を押すと外れる。「選んだN枚を鑑賞モードで見る」を押すと、選んだタイルが画面いっぱいに並び、再生が始まる。「タイルをしまう」を押すと、見ている途中でタイルを減らせる。「リストに戻る」、Esc キー、端末の「戻る」で、選んだまま元に戻る。「終了」を押すと、選んだ印が消える。「配信中」や「すべて」でも、登録を選ぶと上の段に同じボタンが出て、選んだうちの配信中の分を見られる。音は、動画の中の音量ボタンで出す。Twitch は、1枚に 400×300 ピクセル以上の大きさが取れる時だけ再生される。足りない時は、何枚まで減らせばよいかを画面に出す。Twitch の再生中は、Twitch の広告が出ることがある。同じブラウザで Twitch にログインしていて、広告なしで見られるチャンネルなら、ここでも出ないとされている。スマホでは、Twitch の再生ボタンを1枚ずつ押す。手元のファイル（file://）で開いた場合は、YouTube も Twitch も静止画のままとなる。</p>",
       "<h3>リストのタグ</h3>",
-      "<p>タグは、タイルの「＋」か、「すべて」で登録を開いた画面の「リストのタグ」から付ける。タイルにタグを付けると、リストの上にタグの帯が出る。帯の下のつまみを押すか上に引くと、帯が畳まれる。もう一度押すか、下に引くと戻る。絞り込みに使っているタグは、帯を畳んでも残る。名前と色の変更、削除、追加は、右端の「編集」から行う。色は、編集中にタグを押すと出る見本から選ぶ。「すべて」の帯にも同じ「編集」がある。リストの色は、左の列のリスト名に出る「⋮」（右クリックでもよい）か、リスト名のメニューの「色を変更」で選ぶ。札の形は、プロフィールのタグが四角、リストが罫線の入った紙、リストの中のタグがテープとなっている。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。Twitch と YouTube の両方があるリストでは、TW と YT の札も並ぶ。タグと一緒に選ぶと、両方に当てはまるタイルだけになる。タイルは、帯のタグの順に集団で並び、タグを付けると、メニューを閉じた時にその集団へ移る。複数のタグがある人は、帯で先にあるタグの集団に入り、その中で2つ目のタグごとにまとまる。同じタグの人の間は元の並びのままで、ドラッグで動かせる。「表示の設定」の「タグごとにまとめる」のチェックを外すと、全体が元の並びに戻り、「タグ順に並べ替え」のボタンが出る。「タグ順に並べ替え」では、TW と YT を先頭に置くと配信先で分かれ、タグの後ろに置くとタグごとにまとまる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。並びはその場で保存される。同じ「＋」のメニューの下に「リストから外す」がある。再生中や、再生できない枠でも使える。前の並びにするには、別のリストへ移る前に「元の順に戻す」を押す。</p>",
+      "<p>タグは、タイルの「＋」か、「すべて」で登録を開いた画面の「リストのタグ」から付ける。タイルにタグを付けると、リストの上にタグの帯が出る。帯の下のつまみを押すか上に引くと、帯が畳まれる。もう一度押すか、下に引くと戻る。絞り込みに使っているタグは、帯を畳んでも残る。名前と色の変更、削除、追加は、右端の「編集」から行う。「すべて」のタグは、登録を開いた画面の「配信者プロフィール用タグ」の横の「編集」からも直せる。色は、編集中にタグを押すと出る見本から選ぶ。「すべて」の帯にも同じ「編集」がある。リストの色は、左の列のリスト名に出る「⋮」（右クリックでもよい）か、リスト名のメニューの「色を変更」で選ぶ。札の形は、プロフィールのタグが四角、リストが罫線の入った紙、リストの中のタグがテープとなっている。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。Twitch と YouTube の両方があるリストでは、TW と YT の札も並ぶ。タグと一緒に選ぶと、両方に当てはまるタイルだけになる。タイルは、帯のタグの順に集団で並び、タグを付けると、メニューを閉じた時にその集団へ移る。複数のタグがある人は、帯で先にあるタグの集団に入り、その中で2つ目のタグごとにまとまる。同じタグの人の間は元の並びのままで、ドラッグで動かせる。「表示の設定」の「タグごとにまとめる」のチェックを外すと、全体が元の並びに戻り、「タグ順に並べ替え」のボタンが出る。「タグ順に並べ替え」では、TW と YT を先頭に置くと配信先で分かれ、タグの後ろに置くとタグごとにまとまる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。並びはその場で保存される。同じ「＋」のメニューの下に「リストから外す」がある。再生中や、再生できない枠でも使える。前の並びにするには、別のリストへ移る前に「元の順に戻す」を押す。</p>",
       "<h3>見た目を変える</h3>",
       "<p>テーマ（ライト、ダーク）、色、背景画像は、「すべて」とリストで別々に選べる。「すべて」の分は左の列の「見た目」、リストの分は「表示の設定」にある。「見た目」の「リストも同じにする」にチェックを付けると、全リストが「すべて」と同じになる。チェックを外すと、リストの元の設定に戻る。「タイルの透明度」は、「すべて」のカードに敷いた登録の背景画像の濃さを変える。「見た目」の「列」では、「すべて」のタイルを横に並べる数を選ぶ。「自動」は画面の幅に合わせる。狭い画面では別に覚える。</p>",
       "<p>「色」の四角を押すと、カラーチャートから地の色を選べる。「スポイト」を押すと、背景画像を含め、画面に見えている所の色を取れる（対応しているブラウザだけに出る）。左の列とタイルは、選んだ色に合わせた濃さになる。テーマは、文字が読みやすい方へ自動で切り替わる。色はライトとダークで1つずつ覚え、「元の色に戻す」で消える。</p>",
@@ -6864,7 +6900,7 @@
       "<h3>Watch mode</h3>",
       "<p>Press the film projector button at the top of a list, then click up to 9 tiles to watch. Click a tile again, or its name in the bottom row, to drop it. “Watch these N” fills the screen with them and starts playing. “Put tiles away” lets you drop tiles while watching. “Back to the list”, Esc or your device’s Back returns with your choice kept; “Exit” clears it. In Live and All, selecting entries shows the same button at the top, for those that are live. Turn sound on with the volume button inside the video. Twitch plays only when each tile can be at least 400×300 pixels; if not, the screen tells how many tiles would fit. Twitch may show its own ads while playing; channels you watch ad-free on Twitch should be ad-free here too when you are logged in to Twitch in the same browser. On phones, press play on each Twitch tile. When the page is opened as a local file (file://), both YouTube and Twitch stay still pictures.</p>",
       "<h3>Tags in a list</h3>",
-      "<p>Add tags with + on a tile, or under “Tags in lists” on an entry’s page in All. Once a tile has a tag, a tag band appears at the top of the list. Press the handle below the band, or drag it up, to fold the band. Press it again or drag it down to bring it back. Tags you are filtering by stay visible when the band is folded. Use “Edit” at the right end to rename, color, delete or add tags: while editing, click a tag to see the color swatches. The band in All has the same “Edit”. For a list, use ⋮ next to its name in the sidebar (or right-click it), or “Change color” in the list name menu. Profile tags are square, lists look like ruled paper, and tags in a list look like tape. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. Lists with both Twitch and YouTube also get TW and YT chips; combined with a tag, they show only tiles that match both. Tiles show in groups, in the order of the band, and a tile you tag moves to its group when you close the menu; a tile with several tags goes with the one that comes first in the band, and is grouped there by its other tags. Tiles with the same tags keep your own order. Untick “Group by tag” in Display settings to return to it; the “Sort by tag” button appears then. For “Sort by tag”, put TW and YT first to split by platform, or after the tags to group by tag. “Sort by tag” in Display settings arranges the tiles in that order. The same + menu on a tile has “Remove from list” at the bottom; it works while a tile is playing or cannot play. The order is saved at once; to go back, press “Undo sort” before leaving the list.</p>",
+      "<p>Add tags with + on a tile, or under “Tags in lists” on an entry’s page in All. Once a tile has a tag, a tag band appears at the top of the list. Press the handle below the band, or drag it up, to fold the band. Press it again or drag it down to bring it back. Tags you are filtering by stay visible when the band is folded. Use “Edit” at the right end to rename, color, delete or add tags: while editing, click a tag to see the color swatches. The band in All has the same “Edit”, and so does an entry’s page, next to its profile tags. For a list, use ⋮ next to its name in the sidebar (or right-click it), or “Change color” in the list name menu. Profile tags are square, lists look like ruled paper, and tags in a list look like tape. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. Lists with both Twitch and YouTube also get TW and YT chips; combined with a tag, they show only tiles that match both. Tiles show in groups, in the order of the band, and a tile you tag moves to its group when you close the menu; a tile with several tags goes with the one that comes first in the band, and is grouped there by its other tags. Tiles with the same tags keep your own order. Untick “Group by tag” in Display settings to return to it; the “Sort by tag” button appears then. For “Sort by tag”, put TW and YT first to split by platform, or after the tags to group by tag. “Sort by tag” in Display settings arranges the tiles in that order. The same + menu on a tile has “Remove from list” at the bottom; it works while a tile is playing or cannot play. The order is saved at once; to go back, press “Undo sort” before leaving the list.</p>",
       "<h3>Changing the look</h3>",
       "<p>All and the lists each have their own theme (light or dark), color and background image. For All, use Appearance in its sidebar; for lists, use Display settings. Tick “Use the same look in lists” under Appearance to make every list match All; untick it to return to the lists’ own settings. “Tile transparency” sets how strongly entry background images show on cards in All. “Columns” under Appearance sets how many tiles All shows per row; Auto fits the width, and narrow screens keep their own number.</p>",
       "<p>Press the box next to “Color” to pick the page color from a chart. “Eyedropper” takes the color of anything on the screen, including the background image (shown only in browsers that support it). The sidebar and tiles use shades of that color, and the theme switches to whichever keeps text readable. One color is kept for light and one for dark; “Reset color” removes it.</p>",
@@ -7013,11 +7049,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [168, ["配信先の YouTube のURLを変えた後、アイコンが頭文字のままになっていたのを直した。登録のページで変えるか、開いた時に取りに行く（APIキーがある時）", "登録のページの「配信者プロフィール用タグ」の横に「編集」を付けた。一覧に戻らずに、タグの名前、色、順番を変えられる"], ["After changing an entry's YouTube URL, the icon no longer stays a letter; it is fetched when you change the URL or open the entry's page (needs an API key)", "An entry's page now has Edit next to its profile tags, to rename, color and reorder tags without going back to the list"]],
     [167, ["「すべて」のカードに、ぼかしたアイコンを敷くのをやめた。登録の背景画像がある時だけ、その画像をはっきり敷く", "「タイルの透明度」は、その画像の濃さを変える。右端でも消えない"], ["Cards in All no longer show a blurred icon behind them; only entry background images are shown, clearly", "Tile transparency now sets how strongly those images show, and never hides them"]],
     [166, ["登録ごとに背景画像と背景の色を決められるようにした。登録のページと、「すべて」のカードに敷かれる。色は「配信中」のカードにも付く"], ["Each entry can have its own background image and color, used for its page and its card in All; the color shows in Live too"]],
     [165, ["鑑賞モードを、見ないタイルをしまう方式から、見たいタイルを選ぶ方式に変えた。上の映写機のボタンを押し、9枚まで選ぶ", "鑑賞モードから戻ると、選んだまま残る。「終了」を押すと、選んだ印と鑑賞モードのボタンが消える", "「配信中」と「すべて」で選んだ登録も、鑑賞モードで見られるようにした"], ["Watch mode now starts from the tiles you pick, not the ones you put away: press the film projector button and pick up to 9", "Your choice stays when you return from Watch mode; Exit clears it and removes the Watch button", "Entries selected in Live and All can be opened in Watch mode too"]],
-    [164, ["鑑賞モードで Twitch も再生するようにした。1枚に 400×300 の大きさが要るため、足りない時は何枚まで減らせばよいかを出す。Twitch の広告が出ることがある", "タイルをしまう途中で、「完了」を押さずに鑑賞モードを開くと、画面が崩れていたのを直した"], ["Watch mode plays Twitch too. Each tile needs 400×300, so the screen tells how many tiles fit. Twitch may show its ads", "Fixed the broken layout when Watch mode was opened without pressing Done first"]],
-    [163, ["スマホなどの狭い画面で、「すべて」と「配信中」の上の行を1段に収めた。表示の切り替えと並べ替えは ⋮ の中に移した"], ["On phones, the top of All and Live now fits on one row. View and sort moved into the \u22ee menu"]]
+    [164, ["鑑賞モードで Twitch も再生するようにした。1枚に 400×300 の大きさが要るため、足りない時は何枚まで減らせばよいかを出す。Twitch の広告が出ることがある", "タイルをしまう途中で、「完了」を押さずに鑑賞モードを開くと、画面が崩れていたのを直した"], ["Watch mode plays Twitch too. Each tile needs 400×300, so the screen tells how many tiles fit. Twitch may show its ads", "Fixed the broken layout when Watch mode was opened without pressing Done first"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -7388,7 +7424,7 @@
   
   var rData = "", rMsgT = 0;                   // ⋮ から開いた欄：export / text / ch
   function paintRoster() {
-    if (rTagEdit && !el.roster.hidden && el.roster.querySelector(".rtagbar input")) return;      // タグの名前の入力中は、欄を消さない
+    if ((rTagEdit || rTagPg) && !el.roster.hidden && el.roster.querySelector(".rtagbar input")) return;      // タグの名前の入力中は、欄を消さない
     seeRoster(); seenAt = "";
     var R = el.roster, dp = document.getElementById("datapane");
     if (rData === "text" && !rList) rData = "";
@@ -7400,6 +7436,7 @@
     R.textContent = "";
     var head = mk("div", "rhead");
     var detail = R.classList.contains("detail");
+    if (!detail || rTagPg !== rSel) rTagPg = null;
     if (rView) R.classList.remove("over"); if (rView || detail) R.classList.remove("slim");
     if (rList && !presetOf(rList)) rList = "";
     var cur = rList ? presetOf(rList) : null, inCur = {};
@@ -7911,15 +7948,7 @@
         }
         tb.appendChild(c);
       };
-      if (rTagEdit) tagEditor(tb, rtagList.slice(), {
-        cls: "rtagf", col: function (t) { return colOf(rtagCol, t); }, hint: T("rtagHint"),
-        ren: function (t, v, nc) { rtagUndo(v === t ? F("wtagCol", t) : F("wtagRen", t, v), function () { if (nc) rtagCol[t] = nc; else if (nc === 0) delete rtagCol[t]; save(); rtagRename(t, v); }); },
-        del: function (t) { rtagUndo(F("wtagDel", t), function () { rtagDrop(t); }); },
-        add: function (v) { rtagAdd([], v); paintRoster(); },
-        drag: function (c) { dragTag(tb, c, function (l) { if (l) { rtagList = l; save(); } paintRoster(); }); },
-        cur: function () { return R.querySelector(".rtagbar"); },
-        end: function (ch) { if (rTagOnce) { rTagOnce = rTagEdit = false; if (!ch) paintRoster(); } }
-      });
+      if (rTagEdit) rtagEditor(tb, function () { return R.querySelector(".rtagbar"); }, function (ch) { if (rTagOnce) { rTagOnce = rTagEdit = false; if (!ch) paintRoster(); } });
       else rtagList.forEach(function (t) {
         var n = inNow.filter(function (pr) { return pr.rtags && pr.rtags.indexOf(t) >= 0; }).length;
         if (!cur || n) chip(t, t, n, !cur);
@@ -7958,6 +7987,7 @@
       var col = mk("div", "riconcol"), box = mk("div", "riconbox");
       box.title = T("iconTip");
       box.appendChild(iconEl(pr, true));
+      if (!rView && !el.roster.hidden) icoFill(pr);
       box.appendChild(mk("span", "rover", T("iconSet")));
       var fi = mk("input"); fi.type = "file"; fi.accept = "image/*"; fi.hidden = true;
       fi.onchange = function () { if (fi.files && fi.files[0]) setIconFrom(pr, fi.files[0]); };
@@ -8229,7 +8259,10 @@
       }
 
       var s4 = mk("div", "rsec");
-      s4.appendChild(mk("h3", "", T("rtagLabel")));
+      var h4 = mk("h3", "", T("rtagLabel")), pe = mk("button", "ptedit", T(rTagPg ? "wtagDone" : "wtagEdit"));
+      pe.type = "button"; pe.title = T("rtagEdTip"); pe.setAttribute("aria-expanded", !!rTagPg);
+      pe.onclick = function () { rTagPg = rTagPg ? null : pr; paintRoster(); var q = R.querySelector(".ptedit"); if (q) q.focus({ preventScroll: true }); };
+      h4.appendChild(pe); s4.appendChild(h4);
       var c4 = mk("div", "rchips");
       (pr.rtags || []).forEach(function (t) {
         var ch = mk("span", "rchip rtag"); tint(ch, colOf(rtagCol, t));
@@ -8253,6 +8286,7 @@
       tin.onchange = function () { if (tin.value.trim()) tAddDo(); };
       c4.appendChild(tin); c4.appendChild(tAdd);
       s4.appendChild(c4);
+      if (rTagPg) { var pt = mk("div", "rtagbar ptagbar"); rtagEditor(pt, function () { return R.querySelector(".ptagbar"); }); s4.appendChild(pt); }
       det.appendChild(s4);
 
       var s3 = mk("div", "rsec");

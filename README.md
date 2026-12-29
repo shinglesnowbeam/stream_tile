@@ -95,7 +95,7 @@ More detail is on the **Help** page in the sidebar.
   you change them
 - Tags: add them with **+** on a tile, or under **Tags in lists** on an entry's page in
   All; rename, color, delete or add tags with **Edit** at the
-  right end of the band. While editing, click a tag to pick one of 11 colors (the band in All works the same way). Press the handle below the
+  right end of the band. While editing, click a tag to pick one of 11 colors (the band in All works the same way, and so does **Edit** next to the profile tags on an entry's page). Press the handle below the
   band, or drag it up or down, to fold and open the band. Click a tag to filter, Ctrl-click to add one, Shift-click to select a range, drag to reorder.
   Lists with both platforms also get TW and YT chips
 - Order: tiles show in groups, in the order of the tag band, and move to their group when
