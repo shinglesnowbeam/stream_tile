@@ -86,6 +86,8 @@ More detail is on the **Help** page in the sidebar.
   available)
 - Select entries in **All** or **Live** to open the live ones (up to 12) in Watch mode from the
   top row
+- On phones, pulling down from the top reloads any screen (not while entries are selected,
+  and not in Watch mode)
 - **Smart lists**, near the bottom of the sidebar: save words such as the name of a game
   or event to see the entries live on YouTube with those words in the stream title or
   video tags
@@ -119,8 +121,9 @@ More detail is on the **Help** page in the sidebar.
   do not, because nothing may cover the YouTube player
 - Tiles: drag to reorder (touch: long-press for about 0.4 s), `▶` to play in place
 - **Watch mode**: press the film projector button at the top, click up to 12 tiles to watch,
-  then **Watch these N**. They fill the screen and play muted. **Close tiles** drops
-  tiles while watching. Your choice stays when you return to the list; **Exit** clears it.
+  then **Watch these N**. They fill the screen and play muted. On YouTube
+  tiles, the speaker in the bottom row turns the sound on, one tile at a time. **Close tiles**
+  drops tiles while watching. Your choice stays when you return to the list; **Exit** clears it.
   Twitch needs at least 400×300 pixels per tile and an https site. When the tiles you picked
   do not get that at one size, a window opens first: choose TW or YT for those live on both,
   and leave out what does not fit. Twitch is then shown large and YouTube small. Entries not

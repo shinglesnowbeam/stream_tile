@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 184 -->
+<!-- stream-tile-version: 185 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-Sh40BbCJW4G9D/dM55CbK2iGu/Ez5ro1Pq7uXwVvD9M=';
+  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-DlOPOakNASYKaRszyD6vr9mhome1pabTVjlRvUdztL8=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -476,6 +476,9 @@
   body.mon .tile.tw.big:not(.alt) .tagbar .tag::before { content: "TW"; }
   .tagbar .altb { flex: none; margin: 0 4px; padding: 0 7px; font-size: 11px; line-height: 17px; border: 1px solid #ff7a7a; border-radius: 9px; background: none; color: #ffb3b3; cursor: pointer; white-space: nowrap; }
   .tile.alt .tagbar .altb { border-color: #a98bff; color: #cdbcff; }
+  .tagbar .sndb { position: relative; flex: none; align-self: stretch; width: 40px; margin: 0 0 0 -4px; padding: 0; border: 0; border-radius: 0; background: none; color: #b9b9c0; cursor: pointer; display: grid; place-content: center; }
+  .tagbar .sndb::before { content: ""; position: absolute; inset: 0 -4px -6px -28px; }      /* YT の文字から押せるようにする。上は動画なので広げない */
+  .tagbar .sndb.on { background: #5c7ed4; color: #fff; } .tagbar .sndb:hover:not(.on) { background: rgba(255,255,255,.12); } .tagbar .sndb:focus-visible { outline: 2px solid #b9ceff; outline-offset: -2px; }
   .tagbar .altb:hover { background: rgba(255,255,255,.12); }
   .tagbar .altb.hint { background: #e03a3a; border-color: #ffd0d0; color: #fff; box-shadow: 0 0 8px 2px rgba(255,90,90,.75); }
   body.zap .tagbar .altb { display: none; }
@@ -743,6 +746,9 @@
   #verpill { position: fixed; right: 16px; bottom: 16px; z-index: 120; display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; font-size: 13px;
           background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
   #verpill[hidden] { display: none; }
+  #pullref { position: fixed; left: 50%; top: 0; z-index: 9000; width: 40px; height: 40px; margin: -44px 0 0 -20px; box-sizing: border-box; display: grid; place-content: center; border-radius: 50%; pointer-events: none; background: var(--panel); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(0,0,0,.35); opacity: .6; }
+  #pullref.on { opacity: 1; background: #5c7ed4; border-color: #b9ceff; color: #fff; }
+  #pullref.go svg { animation: pullspin .8s linear infinite; } @keyframes pullspin { to { transform: rotate(360deg); } }
   #fullpill { position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 121; box-sizing: border-box; width: max-content; max-width: min(560px, 94vw); padding: 10px 14px; font-size: 13px; line-height: 1.6;
           background: #7a1f1f; color: #fff; border: 1px solid #e08a8a; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
   #fullpill[hidden] { display: none; }
@@ -762,6 +768,7 @@
   #smdlg::backdrop { background: rgba(0,0,0,.5); }
   #smdlg h2 { margin: 0 0 10px; font-size: 15px; }
   #smdlg label { display: block; margin-bottom: 10px; } #smdlg label input { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; padding: 7px 9px; font-size: 15px; }
+  #smdlg p.mlead { color: var(--fg); font-size: 15px; font-weight: 700; margin: 0 0 4px; min-height: 1.6em; }
   #smdlg .mrows { margin: 0 0 8px; } #smdlg .mrow { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); } #smdlg .mrow.off .mnm { opacity: .45; text-decoration: line-through; }
   #smdlg .mnm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; font-size: 14px; } #smdlg .mnm img { width: 24px; height: 24px; border-radius: 50%; flex: none; } #smdlg .mnm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #smdlg .msg { display: inline-flex; flex: none; } #smdlg .msg button { min-width: 44px; padding: 5px 10px; border: 1px solid var(--line); background: none; color: var(--sub); font-weight: 700; font-size: 12px; } #smdlg .msg button:first-child { border-radius: 7px 0 0 7px; border-right: 0; } #smdlg .msg button:last-child { border-radius: 0 7px 7px 0; }
@@ -1484,7 +1491,7 @@
       ivNone: "なし", iv30: "30秒", iv60: "60秒", iv180: "3分", iv600: "10分",
       byBand: "タグごとにまとめる", bandTip: "上の帯のタグの順に、まとめて表示する。複数のタグがある時は、帯で先にある方に入る。元の並びは変わらず、チェックを外すと戻る",
       hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
-      zapTip: "鑑賞モード：見たいタイルを選んで大きく見る", zapHint: "見たいタイルを押す（{0}枚まで）", zapEnd: "終了", zapDone: "完了", zapGo: "窓を閉じる", monBtn: "選んだ{0}枚を鑑賞モードで見る", monLive: "配信中の{0}枚を鑑賞モードで見る", monOver: "鑑賞モードは{0}枚まで", monBack: "リストに戻る", monBackG: "戻る", monBtnFile: "（再生はされない）", monTw: "Twitch は今は再生されない", monFile: "手元のファイルでは再生されない", monStill: "絵を押すと、その人の配信ページが開く", monAlt: "{0}枚をYouTubeにすると全部動く", monAltTip: "印が光っているタイルを YouTube に切り替える。別の人にしたい時は、その人のタイルの印を押す", monAltWhy: "印が光っている{0}枚を YouTube にすると全部動く", monShutTw: "Twitch を{0}枚閉じると全部動く", monAskT: "どちらで見るか", monAskN: "Twitch は1枚に 400×300 以上の大きさが要り、この画面では{0}枚まで。YouTube は小さくても動く。", monAsk0: "Twitch は1枚に 400×300 以上の大きさが要り、この画面では再生できない。YouTube は小さくても動く。", monAskH: "Twitch は https のサイトに置かないと再生できない。", monAskWait: "YouTube でも配信中か確認している…", monAskSame: "全部を同じ大きさで並べる", monAskMix: "Twitch {0}枚を大きく、YouTube {1}枚を小さく並べる", monAskSw: "このままでは入らない。Twitch をあと{0}枚 YT にするか外す", monAskLess: "このままでは入らない。Twitch をあと{0}枚外す", monAskMany: "このままでは入らない。枚数を減らす", monAskGo: "{0}枚を見る", monAskOff: "外す", monAskOn: "戻す", monAltOne: "YTにする", monAltOneTip: "押すと、このタイルだけ YouTube に切り替える", monUnaltOne: "TWに戻す", monMix: "Twitch の{0}枚は静止画", monMost: "全体を{0}枚以下にすると再生される", monSmall: "画面が小さい（1枚に 400×300 が要る）", monHost: "https のサイトに置くと再生される", monSep: "。", monAd: "Twitch では広告が出ることがある",
+      zapTip: "鑑賞モード：見たいタイルを選んで大きく見る", zapHint: "見たいタイルを押す（{0}枚まで）", zapEnd: "終了", zapDone: "完了", zapGo: "窓を閉じる", monBtn: "選んだ{0}枚を鑑賞モードで見る", monLive: "配信中の{0}枚を鑑賞モードで見る", monOver: "鑑賞モードは{0}枚まで", monBack: "リストに戻る", monBackG: "戻る", monBtnFile: "（再生はされない）", monTw: "Twitch は今は再生されない", monFile: "手元のファイルでは再生されない", monStill: "絵を押すと、その人の配信ページが開く", monAlt: "{0}枚をYouTubeにすると全部動く", monAltTip: "印が光っているタイルを YouTube に切り替える。別の人にしたい時は、その人のタイルの印を押す", monAltWhy: "印が光っている{0}枚を YouTube にすると全部動く", monShutTw: "Twitch を{0}枚閉じると全部動く", sndOn: "音を出す（ほかの YouTube の音は消える）", sndOff: "音を消す", monAskT: "どちらで見るか", monAskOk: "このまま{0}枚とも再生できる。", monAskNg: "このままでは入り切らない。", monAskN: "Twitch は1枚に 400×300 以上の大きさが要るため、この画面では{0}枚まで（今は{1}枚）。YouTube は小さくても動く。", monAsk0: "Twitch は1枚に 400×300 以上の大きさが要り、この画面では再生できない。YouTube は小さくても動く。", monAskH: "Twitch は https のサイトに置かないと再生できない。", monAskWait: "YouTube でも配信中か確認している…", monAskSame: "全部を同じ大きさで並べる", monAskMix: "Twitch {0}枚を大きく、YouTube {1}枚を小さく並べる", monAskSw: "Twitch をあと{0}枚、YT にするか外すと入る", monAskLess: "Twitch をあと{0}枚外すと入る", monAskLessY: "YouTube をあと{0}枚外すと入る", monAskEither: "Twitch をあと{0}枚か、YouTube をあと{1}枚外すと入る", monAskMany: "枚数を減らすと入る", monAskGo: "{0}枚を見る", monAskOff: "外す", monAskOn: "戻す", monAltOne: "YTにする", monAltOneTip: "押すと、このタイルだけ YouTube に切り替える", monUnaltOne: "TWに戻す", monMix: "Twitch の{0}枚は静止画", monMost: "全体を{0}枚以下にすると再生される", monSmall: "画面が小さい（1枚に 400×300 が要る）", monHost: "https のサイトに置くと再生される", monSep: "。", monAd: "Twitch では広告が出ることがある",
       ytStill: "YTを静止画で更新", stillTip: "画面に見えている配信中のYouTubeを1枚ずつ読み込み、今の場面で止める。5分ごとに取り直す（「自動更新」が5分より長ければ、その間隔。「なし」なら取り直さない）",
       playAll: "窓を全て再生", playAllTip: "画面に見えている配信を、音を消して再生する。Twitch は3列まで、YouTube は6列まで。それより列が多い時は静止画にする。スクロールで外れた分は止める",
       playFree: "上限なし（保証なし）", playFreeTip: "列がいくつでも再生する。端末や回線によっては、重くなる、映像が止まる、ブラウザが落ちることがある。Twitch は、1枚の幅が400ピクセル以上の時だけ再生される",
@@ -1607,7 +1614,7 @@
       ivNone: "off", iv30: "30 s", iv60: "60 s", iv180: "3 min", iv600: "10 min",
       byBand: "Group by tag", bandTip: "Shows tiles in groups, in the order of the tag band. A tile with several tags goes with the one that comes first in the band. Your own order is kept; untick to return",
       hideOff: "Hide offline", detect: "Detect by image", language: "Language",
-      zapTip: "Watch mode: pick the tiles to watch large", zapHint: "Click the tiles to watch (up to {0})", zapEnd: "Exit", zapDone: "Done", zapGo: "Close tiles", monBtn: "Watch these {0}", monLive: "Watch the {0} live", monOver: "Watch mode: up to {0}", monBack: "Back to the list", monBackG: "Back", monBtnFile: " (does not play)", monTw: "Twitch is not playing", monFile: "Nothing plays when opened as a local file", monStill: "Click a picture to open that stream's page", monAlt: "Switch {0} to YouTube to play all", monAltTip: "Switches the tiles whose mark is lit. To switch someone else instead, click the mark on their tile", monAltWhy: "All play if the {0} with the lit mark switch to YouTube", monShutTw: "All play if you close {0} Twitch", monAskT: "Which one to watch", monAskN: "Each Twitch tile needs at least 400×300, so this screen holds {0}. YouTube also plays small.", monAsk0: "Each Twitch tile needs at least 400×300, so none can play on this screen. YouTube also plays small.", monAskH: "Twitch only plays when hosted on an https site.", monAskWait: "Checking who is also live on YouTube…", monAskSame: "All tiles the same size", monAskMix: "Twitch large ({0}), YouTube small ({1})", monAskSw: "Does not fit. Switch {0} more Twitch to YT, or leave them out", monAskLess: "Does not fit. Leave out {0} more Twitch", monAskMany: "Does not fit. Leave some out", monAskGo: "Watch {0}", monAskOff: "Leave out", monAskOn: "Put back", monAltOne: "Use YT", monAltOneTip: "Click to switch only this tile to YouTube", monUnaltOne: "Back to TW", monMix: "Twitch stays still: {0}", monMost: "It plays with {0} tiles or fewer in total", monSmall: "The window is too small (each needs 400×300)", monHost: "It plays when hosted on an https site", monSep: ". ", monAd: "Twitch may show ads",
+      zapTip: "Watch mode: pick the tiles to watch large", zapHint: "Click the tiles to watch (up to {0})", zapEnd: "Exit", zapDone: "Done", zapGo: "Close tiles", monBtn: "Watch these {0}", monLive: "Watch the {0} live", monOver: "Watch mode: up to {0}", monBack: "Back to the list", monBackG: "Back", monBtnFile: " (does not play)", monTw: "Twitch is not playing", monFile: "Nothing plays when opened as a local file", monStill: "Click a picture to open that stream's page", monAlt: "Switch {0} to YouTube to play all", monAltTip: "Switches the tiles whose mark is lit. To switch someone else instead, click the mark on their tile", monAltWhy: "All play if the {0} with the lit mark switch to YouTube", monShutTw: "All play if you close {0} Twitch", sndOn: "Sound on (other YouTube tiles go silent)", sndOff: "Mute", monAskT: "Which one to watch", monAskOk: "All {0} will play as they are.", monAskNg: "These do not all fit yet.", monAskN: "Each Twitch tile needs at least 400×300, so this screen holds {0} (now {1}). YouTube also plays small.", monAsk0: "Each Twitch tile needs at least 400×300, so none can play on this screen. YouTube also plays small.", monAskH: "Twitch only plays when hosted on an https site.", monAskWait: "Checking who is also live on YouTube…", monAskSame: "All tiles the same size", monAskMix: "Twitch large ({0}), YouTube small ({1})", monAskSw: "Switch {0} more Twitch to YT, or leave them out, and it fits", monAskLess: "Leave out {0} more Twitch and it fits", monAskLessY: "Leave out {0} more YouTube and it fits", monAskEither: "Leave out {0} more Twitch or {1} more YouTube and it fits", monAskMany: "Leave some out and it fits", monAskGo: "Watch {0}", monAskOff: "Leave out", monAskOn: "Put back", monAltOne: "Use YT", monAltOneTip: "Click to switch only this tile to YouTube", monUnaltOne: "Back to TW", monMix: "Twitch stays still: {0}", monMost: "It plays with {0} tiles or fewer in total", monSmall: "The window is too small (each needs 400×300)", monHost: "It plays when hosted on an https site", monSep: ". ", monAd: "Twitch may show ads",
       ytStill: "Refresh YT as stills", stillTip: "Loads the live YouTube tiles on screen one at a time and stops each on the current scene. Repeats every 5 minutes (or at the Auto refresh interval if that is longer; never if it is off)",
       playAll: "Play all", playAllTip: "Plays the streams on screen, muted: Twitch up to 3 columns, YouTube up to 6. With more columns they stay stills. Tiles scrolled out of view are stopped",
       playFree: "No column limit (no guarantee)", playFreeTip: "Plays whatever the number of columns. Depending on the device and connection, the page may slow down, videos may stall or the browser may crash. Twitch still needs each tile to be at least 400 pixels wide",
@@ -2225,7 +2232,7 @@
     tile.dataset.mode = mode; tile.busy = mode === "freeze";
     var box = tile.querySelector(".media") || tile;
     box.insertBefore(f, box.firstChild);
-    mark(tile);
+    mark(tile); if (mon) sndMark(tile);
     if (isTw(tile)) return;   // 映り始めた合図は来ないので、すぐ枠を見せる
     if (mode !== "freeze") {               // 再生のみ。自動再生が効かない場合に備えて命令も送る
       var hi = function () { post(f, { event: "listening", id: 1, channel: "widget" }); };
@@ -2258,6 +2265,7 @@
   function warmed(tile, f) {
     if (!f.classList.contains("warm")) return;
     f.classList.remove("warm"); clearInterval(tile.hsT); clearTimeout(tile.failT);
+    if (f.snd) sndSet(tile, true);         // 映る前に押された分
   }
 
   // 読み込めなかった枠を捨てる。取り直しの時は、前の絵を残して次の回にまた試す
@@ -2332,6 +2340,10 @@
       st = Number(d.info.playerState);
     var bad = d.event === "onError" || d.event === "onAutoplayBlocked";      // 再生できない時は、YouTube の案内を見せる
     var ct = d.event === "infoDelivery" && d.info ? d.info.currentTime : null;
+    if (mon && d.info && typeof d.info.muted === "boolean") monTiles().forEach(function (t) {      // YouTube 自身のボタンで変えた分に合わせる
+      var g = t.querySelector("iframe");
+      if (g && g.contentWindow === e.source && !!g.snd === d.info.muted && !(Date.now() - g.sndAt < 1500) && !g.classList.contains("warm")) { g.snd = !d.info.muted; sndMark(t); }
+    });
     if (!bad && (st === null || isNaN(st)) && typeof ct !== "number") return;
     var fs = document.querySelectorAll("#wall iframe, #monwall iframe");
     for (var i = 0; i < fs.length; i++) {
@@ -2503,6 +2515,30 @@
     if (b.textContent !== text) b.textContent = text;
     b.title = tip; b.onclick = function (e) { e.stopPropagation(); fn(); monSync(); };
   }
+  // 音。鑑賞モードの YouTube だけ。音を出すのは1枚ずつで、別のタイルを押すとそちらへ移る。Twitch は枠の中のボタンを使う
+  function sndSet(t, on) {
+    var f = t.querySelector("iframe"); if (!f) return;
+    f.snd = on; f.sndAt = Date.now();
+    post(f, { event: "command", func: on ? "unMute" : "mute", args: [] }); if (on) post(f, CMD_PLAY);
+    sndMark(t);
+  }
+  function sndMark(t) {
+    var bar = t.querySelector(".tagbar"), b = bar && bar.querySelector(".sndb"), f = t.querySelector("iframe"), on = !!(f && f.snd);
+    if (!mon || !t.classList.contains("big") || isTw(t) || location.protocol === "file:") { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement("button"); b.type = "button"; b.className = "sndb";
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path class="s1" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.3a8.5 8.5 0 0 1 0 11.4"/><path class="s0" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+      b.onclick = function (e) {
+        e.stopPropagation(); if (zap) return;
+        var f = t.querySelector("iframe"), go = !(f && f.snd);
+        if (go) monTiles().forEach(function (x) { var g = x.querySelector("iframe"); if (x !== t && !isTw(x) && g && g.snd) sndSet(x, false); });
+        sndSet(t, go);
+      };
+      bar.insertBefore(b, bar.querySelector(".tag").nextSibling);
+    }
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.title = T(on ? "sndOff" : "sndOn"); b.setAttribute("aria-label", b.title);
+    b.querySelector(".s0").style.display = on ? "none" : ""; b.querySelector(".s1").style.display = on ? "" : "none";
+  }
   var altAsked = false;
   function altAsk(ts, cb) {                        // まだ調べていない分だけ、開くたびに1回調べる
     if (altAsked || !el.apikey.value.trim() || stopped() || ask.run) return false;
@@ -2629,11 +2665,12 @@
     box.style.setProperty("--mc", q.c);
     box.style.setProperty("--mw", Math.max(q.w, Math.min(200, W - 12)) + "px");
     if (on) twSync(ts, true);
+    ts.forEach(sndMark);
   }
   // 開く前の小窓。Twitch の大きさと枚数の制約を断り、両方で配信中の人をどちらで見るか決める。全部が同じ大きさで動く時は出さない
   var altPref = bare();                        // 前に選んだ方。ページを閉じるまで覚える
   function monAsk(ts, go) {
-    var d = document.getElementById("smdlg"), f = mk("form"), h = mk("h2", "", T("monAskT")), note = mk("p", "mnote"), wait = mk("p", "mwait"), box = mk("div", "mrows"), pre = mk("div", "mpre"), say = mk("p", "msay"), end = mk("div", "end"), no = mk("button", "", T("smCancel")), ok = mk("button", "mgo"), touched = false;
+    var d = document.getElementById("smdlg"), f = mk("form"), h = mk("h2", "", T("monAskT")), lead = mk("p", "mlead"), note = mk("p", "mnote"), wait = mk("p", "mwait"), box = mk("div", "mrows"), pre = mk("div", "mpre"), say = mk("p", "msay"), end = mk("div", "end"), no = mk("button", "", T("smCancel")), ok = mk("button", "mgo"), touched = false;
     var W = document.documentElement.clientWidth, H = window.innerHeight - (window.matchMedia("(any-pointer: coarse)").matches ? 52 : 40);
     var bar = Math.max.apply(null, ts.map(function (t) { return t.querySelector(".tagbar").offsetHeight; }).concat(22)) + 2;
     var fits = function (t, y) { return t && !TW_HOST ? null : monPlan(t, y, W, H, bar); };
@@ -2645,10 +2682,12 @@
       for (var i = rows.length - 1; i >= 0 && !fits(n("tw"), n("yt")); i--) if (rows[i].yt) rows[i].use = "yt";
     };
     var paint = function () {
-      var a = n("tw"), y = n("yt"), p = a + y ? fits(a, y) : null, j, sw = 0, less = 0, max = 0;
+      var a = n("tw"), y = n("yt"), p = a + y ? fits(a, y) : null, j, sw = 0, less = 0, lessY = 0, max = 0;
       for (j = 1; j <= MON_MAX; j++) if (fits(j, 0)) max = j;
       for (j = a; j > 0; j--) { if (fits(a - j, y + j)) sw = j; if (a - j + y && fits(a - j, y)) less = j; }
-      note.textContent = !TW_HOST ? T("monAskH") : max ? F("monAskN", max) : T("monAsk0");
+      for (j = y; j > 0; j--) if (a + y - j && fits(a, y - j)) lessY = j;
+      lead.textContent = !(a + y) ? "" : p ? F("monAskOk", a + y) : T("monAskNg"); lead.classList.toggle("bad", !p);
+      note.textContent = !TW_HOST ? T("monAskH") : max ? F("monAskN", max, a) : T("monAsk0");
       box.textContent = "";
       rows.forEach(function (x) {
         var o = ownerOf(tkey(x.t)), ic = o && personIcon(o), li = mk("div", "mrow" + (x.on ? "" : " off")), nm = mk("span", "mnm"), sg = mk("span", "msg"), cut = mk("button", "mcut", T(x.on ? "monAskOff" : "monAskOn"));
@@ -2674,12 +2713,12 @@
         else y0 = put(use, p.c, p.w, tall, 0);
         at.forEach(function (q) { var b = mk("span", q[0].use, q[0].use.toUpperCase()); b.style.cssText = "left:" + q[1] / W * 100 + "%;top:" + (q[2] + (H - y0 + G) / 2) / H * 100 + "%;width:" + q[3] / W * 100 + "%;height:" + q[4] / H * 100 + "%"; pre.appendChild(b); });
       }
-      say.textContent = p ? p.mix && y ? F("monAskMix", a, y) : T("monAskSame") : !(a + y) ? "" : sw && rows.filter(function (x) { return x.on && x.use === "tw" && x.yt; }).length >= sw ? F("monAskSw", sw) : less ? F("monAskLess", less) : T("monAskMany");
+      say.textContent = p ? p.mix && y ? F("monAskMix", a, y) : T("monAskSame") : !(a + y) ? "" : sw && rows.filter(function (x) { return x.on && x.use === "tw" && x.yt; }).length >= sw ? F("monAskSw", sw) : less && lessY ? F("monAskEither", less, lessY) : less ? F("monAskLess", less) : lessY ? F("monAskLessY", lessY) : T("monAskMany");
       say.classList.toggle("bad", !p);
       ok.textContent = F("monAskGo", a + y); ok.disabled = !p;
     };
     h.id = "smtitle"; d.textContent = ""; no.type = "button"; ok.type = "submit";
-    [h, note, box, wait, pre, say, end].forEach(function (x) { f.appendChild(x); }); end.appendChild(no); end.appendChild(ok);
+    [h, lead, note, box, wait, pre, say, end].forEach(function (x) { f.appendChild(x); }); end.appendChild(no); end.appendChild(ok);
     no.onclick = function () { d.close(); };
     f.onsubmit = function (e) {
       e.preventDefault(); if (ok.disabled) return;
@@ -2728,7 +2767,8 @@
     zaps = Object.create(null);
     document.body.classList.remove("mon");
     monTiles().forEach(function (t) {
-      t.classList.remove("big"); altOff(t); altChip(t);
+      var sf = t.querySelector("iframe"); if (sf && sf.snd) sndSet(t, false);      // 一覧には音のボタンが無いので、消して戻る
+      t.classList.remove("big"); altOff(t); altChip(t); sndMark(t);
       t.twOk = false;
       if (t.monPlay && (isTw(t) || !t.classList.contains("pin") && !el.playall.checked)) drop(t);
       t.monPlay = false;
@@ -6905,6 +6945,55 @@
     try { sessionStorage.setItem(KEY + "-pos", JSON.stringify(seen)); } catch (e) {}
   });
 
+  // 引っ張って再読み込み（リスト以外の画面）。内側だけが送られる画面では、ブラウザの同じ機能が働かないため自分で出す
+  (function () {
+    var R = el.roster, touch = window.matchMedia("(hover: none)"), NEED = 64, x0, y0, live = false, on = false, d = 0, box = null, ul = null;
+    function top(t) {                          // 触れた所から外側まで、どれも一番上にあるか。つまみ・左の列からは始めない
+      for (var e = t; e && e !== R; e = e.parentElement) {
+        if (e.scrollTop > 0 || e.matches("input[type=range], canvas, .rside, .rshade") || getComputedStyle(e).touchAction === "none") return false;
+      }
+      return !!e;
+    }
+    function busy() {                          // 選んでいる途中や、書きかけがある間は、消えないように働かせない
+      var a = document.activeElement, b = R.querySelector(".rbulk");
+      return R.hidden || document.body.classList.contains("mon") || R.querySelector(".rhead.picking, .rdragging") || document.querySelector("dialog[open]") ||
+        (b && b.value.trim()) || (a && R.contains(a) && a.matches("input:not([type=checkbox]):not([type=range]), textarea") && a.value);
+    }
+    function end() { live = on = false; d = 0; if (box) { box.remove(); box = null; } }
+    R.addEventListener("touchstart", function (e) {
+      if (box && box.classList.contains("go")) return;
+      end();
+      if (!touch.matches || e.touches.length !== 1 || !top(e.target) || busy()) return;
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; ul = e.target; live = true;
+    }, { passive: true });
+    window.addEventListener("touchmove", function (e) {
+      if (!live) return;
+      var x = e.touches[0].clientX - x0, y = e.touches[0].clientY - y0;
+      if (!on) {
+        if (Math.abs(x) < 10 && Math.abs(y) < 10) return;
+        if (y < Math.abs(x) * 1.5) { live = false; return; }      // 横へなぞった、または上へ送った
+        on = true;
+      }
+      if (e.touches.length !== 1 || !top(ul) || busy()) { end(); return; }      // top は、描き直しで外れた所でも false
+      d = Math.max(0, Math.min(NEED + 24, (y - 10) * .5));
+      if (!box) {
+        box = document.createElement("div"); box.id = "pullref"; box.setAttribute("aria-hidden", "true");
+        box.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3v5h-5"/></svg>';
+        document.body.appendChild(box);
+      }
+      box.classList.toggle("on", d >= NEED);
+      box.style.transform = "translateY(" + (d + 12) + "px) rotate(" + Math.round(d * 4) + "deg)";
+    }, { passive: true });
+    window.addEventListener("touchend", function () {
+      if (!on || d < NEED || !box) { if (live) end(); return; }
+      live = on = false; box.classList.add("go"); box.style.transform = "translateY(" + (NEED + 12) + "px)";
+      commitActive(); if (seenT) seeRoster();
+      try { sessionStorage.setItem(KEY + "-back", JSON.stringify({ memo: rLive ? apiMemo : null, live: rLive, view: rView, list: rList, smart: rSmart, id: rSel && R.classList.contains("detail") ? rSel.id : "" })); } catch (e) {}
+      setTimeout(function () { location.reload(); }, 60);
+    }, { passive: true });
+    window.addEventListener("touchcancel", function () { if (live) end(); }, { passive: true });
+  })();
+
   function openRoster() {
     setZap(false);
     seeWall();
@@ -7528,11 +7617,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [185, ["鑑賞モードの前の小窓で、選んだ分がこのまま全部再生できるかどうかを最初に書くようにした。入らない時は、YouTube を外す場合の枚数も出る", "スマホで「すべて」や「配信中」なども、一番上から下へ引っ張ると再読み込みするようにした", "鑑賞モードの YouTube の下の段に、音を出すボタンを付けた"], ["The window before Watch mode now starts by saying whether everything you picked will play as it is, and also says how many YouTube tiles to leave out", "On phones, pulling down from the top now reloads All, Live now and the other screens too", "In Watch mode, YouTube tiles have a sound button in their bottom row"]],
     [184, ["鑑賞モードで選べる枚数を、9枚から12枚に増やした"], ["Watch mode now takes up to 12 tiles instead of 9"]],
     [183, ["ゴミ箱に入れた登録だけに付いているタグは、「すべて」のタグの帯に出さないようにした。元に戻すとまた出て、完全に削除するとタグも消える", "背景画像がある時、登録が無い画面の文字を読めるように下地を敷いた", "「すべて」の ⋮ に「全てのデータを消す」を加えた", "鑑賞モードで、Twitch が入り切らない時は、開く前に TW と YT のどちらで見るかを選べるようにした。Twitch は大きく、YouTube は小さく並び、静止画のまま残らない", "鑑賞モードのタイルの左下に TW か YT の文字を出した", "「すべて」や「配信中」から鑑賞モードを開いた時、YouTube の映像が出るまで15秒かかっていたのを直した"], ["Tags used only by entries in the trash no longer appear in the tag band of All. They come back when you restore the entry and are deleted together with it", "With a background image, the text shown when there are no entries now has a plain backing", "Added Erase all data to the ⋮ menu of All", "When Twitch does not fit in Watch mode, you now choose between TW and YT before it opens. Twitch is shown large and YouTube small, so no tile is left as a still", "Tiles in Watch mode now say TW or YT at the bottom left", "Fixed: opening Watch mode from All or Live now kept YouTube thumbnails for 15 seconds before showing the video"]],
     [182, ["登録が1つも無い時の「すべて」に、このツールの説明と「データの扱い」を出すようにした"], ["With nothing registered yet, All now says what this tool is for and how data is handled"]],
-    [181, ["初めて開いた時の画面を、リストから「すべて」に変えた。2回目からは、最後に見ていた画面に戻る", "再読み込みの途中で、リストの画面が一瞬見えないようにした"], ["The very first screen is now All instead of a list. After that, the page returns to the screen you last used", "Reloading no longer shows the list screen for a moment"]],
-    [180, ["登録の「背景の色」で、絵の上の丸い印をやめ、アイコンや背景画像を押すとスポイトが開くようにした。− と ＋ は、絵全体の大きさを変える。スポイトの無いスマホなどでは、印を残した", "背景の色のカラーチャートを開く四角を、「色を選ぶ」という文字の付いたボタンにした", "リストのタグは、同じ登録の TW と YT でそろえるようにした。片方だけに付いていたタグは、もう片方にも付く"], ["Under Background color on an entry's page, the round mark is gone: pressing the icon or picture opens the eyedropper. − and + change the size of the whole picture. The mark stays where there is no eyedropper, such as on phones", "The box that opens the color picker is now a button reading Choose a color", "Tags in a list are now shared by all channels of an entry: a tag on only one of them is added to the others"]]
+    [181, ["初めて開いた時の画面を、リストから「すべて」に変えた。2回目からは、最後に見ていた画面に戻る", "再読み込みの途中で、リストの画面が一瞬見えないようにした"], ["The very first screen is now All instead of a list. After that, the page returns to the screen you last used", "Reloading no longer shows the list screen for a moment"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -9019,6 +9108,15 @@
   document.querySelector("#emptyhint button").onclick = function () { openRoster(); };
   // 初めて開いた時は「すべて」から始める。2回目からは、最後に見ていた画面に戻る
   try { if (localStorage.getItem(VIEW_KEY) !== "wall") openRoster(); } catch (e) {}
+  try {                                        // 引っ張って再読み込みした時は、同じ場所（配信中・ゴミ箱・登録など）へ戻す
+    var bk = JSON.parse(sessionStorage.getItem(KEY + "-back") || "null"); sessionStorage.removeItem(KEY + "-back");
+    if (bk && !el.roster.hidden) {
+      rLive = !!bk.live; rView = bk.view || ""; rList = presetOf(bk.list) ? bk.list : ""; rSmart = smartOf(bk.smart) ? bk.smart : ""; shotT = Date.now(); if (bk.memo) Object.assign(apiMemo, bk.memo);
+      rSel = roster.filter(function (p) { return p.id === bk.id; })[0] || null; el.roster.classList.toggle("detail", !!rSel);
+      if (onLive() && canAsk().yt) { if (askDue().length) liveAsk(); else ask.at = Date.now(); }      // 前の結果が新しいうちは、聞き直さない
+      paintRoster();
+    }
+  } catch (e) {}
   document.documentElement.classList.remove("boot"); document.documentElement.style.background = "";
   window.addEventListener("pagehide", function () { try { localStorage.setItem(KEY + "-paint", getComputedStyle(document.body).backgroundColor); } catch (e) {} });
   // 脚注はこのスクリプトより後ろにあるため、解析完了後にもう一度当てる
