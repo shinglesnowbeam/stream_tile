@@ -60,8 +60,8 @@ More detail is on the **Help** page in the sidebar.
 - One entry holds a streamer's Twitch and YouTube channels, reading, tags, memo,
   icon, background image and background color. The image is shown behind the entry's page;
   the color is used on its cards in All and Live too. To pick the color,
-  move the mark on the icon or image by dragging or with the arrow keys, and press **Use this color** (− and + zoom).
-  The box beside it opens the color picker, and the eyedropper takes any color on the screen. Images are reduced to 960px and
+  press the icon or image to open the eyedropper (the arrow keys move it, Enter picks; − and + change the size of the image),
+  or press **Choose a color** for the color picker. In browsers without an eyedropper, move the mark on the image and press **Use this color**. Images are reduced to 960px and
   about 50 KB
 - While the first channel (★) of an entry is live, its other channels are hidden
 - Filter (by tag, list or text), sort, and switch between tile view and list view
@@ -97,7 +97,7 @@ More detail is on the **Help** page in the sidebar.
 - The order, the channels in the list and the title filter are saved as soon as
   you change them
 - Tags: add them with **⋮** on a tile, or under **Lists and tags in them** on an entry's page in
-  All; rename, color, delete or add tags with **Edit** at the
+  All (the TW and YT channels of one entry share the same tags); rename, color, delete or add tags with **Edit** at the
   right end of the band. While editing, click a tag to pick one of 11 colors (the band in All works the same way, and so does **Edit** next to the profile tags on an entry's page). Press the handle below the
   band, or drag it up or down, to fold and open the band. Click a tag to filter, Ctrl-click to add one, Shift-click to select a range, drag to reorder.
   Lists with both platforms also get TW and YT chips
