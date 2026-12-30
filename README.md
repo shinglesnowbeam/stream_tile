@@ -84,7 +84,7 @@ More detail is on the **Help** page in the sidebar.
 - **Live** in the sidebar shows only the entries streaming now, with their screens.
   YouTube stream titles show under the name and can be searched (Twitch titles are not
   available)
-- Select entries in **All** or **Live** to open the live ones (up to 9) in Watch mode from the
+- Select entries in **All** or **Live** to open the live ones (up to 12) in Watch mode from the
   top row
 - **Smart lists**, near the bottom of the sidebar: save words such as the name of a game
   or event to see the entries live on YouTube with those words in the stream title or
@@ -118,7 +118,7 @@ More detail is on the **Help** page in the sidebar.
   below the tiles to bring it back. Twitch tiles also show it in the middle; YouTube tiles
   do not, because nothing may cover the YouTube player
 - Tiles: drag to reorder (touch: long-press for about 0.4 s), `▶` to play in place
-- **Watch mode**: press the film projector button at the top, click up to 9 tiles to watch,
+- **Watch mode**: press the film projector button at the top, click up to 12 tiles to watch,
   then **Watch these N**. They fill the screen and play muted. **Close tiles** drops
   tiles while watching. Your choice stays when you return to the list; **Exit** clears it.
   Twitch needs at least 400×300 pixels per tile and an https site. When the tiles you picked
