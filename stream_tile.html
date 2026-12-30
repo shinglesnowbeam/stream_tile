@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 182 -->
+<!-- stream-tile-version: 183 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-EyBoavBzj3yt2w5A5o6zirCd+X9MHL0e45tf82DUcWM=';
+  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-nA1v2gk9vO4Rkv4i7n1RVGqieGM7rHFgOXIIUTp572E=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -469,7 +469,24 @@
   .tile iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1;
           pointer-events: none; }
   .tile[data-mode="live"] iframe { pointer-events: auto; }
-  .tile.tw iframe { color-scheme: light; }      /* 暗い配色のままだと、読み込みが済むまで白い枠になる。明るい配色にすると透けて、下の静止画が見える */
+  .tile.tw.alt .tagbar .tag { background: #e03a3a; }
+  /* 鑑賞モードでは、左端の色を広げて TW か YT の文字を出す */
+  body.mon .tile.big .tagbar .tag { width: auto; padding: 0 6px; display: flex; align-items: center; }
+  body.mon .tile.big .tagbar .tag::before { content: "YT"; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: #fff; }
+  body.mon .tile.tw.big:not(.alt) .tagbar .tag::before { content: "TW"; }
+  .tagbar .altb { flex: none; margin: 0 4px; padding: 0 7px; font-size: 11px; line-height: 17px; border: 1px solid #ff7a7a; border-radius: 9px; background: none; color: #ffb3b3; cursor: pointer; white-space: nowrap; }
+  .tile.alt .tagbar .altb { border-color: #a98bff; color: #cdbcff; }
+  .tagbar .altb:hover { background: rgba(255,255,255,.12); }
+  .tagbar .altb.hint { background: #e03a3a; border-color: #ffd0d0; color: #fff; box-shadow: 0 0 8px 2px rgba(255,90,90,.75); }
+  body.zap .tagbar .altb { display: none; }
+  /* 同じ大きさでは Twitch の 400×300 に届かない時：Twitch を上に大きく、ほかを下に小さく */
+  body.mon :is(#wall, #monwall).mix { display: flex; flex-wrap: wrap; justify-content: center; align-content: safe center; }
+  body.mon :is(#wall, #monwall).mix::after { content: ""; order: 1; flex: 0 0 100%; height: 0; }
+  body.mon .mix > .tile.big { order: 2; flex: none; width: var(--mw); }
+  body.mon .mix > .tile.tw.big:not(.alt) { order: 0; width: var(--tw); }
+  body.mon .mix > .tile.tw.big:not(.alt) .media { aspect-ratio: auto; height: 300px; }
+  @media (any-pointer: coarse) { .tagbar .altb { position: relative; } .tagbar .altb::after { content: ""; position: absolute; inset: -6px -4px; } }
+  .tile.tw:not(.alt) iframe { color-scheme: light; }      /* 暗い配色のままだと、読み込みが済むまで白い枠になる。明るい配色にすると透けて、下の静止画が見える */
   /* 静止画モードのときだけ、中央にこの枠で再生する当たり判定を出す */
   .tile .playzone { display: none; position: absolute; left: 50%; top: 50%;
           transform: translate(-50%, -50%); width: 30%; height: 30%;
@@ -518,6 +535,7 @@
   body.mon :is(#wall, #monwall) { top: var(--nt, 0px); }
   body.mon #hiddenbar .montw { flex: none; padding: 1px 8px; border-radius: 4px; color: #b9b9c0; font-size: 13px; }
   body.mon #hiddenbar .montw.warn { background: #ffd54a; color: #1a1a1c; font-weight: 600; }
+  @media (max-width: 560px) { body.mon #hiddenbar .montw.warn { flex: 0 1 auto; min-width: 118px; padding: 1px 6px; white-space: normal; font-size: 11px; line-height: 1.25; } }
   /* Twitch のプレーヤーは、400×300 に満たない時と、上に何か重なっている時は再生されない */
   body:not(.mon) #wall.tw300 > .tile .media { aspect-ratio: auto; height: 300px; }      /* 「窓を全て再生」で、幅だけ足りている時。段がそろうよう、YouTube も同じ高さにする */
   body.mon :is(#wall, #monwall).tall > .tile.big .media { aspect-ratio: auto; height: 300px; }
@@ -744,8 +762,17 @@
   #smdlg::backdrop { background: rgba(0,0,0,.5); }
   #smdlg h2 { margin: 0 0 10px; font-size: 15px; }
   #smdlg label { display: block; margin-bottom: 10px; } #smdlg label input { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; padding: 7px 9px; font-size: 15px; }
+  #smdlg .mrows { margin: 0 0 8px; } #smdlg .mrow { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); } #smdlg .mrow.off .mnm { opacity: .45; text-decoration: line-through; }
+  #smdlg .mnm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; font-size: 14px; } #smdlg .mnm img { width: 24px; height: 24px; border-radius: 50%; flex: none; } #smdlg .mnm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #smdlg .msg { display: inline-flex; flex: none; } #smdlg .msg button { min-width: 44px; padding: 5px 10px; border: 1px solid var(--line); background: none; color: var(--sub); font-weight: 700; font-size: 12px; } #smdlg .msg button:first-child { border-radius: 7px 0 0 7px; border-right: 0; } #smdlg .msg button:last-child { border-radius: 0 7px 7px 0; }
+  #smdlg .msg .tw[aria-pressed="true"] { background: #9146ff; border-color: #9146ff; color: #fff; } #smdlg .msg .yt[aria-pressed="true"] { background: #e03a3a; border-color: #e03a3a; color: #fff; } #smdlg .msg .none { visibility: hidden; } #smdlg .mrow.off .msg { opacity: .4; }
+  #smdlg .mcut { flex: none; padding: 5px 8px; font-size: 12px; min-width: 46px; }
+  #smdlg .mpre { position: relative; height: 170px; max-width: 100%; margin: 4px auto 8px; background: #0c0c0e; border-radius: 6px; } #smdlg .mpre.bad { background: repeating-linear-gradient(45deg, #0c0c0e 0 8px, #2a2a2e 8px 16px); }
+  #smdlg .mpre span { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 3px; color: #fff; font-size: 11px; font-weight: 700; } #smdlg .mpre .tw { background: #9146ff; } #smdlg .mpre .yt { background: #e03a3a; }
+  #smdlg .msay { text-align: center; color: var(--fg); } #smdlg .msay.bad { min-height: 0; margin: 0 0 10px; font-weight: 700; } #smdlg .mwait:empty { display: none; }
+  #smdlg .mgo:not(:disabled) { background: #5c7ed4; border-color: #b9ceff; color: #fff; }
   #smdlg p { margin: 0 0 10px; color: var(--sub); font-size: 12px; } #smdlg p.bad { color: var(--fg); min-height: 1.6em; margin: 0; }
-  #smdlg .end { display: flex; gap: 6px; justify-content: flex-end; } #smdlg .end .del { margin-right: auto; }
+  #smdlg .end { display: flex; gap: 6px; justify-content: flex-end; } #smdlg .end .del { margin-right: auto; } #smdlg .wsure { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; } #smdlg .wsure input { display: inline-block; width: 18px; height: 18px; margin: 0; flex: none; }
   #roster .smnote { grid-column: 1 / -1; padding: 10px 4px; font-size: 12px; color: var(--rsub); } #roster .smnote a { color: inherit; }
   #mgdlg { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; width: min(520px, 94vw); max-height: 88vh; box-sizing: border-box; font-size: 13px; line-height: 1.6; }
   #mgdlg::backdrop { background: rgba(0,0,0,.5); }
@@ -1099,6 +1126,7 @@
   #roster .rchip a:hover { text-decoration: underline; }
   #roster .rchip.ev { background: var(--b21); border-color: var(--l9); border-radius: 12px; }   /* 参加イベント。タグと見分ける */
   #roster .rul > .rempty { grid-column: 1 / -1; }
+  body.hasbg.rosteropen #roster .rul > .rempty { background: var(--veil); border-radius: 12px; padding: 16px 18px; }
   #roster .rintro { max-width: 46em; line-height: 1.8; } #roster .rintro p { margin: 0 0 10px; } #roster .rintro h3 { margin: 22px 0 4px; font-size: 12px; } #roster .rintro .sm { font-size: 11px; line-height: 1.7; }
   #roster .rltag { margin-bottom: 6px; }
   /* 横の枝。左の列にリスト、右の列にそのリストのタグ。タグが長ければ右の列の中で折り返す */
@@ -1456,7 +1484,7 @@
       ivNone: "なし", iv30: "30秒", iv60: "60秒", iv180: "3分", iv600: "10分",
       byBand: "タグごとにまとめる", bandTip: "上の帯のタグの順に、まとめて表示する。複数のタグがある時は、帯で先にある方に入る。元の並びは変わらず、チェックを外すと戻る",
       hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
-      zapTip: "鑑賞モード：見たいタイルを選んで大きく見る", zapHint: "見たいタイルを押す（{0}枚まで）", zapEnd: "終了", zapDone: "完了", zapGo: "窓を閉じる", monBtn: "選んだ{0}枚を鑑賞モードで見る", monLive: "配信中の{0}枚を鑑賞モードで見る", monOver: "鑑賞モードは{0}枚まで", monBack: "リストに戻る", monBackG: "戻る", monBtnFile: "（再生はされない）", monTw: "Twitch は今は再生されない", monFile: "手元のファイルでは再生されない", monStill: "絵を押すと、その人の配信ページが開く", monMix: "Twitch の{0}枚は静止画", monMost: "{0}枚以下に減らすと再生される", monSmall: "画面が小さい（1枚に 400×300 が要る）", monHost: "https のサイトに置くと再生される", monSep: "。", monAd: "Twitch では広告が出ることがある",
+      zapTip: "鑑賞モード：見たいタイルを選んで大きく見る", zapHint: "見たいタイルを押す（{0}枚まで）", zapEnd: "終了", zapDone: "完了", zapGo: "窓を閉じる", monBtn: "選んだ{0}枚を鑑賞モードで見る", monLive: "配信中の{0}枚を鑑賞モードで見る", monOver: "鑑賞モードは{0}枚まで", monBack: "リストに戻る", monBackG: "戻る", monBtnFile: "（再生はされない）", monTw: "Twitch は今は再生されない", monFile: "手元のファイルでは再生されない", monStill: "絵を押すと、その人の配信ページが開く", monAlt: "{0}枚をYouTubeにすると全部動く", monAltTip: "印が光っているタイルを YouTube に切り替える。別の人にしたい時は、その人のタイルの印を押す", monAltWhy: "印が光っている{0}枚を YouTube にすると全部動く", monShutTw: "Twitch を{0}枚閉じると全部動く", monAskT: "どちらで見るか", monAskN: "Twitch は1枚に 400×300 以上の大きさが要り、この画面では{0}枚まで。YouTube は小さくても動く。", monAsk0: "Twitch は1枚に 400×300 以上の大きさが要り、この画面では再生できない。YouTube は小さくても動く。", monAskH: "Twitch は https のサイトに置かないと再生できない。", monAskWait: "YouTube でも配信中か確認している…", monAskSame: "全部を同じ大きさで並べる", monAskMix: "Twitch {0}枚を大きく、YouTube {1}枚を小さく並べる", monAskSw: "このままでは入らない。Twitch をあと{0}枚 YT にするか外す", monAskLess: "このままでは入らない。Twitch をあと{0}枚外す", monAskMany: "このままでは入らない。枚数を減らす", monAskGo: "{0}枚を見る", monAskOff: "外す", monAskOn: "戻す", monAltOne: "YTにする", monAltOneTip: "押すと、このタイルだけ YouTube に切り替える", monUnaltOne: "TWに戻す", monMix: "Twitch の{0}枚は静止画", monMost: "全体を{0}枚以下にすると再生される", monSmall: "画面が小さい（1枚に 400×300 が要る）", monHost: "https のサイトに置くと再生される", monSep: "。", monAd: "Twitch では広告が出ることがある",
       ytStill: "YTを静止画で更新", stillTip: "画面に見えている配信中のYouTubeを1枚ずつ読み込み、今の場面で止める。5分ごとに取り直す（「自動更新」が5分より長ければ、その間隔。「なし」なら取り直さない）",
       playAll: "窓を全て再生", playAllTip: "画面に見えている配信を、音を消して再生する。Twitch は3列まで、YouTube は6列まで。それより列が多い時は静止画にする。スクロールで外れた分は止める",
       playFree: "上限なし（保証なし）", playFreeTip: "列がいくつでも再生する。端末や回線によっては、重くなる、映像が止まる、ブラウザが落ちることがある。Twitch は、1枚の幅が400ピクセル以上の時だけ再生される",
@@ -1469,7 +1497,7 @@
       titleFilter: "タイトル条件", titlePh: "例: VCR STORY -切り抜き",
       apiIv: "API更新間隔", ivManual: "手動のみ",
       min5: "5分", min10: "10分", min20: "20分", min30: "30分", min60: "60分",
-      exportBtn: "エクスポート", importBtn: "インポート",
+      exportBtn: "エクスポート", importBtn: "インポート", wipe: "全てのデータを消す", wipeGo: "全て消す", wipeWhat: "登録{0}件、リスト{1}件、ゴミ箱の{2}件と、タグ、メモ、設定、API キー、画像を、このブラウザから消す。初めて開いた時の状態に戻る。", wipeTip: "元に戻せない。残したい分は、先にエクスポートしておく。ほかの端末やブラウザの分は消えない。", wipeSure: "元に戻せないことを確かめた",
       withKey: "APIキーも入れる（パスフレーズで暗号化）",
       clearFail: "出ないチャンネルを再試行",
       clearFailTip: "ハンドルからチャンネルIDを引けなかった分だけ、もう一度試す",
@@ -1504,7 +1532,7 @@
       askRun: "確認中 {0}/{1}", askDone: "配信中 {0}件", askAt: "{0} に確認", askBad: "確認できなかった：", askRest: "ほか{0}件",
       iconBad: "画像として読めなかった", withPic: "登録の背景画像も入れる（{0}枚、最大で約{1}MB）", pcolLabel: "背景の色", colMore: "色を選ぶ", colOk: "この色で決定", colOpen: "押すとスポイトが開く（矢印キーで動き、Enter で決まる）", colChart: "色の画面を開いて、好きな色を選ぶ", zoomIn: "拡大", zoomOut: "縮小", colAt: "押すか、矢印キーで印を動かす（Shift を押しながらで10倍）。Enter で決定", pcolTip: "この登録のページと、「すべて」「配信中」のカードに付く。このページに背景画像がある時は、画像が上になる。カードの色の濃さは、左の列の「見た目」で変わる。アイコンと同じくエクスポートに入る", picSet: "画像を選ぶ", picChange: "画像を変更", picGone: "画像がこのブラウザに見つからない", picTip: "この登録のページに敷く。画像のドロップと、この欄の上での Ctrl+V でも入る。長辺960px、約50KBまで縮めてこのブラウザに保存する。「すべて」のエクスポートに入れられる", bgLabel: "背景画像", looks: "見た目", theme: "テーマ", themeL: "ライト", themeD: "ダーク", colLabel: "色", colTip: "地の色を選ぶ。左の列やタイルの色もこれに合わせ、テーマは文字が読める方に切り替わる", colDrop: "スポイト", colDropTip: "画面に見えている所の色を取る。クリックか、Enter、スペースで決まる。矢印キーで少しずつ動き、Esc でやめる", colClr: "元の色に戻す", glow: "配信中を光らせる", glowTip: "「すべて」で、配信中の TW・YT の文字を光らせる。切ると、確かめるための通信もしない", tileDim: "タイルの透明度", tileDimTip: "右へ動かすほど、タイルの地が透けて、画面の背景画像が見える", colDim: "カードの色の透明度", colDimTip: "右へ動かすほど、登録ごとの背景の色が、「すべて」と「配信中」のカードで薄くなる。右端では色が消える", lookSame: "リストも同じにする", lookSameTip: "テーマと色と背景画像を、すべてのリストにも使う。リストごとの設定は残る", lookSameNote: "テーマと色と背景画像は「すべて」に合わせている", lookOwn: "リストで別に決める", bgFor: "適用先", bgForAll: "全リスト共通", bgForOwn: "このリストだけ", bgOwnNone: "このリストの画像は未設定", bgGone: "このリストの画像が見つからない。選び直す", bgDim: "画像の透明度", bgDimTip: "右へ動かすほど薄くなる", bgPick: "画像を選ぶ", bgTip: "縮めてこのブラウザにだけ保存し、エクスポートには含めない",
       bgFull: "ブラウザの保存容量が足りず、この画像は保存できなかった",
-      goSite: "{0} を開く", toPerson: "「すべて」でこの登録を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", iconFromYT: "アイコンはYouTubeのチャンネルのもの", kanaPh: "よみがな（並び順と候補探しに使う）", evPickTip: "このリストで使う配信先を選ぶ", mgTitle: "今あるものと重なっている", mgSum: "新しく足すもの：リスト{0}個、登録{1}件", mgHit: "重なっているもの：リスト{0}個、登録{1}件", mgMergeAll: "すべて結合", mgMergeAllTip: "手元のものは残し、足りないものだけ足す", mgSkipAll: "すべてスキップ", mgSkipAllTip: "重なっているものは手元のまま。新しいものは足す", mgReplAll: "すべて置き換える", mgReplAllTip: "ファイルの内容にする。手元で付けたものが消える分は、1件ずつ聞く", mgEach: "1件ずつ選ぶ", mgEachTip: "重なっているものを順に見て決める", mgMerge: "結合", mgMergeTip: "手元のものは残し、足りないものを足す。メモは両方残す", mgSkip: "スキップ", mgSkipTip: "手元のままにする", mgRepl: "置き換える", mgReplTip: "ファイルの内容にする", mgBoth: "両方残す", mgBothTip: "ファイルの方を「名前 (2)」として足す", mgBothP: "両方残す", mgBothPTip: "手元に無い配信先を、別の登録として足す", mgOneL: "リスト「{0}」は既にある", mgOneP: "「{0}」は既に登録がある", mgMine: "手元", mgFile: "ファイル", mgAll: "残りの{0}件も同じにする", mgStop: "キャンセル", mgNone: "インポートをやめた。何も変えていない", mgUrl: "「{0}」の配信先が違っている。変わったのか", mgSwap: "ファイルのURLに変える", mgSwapTip: "リストとタグは、そのまま新しいURLに付いていく", mgKeep2: "両方残す", mgKeep2Tip: "どちらも同じ登録の配信先にする", mgStay: "手元のまま", mgStayTip: "ファイルのURLは足さない", mgTwin: "「{0}」と同じ名前で、配信先が違う。同じ人か", mgSamePr: "同じ人として足す", mgSamePrTip: "ファイルの配信先を、この登録に足す", mgOther: "別の人として足す", mgOtherTip: "同じ名前の登録がもう1件できる", mgName: "名前「{0}」", mgSrcs: "配信先{0}", mgKana: "よみがな", mgIcon: "アイコン", mgMemo: "メモあり", mgTags: "タグ{0}", mgLists: "リスト{0}", mgItems: "{0}件", mgTf: "タイトル条件", mgBg: "背景", mgOld: "読み込んだ一覧", mgDone: "インポートした。新しく足したもの：登録{0}件、リスト{1}個", mgDoneM: "。結合{0}", mgDoneR: "。置き換え{0}", mgDoneB: "。両方残した{0}", mgDoneS: "。スキップ{0}", mgUndone: "インポートの前に戻した", mgUndoAsk: "インポートの後に変えた分も消える。インポートの前に戻すか", bulkPh: "URL・@ハンドル・ID、または名前とURLを書いた文を貼る", bulkNamed: "。名前つきで読んだもの：{0}件", bulkKept: "（うち{0}件は、登録済みの名前のままにした）", bulkApart: "。手元で別々の登録のため、1件にまとめていない：{0}", bulkJoined: "。+ でつないだ{0}組を1件ずつにまとめた", bulkAdded: "「すべて」に{0}件を足した（既にいる{1}件は除いた）", srcUnread: "入力を配信先として読み取れなかった", srcBad: "配信先として読み取れず、入れていない：{0}", srcBadN: " ほか{0}件", kanaAuto: "自動：{0}（名前か @ハンドルから。書けば上書き）", allChannels: "全てのチャンネル", allLinkTip: "「全てのチャンネル」を開く", rSave: "保存", rSaved: "保存した", pickTip: "選んで新しいリストを作る", pickCount: "{0}件を選択中", pickPh: "これらで新規リストを作成（名前）", pickAll: "すべて選択", pickAllTip: "一覧に出ているものをすべて選ぶ（絞り込み中は絞り込んだ分だけ）", pickMake: "作成", pickClear: "選択を解除", pickDup: "「{0}」という名前のリストが既にある", arcDup: "「{0}」という名前のリストがアーカイブにある", arcLabel: "アーカイブ", arcTip: "使わなくなったリストをしまう所\nリストをドラッグすると入り、外へ出すと戻る", arcIn: "アーカイブに移動", arcOut: "アーカイブから戻す", arcDone: "リスト「{0}」をアーカイブに移動した", arcBack: "リスト「{0}」をアーカイブから戻した", arcMark: "（アーカイブ）", pickMade: "リスト「{0}」を作った（{1}件）", pickDel: "ゴミ箱に移動", pickDelTip: "選んだ登録を「すべて」と全リストから外し、ゴミ箱に移動する（Delete キーでも同じ。ゴミ箱から復元できる）", trashLabel: "ゴミ箱", trashed: "登録{0}件をゴミ箱に移動した（「すべて」と全リストから外れる）", restored: "{0}件を復元した", purged: "{0}件を完全に削除した", purgeAsk: "{0}件を完全に削除するか（元に戻せない）", restore: "復元", purge: "完全に削除", trashNote: "復元すると、入っていたリストの元の位置に戻る（消したリストと、その後ほかの登録に付いた配信先は戻らない）", trashEmpty: "ゴミ箱は空", trashNoList: "リストなし", rtagLabel: "配信者プロフィール用タグ", rtagPh: "タグを入力してEnter", rtagPut: "タグを付ける", rtagPutDone: "{1}件にタグ「{0}」を付けた", rtagNone: "タグなし", rtagOffTip: "この登録からタグを外す", viewTile: "タイル表示", viewList: "リスト表示", sortTip: "並べ替え", sortName: "並び：名前", sortPf: "並び：TW・YT", rsortTag: "並び：タグ", sortList: "並び：リスト", sortDirTip: "並びの向きを逆にする", colName: "名前", colKana: "よみがな", colPf: "配信先", colTag: "タグ", colList: "リスト", lfAll: "リスト：すべて", lfAllN: "全リスト", viewTile: "タイルで表示", viewList: "リストで表示", lfNone: "リストなし", lfTip: "リストで絞り込む", manualBtn: "↕ 並べ替え", manualTip: "つかんで動かして並べ替える（配列の順を保存）", secondHidden: "同時配信のため1st（★）を優先して隠している", backToTiles: "一覧へ戻る", rtagEditTip: "ダブルクリックで名前と色を変える（右端の「編集」からでも変えられる）", rtagEdTip: "「すべて」のタグの名前と色の変更、削除、追加、並べ替え", rtagHint: "押すと名前と色を変更、× で全員から外して削除、つかんで動かすと並べ替え", exportTip: "設定・配信先・「すべて」をエクスポートする（タグ・メモは暗号化したときだけ）", importTip: "エクスポートしたファイルをインポートする", emptyPh: "空のリストの名前", emptyMake: "空で作成", emptyTip: "空のリストを作る", emptyMade: "空のリスト「{0}」を作った", memoLabel: "メモ", sbLists: "リスト", sbNew: "新しいリスト", smNew: "新しいスマートリスト", smNewTip: "配信タイトルの言葉で、配信中の登録を自動で集める", smLabel: "スマートリスト", smEdit: "スマートリストを変更", smName: "名前", smWords: "言葉", smWordsPh: "例: SAVOGE RUST -切り抜き", smTip: "YouTube で配信中の登録のうち、配信のタイトルか動画のタグに、どれか1つでも入っている分が出る。空白で区切り、- を付けた言葉は除く", smSave: "保存", smDel: "削除", smCancel: "キャンセル", smNoWord: "言葉を入れる", smDup: "同じ名前のスマートリストがある", smGone: "「{0}」を削除した", smNone: "今、当てはまる配信はない。", smAsk: "YouTube をまだ調べていない。上の「配信中？」を押すと出る。", smTw: "Twitch だけで配信している分は、タイトルを取れないため出ない。", smTwGo: "Twitch で「{0}」を検索", smByTag: "動画のタグ: {0}", sbNewTip: "空のリストを作る。タイルをここへドラッグすると、それを入れたリストを作る", newListAsk: "新しいリストの名前", icSearch: "検索", icView: "タイルとリストの表示を切り替える", icSort: "並べ替え", icMore: "その他", sNmName: "名前", sNmPf: "TW・YT", sNmTag: "タグ", sNmList: "リスト", sNmOrder: "リストに入れた順", sManual: "手動で並べ替え", sManualEnd: "並べ替えを終了", sManualNote: "つかんで動かすと並びが変わる", mRename: "名前を変更", mColor: "色を変更", lcolDone: "リスト「{0}」の色を変えた", mDelete: "このリストをゴミ箱に移動", mData: "保存・読み込み", pickOut: "リストから外す", tileOpen: "「{0}」の登録を開く", tileGone: "「{0}」をリストから外した（登録は「すべて」に残る）", undo: "元に戻す", outDone: "{0}件をリスト「{1}」から外した", putSrcDone: "リスト「{1}」に {0} を入れた", chCount: "{0}チャンネル", notIn: "このリストには入れていない", introAll: "Twitch と YouTube の配信を、タイルで一覧するツール。見る配信者を自分で登録し、並べ方も自分で決める人に向けて作っている。\nおすすめの配信者や見本のリストは入っていない。使い方は左の列の「ヘルプ」にある。登録と設定は、このブラウザの中だけに保存される。", emptyAll: "登録がまだ無い。上の「＋ 追加」に、配信者の Twitch か YouTube の URL を入れる", emptyList: "このリストは空。「全てのチャンネル」で選んで「リストに入れる…」を使うか、「＋ 追加」で足す", closePane: "閉じる", sideToggle: "サイドバーの表示・非表示", organize: "中身を整理", wallCtl: "表示の設定", looseWall: "未保存の並び", toLight: "ライトにする", verPill: "アップデートがある", verReload: "再読み込み", verGo: "更新", verBusy: "更新中…", verGoTip: "{0} をダウンロードして開き直す。登録と設定はそのまま残る", verFail: "アップデートできなかった。通信を確かめてから、もう一度「更新」を押す", verFailSave: "アップデートをこのブラウザに保存できなかった。配布元を開き、stream_tile.html を入れ替える", verKept: "アップデートはこのブラウザの中にある。置いてあるファイルは {0} のまま。", verBack: "元のバージョンに戻す", abLabel: "このバージョンについて", abNow: "バージョン {0}", abLatest: "最新のバージョンを使っている。", abUnk: "アップデートはまだ確認していない。", abOff: "アップデートの通知は止めてある。", abAuto: "このサイトは自動で新しくなる。", abHas: "バージョン {0} がある。", abAsk: "アップデートを確認", abAsking: "確認中…", abFail: "確認できなかった。通信を確かめてから、もう一度押す。", abNews: "変更点", abAll: "すべてのバージョン（GitHub）", abClose: "閉じる", abNew: "新着", verLater: "後で", verChk: "アップデートを通知", verChkTip: "配布元（GitHub）を1日1回、サイトに置いた場合はこのページ自身を1時間に1回確かめる", verBadge: "アップデート", verNow: "このバージョン：{0}", verHas: "。配布元に {0} がある。", verOpen: "配布元を開く", verHow: "。「更新」はこのブラウザの中だけに効く。ほかのブラウザでも新しくするには、stream_tile.html を入れ替える。登録と設定は残る。", helpLabel: "ヘルプ", toDark: "ダークにする", exAll: "すべて", exSome: "リスト別", exSomeTip: "選んだリストと、その中の名前・配信先だけを入れる。インポートする側では、今あるリストを消さずに足す。設定、APIキー、アイコンは入らない。", expLists: "リスト{0}個をエクスポートした", expListsTag: "リスト{0}個をエクスポートした（タグ・メモは暗号化して同梱）", mText: "配信先を文字で編集", sbOpen: "サイドバーを開く", dataBtn: "保存・読み込み", dpSave: "ファイルにエクスポートする", dpSaveTip: "リスト、「すべて」の名前と配信先、表示の設定を1つのファイルに保存する。別の端末に移すときや、控えを取るときに使う。", dpLoad: "保存したファイルをインポートする", dpLoadTip: "リストと設定は、ファイルの内容に置き換わる。「すべて」の中身は消えず、足りない分が加わる。", dpText: "「{0}」の配信先を文字で編集する", dpTextTip: "空白区切り。書いた順に並び、消した配信先はリストから外れる（「すべて」には残る）。", dpCh: "YouTubeのチャンネル情報を取り直す", dpApplied: "「{0}」に反映した（{1}件）", emptyBtn: "＋ 空のリスト", putList: "リストに入れる…", putDone: "リスト「{0}」に{1}件を入れた", emptyGo: "「すべて」を開く", emptyHint: "配信先が無い。「すべて」で配信先を足し、丸を押して選び、リストに入れる。", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）", rankSub2: "サブ。押すとメインにする（ドラッグで並べ替え）", rankPlain: "押すとメインにする（ドラッグで並べ替え）",
+      goSite: "{0} を開く", toPerson: "「すべて」でこの登録を開く", noVids: "公開されている動画が無い", moreErr: "（ほか{0}件）", icAll: "アイコン：すべて", icApi: "APIで取ったアイコン", icOwn: "手で貼ったアイコン", icNone: "アイコンなし", icTip: "アイコンの出どころで絞り込む", iconFromYT: "アイコンはYouTubeのチャンネルのもの", kanaPh: "よみがな（並び順と候補探しに使う）", evPickTip: "このリストで使う配信先を選ぶ", mgTitle: "今あるものと重なっている", mgSum: "新しく足すもの：リスト{0}個、登録{1}件", mgHit: "重なっているもの：リスト{0}個、登録{1}件", mgMergeAll: "すべて結合", mgMergeAllTip: "手元のものは残し、足りないものだけ足す", mgSkipAll: "すべてスキップ", mgSkipAllTip: "重なっているものは手元のまま。新しいものは足す", mgReplAll: "すべて置き換える", mgReplAllTip: "ファイルの内容にする。手元で付けたものが消える分は、1件ずつ聞く", mgEach: "1件ずつ選ぶ", mgEachTip: "重なっているものを順に見て決める", mgMerge: "結合", mgMergeTip: "手元のものは残し、足りないものを足す。メモは両方残す", mgSkip: "スキップ", mgSkipTip: "手元のままにする", mgRepl: "置き換える", mgReplTip: "ファイルの内容にする", mgBoth: "両方残す", mgBothTip: "ファイルの方を「名前 (2)」として足す", mgBothP: "両方残す", mgBothPTip: "手元に無い配信先を、別の登録として足す", mgOneL: "リスト「{0}」は既にある", mgOneP: "「{0}」は既に登録がある", mgMine: "手元", mgFile: "ファイル", mgAll: "残りの{0}件も同じにする", mgStop: "キャンセル", mgNone: "インポートをやめた。何も変えていない", mgUrl: "「{0}」の配信先が違っている。変わったのか", mgSwap: "ファイルのURLに変える", mgSwapTip: "リストとタグは、そのまま新しいURLに付いていく", mgKeep2: "両方残す", mgKeep2Tip: "どちらも同じ登録の配信先にする", mgStay: "手元のまま", mgStayTip: "ファイルのURLは足さない", mgTwin: "「{0}」と同じ名前で、配信先が違う。同じ人か", mgSamePr: "同じ人として足す", mgSamePrTip: "ファイルの配信先を、この登録に足す", mgOther: "別の人として足す", mgOtherTip: "同じ名前の登録がもう1件できる", mgName: "名前「{0}」", mgSrcs: "配信先{0}", mgKana: "よみがな", mgIcon: "アイコン", mgMemo: "メモあり", mgTags: "タグ{0}", mgLists: "リスト{0}", mgItems: "{0}件", mgTf: "タイトル条件", mgBg: "背景", mgOld: "読み込んだ一覧", mgDone: "インポートした。新しく足したもの：登録{0}件、リスト{1}個", mgDoneM: "。結合{0}", mgDoneR: "。置き換え{0}", mgDoneB: "。両方残した{0}", mgDoneS: "。スキップ{0}", mgUndone: "インポートの前に戻した", mgUndoAsk: "インポートの後に変えた分も消える。インポートの前に戻すか", bulkPh: "URL・@ハンドル・ID、または名前とURLを書いた文を貼る", bulkNamed: "。名前つきで読んだもの：{0}件", bulkKept: "（うち{0}件は、登録済みの名前のままにした）", bulkApart: "。手元で別々の登録のため、1件にまとめていない：{0}", bulkJoined: "。+ でつないだ{0}組を1件ずつにまとめた", bulkAdded: "「すべて」に{0}件を足した（既にいる{1}件は除いた）", srcUnread: "入力を配信先として読み取れなかった", srcBad: "配信先として読み取れず、入れていない：{0}", srcBadN: " ほか{0}件", kanaAuto: "自動：{0}（名前か @ハンドルから。書けば上書き）", allChannels: "全てのチャンネル", allLinkTip: "「全てのチャンネル」を開く", rSave: "保存", rSaved: "保存した", pickTip: "選んで新しいリストを作る", pickCount: "{0}件を選択中", pickPh: "これらで新規リストを作成（名前）", pickAll: "すべて選択", pickAllTip: "一覧に出ているものをすべて選ぶ（絞り込み中は絞り込んだ分だけ）", pickMake: "作成", pickClear: "選択を解除", pickDup: "「{0}」という名前のリストが既にある", arcDup: "「{0}」という名前のリストがアーカイブにある", arcLabel: "アーカイブ", arcTip: "使わなくなったリストをしまう所\nリストをドラッグすると入り、外へ出すと戻る", arcIn: "アーカイブに移動", arcOut: "アーカイブから戻す", arcDone: "リスト「{0}」をアーカイブに移動した", arcBack: "リスト「{0}」をアーカイブから戻した", arcMark: "（アーカイブ）", pickMade: "リスト「{0}」を作った（{1}件）", pickDel: "ゴミ箱に移動", pickDelTip: "選んだ登録を「すべて」と全リストから外し、ゴミ箱に移動する（Delete キーでも同じ。ゴミ箱から復元できる）", trashLabel: "ゴミ箱", trashed: "登録{0}件をゴミ箱に移動した（「すべて」と全リストから外れる）", restored: "{0}件を復元した", purged: "{0}件を完全に削除した", purgeAsk: "{0}件を完全に削除するか（元に戻せない）", purgeTags: "ほかの登録に付いていない配信者プロフィール用タグ{0}個も消える", restore: "復元", purge: "完全に削除", trashNote: "復元すると、入っていたリストの元の位置に戻る（消したリストと、その後ほかの登録に付いた配信先は戻らない）", trashEmpty: "ゴミ箱は空", trashNoList: "リストなし", rtagLabel: "配信者プロフィール用タグ", rtagPh: "タグを入力してEnter", rtagPut: "タグを付ける", rtagPutDone: "{1}件にタグ「{0}」を付けた", rtagNone: "タグなし", rtagOffTip: "この登録からタグを外す", viewTile: "タイル表示", viewList: "リスト表示", sortTip: "並べ替え", sortName: "並び：名前", sortPf: "並び：TW・YT", rsortTag: "並び：タグ", sortList: "並び：リスト", sortDirTip: "並びの向きを逆にする", colName: "名前", colKana: "よみがな", colPf: "配信先", colTag: "タグ", colList: "リスト", lfAll: "リスト：すべて", lfAllN: "全リスト", viewTile: "タイルで表示", viewList: "リストで表示", lfNone: "リストなし", lfTip: "リストで絞り込む", manualBtn: "↕ 並べ替え", manualTip: "つかんで動かして並べ替える（配列の順を保存）", secondHidden: "同時配信のため1st（★）を優先して隠している", backToTiles: "一覧へ戻る", rtagEditTip: "ダブルクリックで名前と色を変える（右端の「編集」からでも変えられる）", rtagEdTip: "「すべて」のタグの名前と色の変更、削除、追加、並べ替え", rtagHint: "押すと名前と色を変更、× で全員から外して削除、つかんで動かすと並べ替え", exportTip: "設定・配信先・「すべて」をエクスポートする（タグ・メモは暗号化したときだけ）", importTip: "エクスポートしたファイルをインポートする", emptyPh: "空のリストの名前", emptyMake: "空で作成", emptyTip: "空のリストを作る", emptyMade: "空のリスト「{0}」を作った", memoLabel: "メモ", sbLists: "リスト", sbNew: "新しいリスト", smNew: "新しいスマートリスト", smNewTip: "配信タイトルの言葉で、配信中の登録を自動で集める", smLabel: "スマートリスト", smEdit: "スマートリストを変更", smName: "名前", smWords: "言葉", smWordsPh: "例: SAVOGE RUST -切り抜き", smTip: "YouTube で配信中の登録のうち、配信のタイトルか動画のタグに、どれか1つでも入っている分が出る。空白で区切り、- を付けた言葉は除く", smSave: "保存", smDel: "削除", smCancel: "キャンセル", smNoWord: "言葉を入れる", smDup: "同じ名前のスマートリストがある", smGone: "「{0}」を削除した", smNone: "今、当てはまる配信はない。", smAsk: "YouTube をまだ調べていない。上の「配信中？」を押すと出る。", smTw: "Twitch だけで配信している分は、タイトルを取れないため出ない。", smTwGo: "Twitch で「{0}」を検索", smByTag: "動画のタグ: {0}", sbNewTip: "空のリストを作る。タイルをここへドラッグすると、それを入れたリストを作る", newListAsk: "新しいリストの名前", icSearch: "検索", icView: "タイルとリストの表示を切り替える", icSort: "並べ替え", icMore: "その他", sNmName: "名前", sNmPf: "TW・YT", sNmTag: "タグ", sNmList: "リスト", sNmOrder: "リストに入れた順", sManual: "手動で並べ替え", sManualEnd: "並べ替えを終了", sManualNote: "つかんで動かすと並びが変わる", mRename: "名前を変更", mColor: "色を変更", lcolDone: "リスト「{0}」の色を変えた", mDelete: "このリストをゴミ箱に移動", mData: "保存・読み込み", pickOut: "リストから外す", tileOpen: "「{0}」の登録を開く", tileGone: "「{0}」をリストから外した（登録は「すべて」に残る）", undo: "元に戻す", outDone: "{0}件をリスト「{1}」から外した", putSrcDone: "リスト「{1}」に {0} を入れた", chCount: "{0}チャンネル", notIn: "このリストには入れていない", introAll: "Twitch と YouTube の配信を、タイルで一覧するツール。見る配信者を自分で登録し、並べ方も自分で決める人に向けて作っている。\nおすすめの配信者や見本のリストは入っていない。使い方は左の列の「ヘルプ」にある。登録と設定は、このブラウザの中だけに保存される。", emptyTrashed: "登録が無い。ゴミ箱に{0}件あり、左の列の「ゴミ箱」から元に戻せる", emptyAll: "登録がまだ無い。上の「＋ 追加」に、配信者の Twitch か YouTube の URL を入れる", emptyList: "このリストは空。「全てのチャンネル」で選んで「リストに入れる…」を使うか、「＋ 追加」で足す", closePane: "閉じる", sideToggle: "サイドバーの表示・非表示", organize: "中身を整理", wallCtl: "表示の設定", looseWall: "未保存の並び", toLight: "ライトにする", verPill: "アップデートがある", verReload: "再読み込み", verGo: "更新", verBusy: "更新中…", verGoTip: "{0} をダウンロードして開き直す。登録と設定はそのまま残る", verFail: "アップデートできなかった。通信を確かめてから、もう一度「更新」を押す", verFailSave: "アップデートをこのブラウザに保存できなかった。配布元を開き、stream_tile.html を入れ替える", verKept: "アップデートはこのブラウザの中にある。置いてあるファイルは {0} のまま。", verBack: "元のバージョンに戻す", abLabel: "このバージョンについて", abNow: "バージョン {0}", abLatest: "最新のバージョンを使っている。", abUnk: "アップデートはまだ確認していない。", abOff: "アップデートの通知は止めてある。", abAuto: "このサイトは自動で新しくなる。", abHas: "バージョン {0} がある。", abAsk: "アップデートを確認", abAsking: "確認中…", abFail: "確認できなかった。通信を確かめてから、もう一度押す。", abNews: "変更点", abAll: "すべてのバージョン（GitHub）", abClose: "閉じる", abNew: "新着", verLater: "後で", verChk: "アップデートを通知", verChkTip: "配布元（GitHub）を1日1回、サイトに置いた場合はこのページ自身を1時間に1回確かめる", verBadge: "アップデート", verNow: "このバージョン：{0}", verHas: "。配布元に {0} がある。", verOpen: "配布元を開く", verHow: "。「更新」はこのブラウザの中だけに効く。ほかのブラウザでも新しくするには、stream_tile.html を入れ替える。登録と設定は残る。", helpLabel: "ヘルプ", toDark: "ダークにする", exAll: "すべて", exSome: "リスト別", exSomeTip: "選んだリストと、その中の名前・配信先だけを入れる。インポートする側では、今あるリストを消さずに足す。設定、APIキー、アイコンは入らない。", expLists: "リスト{0}個をエクスポートした", expListsTag: "リスト{0}個をエクスポートした（タグ・メモは暗号化して同梱）", mText: "配信先を文字で編集", sbOpen: "サイドバーを開く", dataBtn: "保存・読み込み", dpSave: "ファイルにエクスポートする", dpSaveTip: "リスト、「すべて」の名前と配信先、表示の設定を1つのファイルに保存する。別の端末に移すときや、控えを取るときに使う。", dpLoad: "保存したファイルをインポートする", dpLoadTip: "リストと設定は、ファイルの内容に置き換わる。「すべて」の中身は消えず、足りない分が加わる。", dpText: "「{0}」の配信先を文字で編集する", dpTextTip: "空白区切り。書いた順に並び、消した配信先はリストから外れる（「すべて」には残る）。", dpCh: "YouTubeのチャンネル情報を取り直す", dpApplied: "「{0}」に反映した（{1}件）", emptyBtn: "＋ 空のリスト", putList: "リストに入れる…", putDone: "リスト「{0}」に{1}件を入れた", emptyGo: "「すべて」を開く", emptyHint: "配信先が無い。「すべて」で配信先を足し、丸を押して選び、リストに入れる。", rankMain: "メイン", rankSub: "サブ{0}。押すとメインにする（ドラッグで並べ替え）", rankSub2: "サブ。押すとメインにする（ドラッグで並べ替え）", rankPlain: "押すとメインにする（ドラッグで並べ替え）",
       rosterDel: "この登録をゴミ箱に移動", rosterDelAsk: "「{0}」を「すべて」と全リストから削除するか",
       findPh: "検索（名前・ID・タグ）",
       findDel: "この履歴を消す", presetDel: "このリストを削除",
@@ -1579,7 +1607,7 @@
       ivNone: "off", iv30: "30 s", iv60: "60 s", iv180: "3 min", iv600: "10 min",
       byBand: "Group by tag", bandTip: "Shows tiles in groups, in the order of the tag band. A tile with several tags goes with the one that comes first in the band. Your own order is kept; untick to return",
       hideOff: "Hide offline", detect: "Detect by image", language: "Language",
-      zapTip: "Watch mode: pick the tiles to watch large", zapHint: "Click the tiles to watch (up to {0})", zapEnd: "Exit", zapDone: "Done", zapGo: "Close tiles", monBtn: "Watch these {0}", monLive: "Watch the {0} live", monOver: "Watch mode: up to {0}", monBack: "Back to the list", monBackG: "Back", monBtnFile: " (does not play)", monTw: "Twitch is not playing", monFile: "Nothing plays when opened as a local file", monStill: "Click a picture to open that stream's page", monMix: "Twitch stays still: {0}", monMost: "It plays with {0} tiles or fewer", monSmall: "The window is too small (each needs 400×300)", monHost: "It plays when hosted on an https site", monSep: ". ", monAd: "Twitch may show ads",
+      zapTip: "Watch mode: pick the tiles to watch large", zapHint: "Click the tiles to watch (up to {0})", zapEnd: "Exit", zapDone: "Done", zapGo: "Close tiles", monBtn: "Watch these {0}", monLive: "Watch the {0} live", monOver: "Watch mode: up to {0}", monBack: "Back to the list", monBackG: "Back", monBtnFile: " (does not play)", monTw: "Twitch is not playing", monFile: "Nothing plays when opened as a local file", monStill: "Click a picture to open that stream's page", monAlt: "Switch {0} to YouTube to play all", monAltTip: "Switches the tiles whose mark is lit. To switch someone else instead, click the mark on their tile", monAltWhy: "All play if the {0} with the lit mark switch to YouTube", monShutTw: "All play if you close {0} Twitch", monAskT: "Which one to watch", monAskN: "Each Twitch tile needs at least 400×300, so this screen holds {0}. YouTube also plays small.", monAsk0: "Each Twitch tile needs at least 400×300, so none can play on this screen. YouTube also plays small.", monAskH: "Twitch only plays when hosted on an https site.", monAskWait: "Checking who is also live on YouTube…", monAskSame: "All tiles the same size", monAskMix: "Twitch large ({0}), YouTube small ({1})", monAskSw: "Does not fit. Switch {0} more Twitch to YT, or leave them out", monAskLess: "Does not fit. Leave out {0} more Twitch", monAskMany: "Does not fit. Leave some out", monAskGo: "Watch {0}", monAskOff: "Leave out", monAskOn: "Put back", monAltOne: "Use YT", monAltOneTip: "Click to switch only this tile to YouTube", monUnaltOne: "Back to TW", monMix: "Twitch stays still: {0}", monMost: "It plays with {0} tiles or fewer in total", monSmall: "The window is too small (each needs 400×300)", monHost: "It plays when hosted on an https site", monSep: ". ", monAd: "Twitch may show ads",
       ytStill: "Refresh YT as stills", stillTip: "Loads the live YouTube tiles on screen one at a time and stops each on the current scene. Repeats every 5 minutes (or at the Auto refresh interval if that is longer; never if it is off)",
       playAll: "Play all", playAllTip: "Plays the streams on screen, muted: Twitch up to 3 columns, YouTube up to 6. With more columns they stay stills. Tiles scrolled out of view are stopped",
       playFree: "No column limit (no guarantee)", playFreeTip: "Plays whatever the number of columns. Depending on the device and connection, the page may slow down, videos may stall or the browser may crash. Twitch still needs each tile to be at least 400 pixels wide",
@@ -1592,7 +1620,7 @@
       titleFilter: "Title filter", titlePh: "e.g. VCR STORY -clips",
       apiIv: "API interval", ivManual: "manual",
       min5: "5 min", min10: "10 min", min20: "20 min", min30: "30 min", min60: "60 min",
-      exportBtn: "Export", importBtn: "Import",
+      exportBtn: "Export", importBtn: "Import", wipe: "Erase all data", wipeGo: "Erase all", wipeWhat: "Erases {0} entries, {1} lists, {2} items in the trash, and all tags, memos, settings, the API key and images from this browser. The page returns to how it was when first opened.", wipeTip: "This cannot be undone. Export what you want to keep first. Data on other devices and browsers is not affected.", wipeSure: "I understand this cannot be undone",
       withKey: "Include API key (encrypted with a passphrase)",
       clearFail: "Retry missing channels",
       clearFailTip: "Try again only the channels whose handle could not be resolved",
@@ -1627,7 +1655,7 @@
       askRun: "Checking {0}/{1}", askDone: "{0} live", askAt: "Checked at {0}", askBad: "Not checked: ", askRest: "{0} more",
       withPic: "Include entry background images ({0}, up to about {1} MB)", pcolLabel: "Background color", colMore: "Choose a color", colOk: "Use this color", colOpen: "Press to open the eyedropper (arrow keys move it, Enter picks)", colChart: "Open the color picker and choose any color", zoomIn: "Zoom in", zoomOut: "Zoom out", colAt: "Click, or move the mark with the arrow keys (Shift for 10 times as far). Enter to use the color", pcolTip: "Used for this page and for the card in All and Live. A background image goes on top of it on this page. How strong it is on cards is set under Appearance in the sidebar. Exported, like the icon", picSet: "Choose image", picChange: "Change image", picGone: "The image is not in this browser", picTip: "Shown behind this page. You can also drop an image here, or press Ctrl+V with the pointer over this section. Reduced to 960px and about 50 KB, kept in this browser. Exporting All can include it", iconBad: "Could not read that as an image", bgLabel: "Background image", looks: "Appearance", theme: "Theme", themeL: "Light", themeD: "Dark", colLabel: "Color", colTip: "Sets the page color. The sidebar and tiles follow it, and the theme switches to whichever keeps text readable", colDrop: "Eyedropper", colDropTip: "Take a color from anywhere on the screen: click, or press Enter or Space. Arrow keys move it a little, Esc cancels", colClr: "Reset color", glow: "Glow when live", glowTip: "In All, the letters TW and YT glow while live. When off, nothing is fetched to check", tileDim: "Tile transparency", tileDimTip: "Further right lets the screen's background image show through the tiles", colDim: "Card color transparency", colDimTip: "Further right fades the entry background colors on cards in All and Live. At the far right they are gone", lookSame: "Use the same look in lists", lookSameTip: "Applies this theme, color and background to every list. Each list’s own settings are kept", lookSameNote: "Theme, color and background follow All", lookOwn: "Set separately for lists", bgFor: "Apply to", bgForAll: "All lists", bgForOwn: "This list only", bgOwnNone: "No image set for this list", bgGone: "The image for this list is missing. Choose it again", bgDim: "Transparency", bgDimTip: "Further right is fainter", bgPick: "Choose image", bgTip: "Shrunk and kept only in this browser; never exported",
       bgFull: "Not enough browser storage to keep this image",
-      goSite: "Open {0}", toPerson: "Open this entry in All", noVids: "No public videos", moreErr: " (+{0} more)", icAll: "Icons: all", icApi: "Icon from the API", icOwn: "Pasted icon", icNone: "No icon", icTip: "Filter by where the icon comes from", iconFromYT: "Icon from the YouTube channel", kanaPh: "Reading (used for sorting and suggestions)", evPickTip: "Choose which channels this list uses", mgTitle: "Some of this is already here", mgSum: "New: {0} lists, {1} entries", mgHit: "Already here: {0} lists, {1} entries", mgMergeAll: "Merge all", mgMergeAllTip: "Keep yours and add only what is missing", mgSkipAll: "Skip all", mgSkipAllTip: "Keep yours as they are. New ones are still added", mgReplAll: "Replace all", mgReplAllTip: "Use the file. You are asked one by one where something of yours would be lost", mgEach: "Decide for each", mgEachTip: "Go through them one at a time", mgMerge: "Merge", mgMergeTip: "Keep yours and add what is missing. Both memos are kept", mgSkip: "Skip", mgSkipTip: "Keep yours as it is", mgRepl: "Replace", mgReplTip: "Use the file", mgBoth: "Keep both", mgBothTip: "Add the file’s one as “name (2)”", mgBothP: "Keep both", mgBothPTip: "Add the channels you do not have as a separate entry", mgOneL: "The list “{0}” is already here", mgOneP: "“{0}” is already here", mgMine: "Yours", mgFile: "File", mgAll: "Do the same for the other {0}", mgStop: "Cancel", mgNone: "Import cancelled. Nothing was changed", mgUrl: "“{0}” has a different channel in the file. Has it changed?", mgSwap: "Change to the file’s URL", mgSwapTip: "Lists and tags follow to the new URL", mgKeep2: "Keep both", mgKeep2Tip: "Both become channels of this entry", mgStay: "Keep yours", mgStayTip: "The file’s URL is not added", mgTwin: "Same name as “{0}”, but different channels. The same person?", mgSamePr: "Same: add to this entry", mgSamePrTip: "The file’s channels are added to it", mgOther: "Different: add separately", mgOtherTip: "You get a second entry with the same name", mgName: "Name “{0}”", mgSrcs: "{0} channels", mgKana: "reading", mgIcon: "icon", mgMemo: "memo", mgTags: "{0} tags", mgLists: "{0} lists", mgItems: "{0} channels", mgTf: "title filter", mgBg: "background", mgOld: "Imported list", mgDone: "Imported. New: {0} entries, {1} lists", mgDoneM: ". Merged {0}", mgDoneR: ". Replaced {0}", mgDoneB: ". Kept both {0}", mgDoneS: ". Skipped {0}", mgUndone: "Back to before the import", mgUndoAsk: "Changes made after the import will be lost too. Go back to before it?", bulkPh: "Paste URLs, @handles or IDs, or plain text with names and URLs", bulkNamed: ". Read with names: {0}", bulkKept: " ({0} kept the name already saved)", bulkApart: ". Left as separate entries, as you have them: {0}", bulkJoined: ". Joined {0} + groups into one entry each", bulkAdded: "Added {0} entries to All ({1} already there were skipped)", srcUnread: "Could not read the input as a channel", srcBad: "Not a Twitch or YouTube channel, so not added: {0}", srcBadN: " and {0} more", kanaAuto: "Auto: {0} (from the name or @handle; type to override)", allChannels: "All channels", allLinkTip: "Open All channels", rSave: "Save", rSaved: "Saved", pickTip: "Select to make a new list", pickCount: "{0} selected", pickPh: "New list from these (name)", pickAll: "Select all", pickAllTip: "Select everything shown (only the filtered entries while filtering)", pickMake: "Create", pickClear: "Clear selection", pickDup: "A list named \u201c{0}\u201d already exists", arcDup: "A list named \u201c{0}\u201d is in the archive", arcLabel: "Archive", arcTip: "A place for lists you no longer use\nDrag a list here to archive it, drag it out to bring it back", arcIn: "Move to archive", arcOut: "Move out of archive", arcDone: "Moved the list \u201c{0}\u201d to the archive", arcBack: "Moved the list \u201c{0}\u201d out of the archive", arcMark: " (archived)", pickMade: "Made list \u201c{0}\u201d ({1} entries)", pickDel: "Move to trash", pickDelTip: "Remove the selected entries from All and every list, and move them to the trash (Delete key works too; you can restore them)", trashLabel: "Trash", trashed: "Moved {0} entries to the trash (removed from All and every list)", restored: "Restored {0} entries", purged: "Deleted {0} entries permanently", purgeAsk: "Delete {0} entries permanently? This cannot be undone.", restore: "Restore", purge: "Delete permanently", trashNote: "Restoring puts them back at their old place in each list (deleted lists and channels now owned by someone else are not restored)", trashEmpty: "The trash is empty", trashNoList: "No list", rtagLabel: "Streamer profile tags", rtagPh: "Type a tag and press Enter", rtagPut: "Add tag", rtagPutDone: "Tagged {1} entries with \u201c{0}\u201d", rtagNone: "No tag", rtagOffTip: "Remove this tag from this entry", viewTile: "Tile view", viewList: "List view", sortTip: "Sort", sortName: "Sort: name", sortPf: "Sort: TW/YT", rsortTag: "Sort: tag", sortList: "Sort: list", sortDirTip: "Reverse the order", colName: "Name", colKana: "Reading", colPf: "Channels", colTag: "Tags", colList: "Lists", lfAll: "List: all", lfAllN: "All lists", viewTile: "Show as tiles", viewList: "Show as list", lfNone: "In no list", lfTip: "Filter by list", manualBtn: "↕ Reorder", manualTip: "Drag cards to reorder (saved as the list order)", secondHidden: "Hidden: the 1st (star) is live at the same time", backToTiles: "Back to the list", rtagEditTip: "Double-click to rename or color (or use Edit at the right end)", rtagEdTip: "Rename, color, delete, add and reorder the tags of All", rtagHint: "Click to rename or color, × to remove from all entries and delete, drag to reorder", exportTip: "Export settings, channels and All (tags and memos only when encrypted)", importTip: "Load an exported file", emptyPh: "Name of an empty list", emptyMake: "Create empty", emptyTip: "Make an empty list with no entries", emptyMade: "Made an empty list \u201c{0}\u201d", memoLabel: "Memo", sbLists: "Lists", sbNew: "New list", smNew: "New smart list", smNewTip: "Gathers live entries by words in the stream title", smLabel: "Smart lists", smEdit: "Edit smart list", smName: "Name", smWords: "Words", smWordsPh: "e.g. SAVOGE RUST -clips", smTip: "Shows entries live on YouTube whose stream title or video tags contain any of these words. Separate words with spaces; put - before a word to exclude it", smSave: "Save", smDel: "Delete", smCancel: "Cancel", smNoWord: "Enter at least one word", smDup: "A smart list with this name already exists", smGone: "Deleted “{0}”", smNone: "Nothing matching is live right now.", smAsk: "YouTube has not been checked yet. Press “Live now?” at the top.", smTw: "Entries live only on Twitch do not show, because their titles are not available.", smTwGo: "Search Twitch for “{0}”", smByTag: "Video tag: {0}", sbNewTip: "Make an empty list, or drop tiles here to make a list of them", newListAsk: "Name of the new list", icSearch: "Filter", icView: "Switch between tiles and list", icSort: "Sort", icMore: "More", sNmName: "Name", sNmPf: "TW / YT", sNmTag: "Tag", sNmList: "List", sNmOrder: "Order in the list", sManual: "Arrange by hand", sManualEnd: "Done arranging", sManualNote: "Drag to change the order", mRename: "Rename list", mColor: "Change color", lcolDone: "Changed the color of list “{0}”", mDelete: "Move this list to the trash", mData: "Save / load", pickOut: "Remove from list", tileOpen: "Open \u201c{0}\u201d in All", tileGone: "Removed \u201c{0}\u201d from the list (still in All)", undo: "Undo", outDone: "Removed {0} entries from list \u201c{1}\u201d", putSrcDone: "Added {0} to list \u201c{1}\u201d", chCount: "{0} channels", notIn: "Not in this list", introAll: "A tool that shows Twitch and YouTube streams as tiles. It is made for people who register the streamers they watch and arrange them on their own.\nThere are no recommended streamers or sample lists. See Help in the sidebar for how to use it. Entries and settings are stored only in this browser.", emptyAll: "Nothing here yet. Press + Add above and enter a Twitch or YouTube URL", emptyList: "This list is empty. Select entries in All channels and use Add to list, or use + Add", closePane: "Close", sideToggle: "Show or hide the list menu", organize: "Organize this list", wallCtl: "Display settings", looseWall: "Unsaved tiles", toLight: "Light mode", verPill: "A new version of this page is available", verReload: "Reload", verGo: "Update", verBusy: "Updating…", verGoTip: "Download version {0} and reopen. Your channels and settings stay", verFail: "Could not update. Check the connection and press Update again", verFailSave: "Could not save the update in this browser. Open the source and replace stream_tile.html", verKept: "The update is kept in this browser. The file itself is still version {0}. ", verBack: "Go back to the original version", abLabel: "About this version", abNow: "Version {0}", abLatest: "You have the latest version. ", abUnk: "Updates have not been checked yet. ", abOff: "Update notices are turned off. ", abAuto: "This site is updated automatically.", abHas: "Version {0} is available. ", abAsk: "Check for updates", abAsking: "Checking…", abFail: "Could not check. Check the connection and try again. ", abNews: "What changed", abAll: "All versions (GitHub)", abClose: "Close", abNew: "New", verLater: "Later", verChk: "Notify about new versions", verChkTip: "Checks the source on GitHub once a day and, on a website, this page itself once an hour", verBadge: "New", verNow: "This version: {0}", verHas: ". Version {0} is available. ", verOpen: "Open the source", verHow: ". Update affects this browser only. To update every browser, replace stream_tile.html. Your channels and settings stay.", helpLabel: "Help", toDark: "Dark mode", exAll: "Everything", exSome: "Selected lists", exSomeTip: "Only the chosen lists and the names and channels of the entries in them. Importing adds them without removing existing lists. Settings, API key and icons are left out.", expLists: "Exported {0} lists", expListsTag: "Exported {0} lists (tags and memos encrypted)", mText: "Edit channels as text", sbOpen: "Open the list menu", dataBtn: "Save / load", dpSave: "Save to a file", dpSaveTip: "Saves lists, everything in All with their channels, and display settings in one file. Use it to move to another device or keep a backup.", dpLoad: "Load a saved file", dpLoadTip: "Lists and settings are replaced by the file. Entries in All are kept; missing ones are added.", dpText: "Edit channels in \u201c{0}\u201d as text", dpTextTip: "Space-separated, in display order. Removed channels leave the list but stay in All.", dpCh: "Refetch YouTube channel info", dpApplied: "Applied to \u201c{0}\u201d ({1} channels)", emptyBtn: "+ Empty list", putList: "Add to list\u2026", putDone: "Added {1} entries to list \u201c{0}\u201d", emptyGo: "Open All", emptyHint: "No channels yet. Add channels in All, select them with the circles, and put them in a list.", rankMain: "Main", rankSub: "Sub {0}. Click to make it the main (drag to reorder)", rankSub2: "Sub. Click to make it the main (drag to reorder)", rankPlain: "Click to make it the main (drag to reorder)",
+      goSite: "Open {0}", toPerson: "Open this entry in All", noVids: "No public videos", moreErr: " (+{0} more)", icAll: "Icons: all", icApi: "Icon from the API", icOwn: "Pasted icon", icNone: "No icon", icTip: "Filter by where the icon comes from", iconFromYT: "Icon from the YouTube channel", kanaPh: "Reading (used for sorting and suggestions)", evPickTip: "Choose which channels this list uses", mgTitle: "Some of this is already here", mgSum: "New: {0} lists, {1} entries", mgHit: "Already here: {0} lists, {1} entries", mgMergeAll: "Merge all", mgMergeAllTip: "Keep yours and add only what is missing", mgSkipAll: "Skip all", mgSkipAllTip: "Keep yours as they are. New ones are still added", mgReplAll: "Replace all", mgReplAllTip: "Use the file. You are asked one by one where something of yours would be lost", mgEach: "Decide for each", mgEachTip: "Go through them one at a time", mgMerge: "Merge", mgMergeTip: "Keep yours and add what is missing. Both memos are kept", mgSkip: "Skip", mgSkipTip: "Keep yours as it is", mgRepl: "Replace", mgReplTip: "Use the file", mgBoth: "Keep both", mgBothTip: "Add the file’s one as “name (2)”", mgBothP: "Keep both", mgBothPTip: "Add the channels you do not have as a separate entry", mgOneL: "The list “{0}” is already here", mgOneP: "“{0}” is already here", mgMine: "Yours", mgFile: "File", mgAll: "Do the same for the other {0}", mgStop: "Cancel", mgNone: "Import cancelled. Nothing was changed", mgUrl: "“{0}” has a different channel in the file. Has it changed?", mgSwap: "Change to the file’s URL", mgSwapTip: "Lists and tags follow to the new URL", mgKeep2: "Keep both", mgKeep2Tip: "Both become channels of this entry", mgStay: "Keep yours", mgStayTip: "The file’s URL is not added", mgTwin: "Same name as “{0}”, but different channels. The same person?", mgSamePr: "Same: add to this entry", mgSamePrTip: "The file’s channels are added to it", mgOther: "Different: add separately", mgOtherTip: "You get a second entry with the same name", mgName: "Name “{0}”", mgSrcs: "{0} channels", mgKana: "reading", mgIcon: "icon", mgMemo: "memo", mgTags: "{0} tags", mgLists: "{0} lists", mgItems: "{0} channels", mgTf: "title filter", mgBg: "background", mgOld: "Imported list", mgDone: "Imported. New: {0} entries, {1} lists", mgDoneM: ". Merged {0}", mgDoneR: ". Replaced {0}", mgDoneB: ". Kept both {0}", mgDoneS: ". Skipped {0}", mgUndone: "Back to before the import", mgUndoAsk: "Changes made after the import will be lost too. Go back to before it?", bulkPh: "Paste URLs, @handles or IDs, or plain text with names and URLs", bulkNamed: ". Read with names: {0}", bulkKept: " ({0} kept the name already saved)", bulkApart: ". Left as separate entries, as you have them: {0}", bulkJoined: ". Joined {0} + groups into one entry each", bulkAdded: "Added {0} entries to All ({1} already there were skipped)", srcUnread: "Could not read the input as a channel", srcBad: "Not a Twitch or YouTube channel, so not added: {0}", srcBadN: " and {0} more", kanaAuto: "Auto: {0} (from the name or @handle; type to override)", allChannels: "All channels", allLinkTip: "Open All channels", rSave: "Save", rSaved: "Saved", pickTip: "Select to make a new list", pickCount: "{0} selected", pickPh: "New list from these (name)", pickAll: "Select all", pickAllTip: "Select everything shown (only the filtered entries while filtering)", pickMake: "Create", pickClear: "Clear selection", pickDup: "A list named \u201c{0}\u201d already exists", arcDup: "A list named \u201c{0}\u201d is in the archive", arcLabel: "Archive", arcTip: "A place for lists you no longer use\nDrag a list here to archive it, drag it out to bring it back", arcIn: "Move to archive", arcOut: "Move out of archive", arcDone: "Moved the list \u201c{0}\u201d to the archive", arcBack: "Moved the list \u201c{0}\u201d out of the archive", arcMark: " (archived)", pickMade: "Made list \u201c{0}\u201d ({1} entries)", pickDel: "Move to trash", pickDelTip: "Remove the selected entries from All and every list, and move them to the trash (Delete key works too; you can restore them)", trashLabel: "Trash", trashed: "Moved {0} entries to the trash (removed from All and every list)", restored: "Restored {0} entries", purged: "Deleted {0} entries permanently", purgeAsk: "Delete {0} entries permanently? This cannot be undone.", purgeTags: "{0} profile tags that no other entry uses are deleted too.", restore: "Restore", purge: "Delete permanently", trashNote: "Restoring puts them back at their old place in each list (deleted lists and channels now owned by someone else are not restored)", trashEmpty: "The trash is empty", trashNoList: "No list", rtagLabel: "Streamer profile tags", rtagPh: "Type a tag and press Enter", rtagPut: "Add tag", rtagPutDone: "Tagged {1} entries with \u201c{0}\u201d", rtagNone: "No tag", rtagOffTip: "Remove this tag from this entry", viewTile: "Tile view", viewList: "List view", sortTip: "Sort", sortName: "Sort: name", sortPf: "Sort: TW/YT", rsortTag: "Sort: tag", sortList: "Sort: list", sortDirTip: "Reverse the order", colName: "Name", colKana: "Reading", colPf: "Channels", colTag: "Tags", colList: "Lists", lfAll: "List: all", lfAllN: "All lists", viewTile: "Show as tiles", viewList: "Show as list", lfNone: "In no list", lfTip: "Filter by list", manualBtn: "↕ Reorder", manualTip: "Drag cards to reorder (saved as the list order)", secondHidden: "Hidden: the 1st (star) is live at the same time", backToTiles: "Back to the list", rtagEditTip: "Double-click to rename or color (or use Edit at the right end)", rtagEdTip: "Rename, color, delete, add and reorder the tags of All", rtagHint: "Click to rename or color, × to remove from all entries and delete, drag to reorder", exportTip: "Export settings, channels and All (tags and memos only when encrypted)", importTip: "Load an exported file", emptyPh: "Name of an empty list", emptyMake: "Create empty", emptyTip: "Make an empty list with no entries", emptyMade: "Made an empty list \u201c{0}\u201d", memoLabel: "Memo", sbLists: "Lists", sbNew: "New list", smNew: "New smart list", smNewTip: "Gathers live entries by words in the stream title", smLabel: "Smart lists", smEdit: "Edit smart list", smName: "Name", smWords: "Words", smWordsPh: "e.g. SAVOGE RUST -clips", smTip: "Shows entries live on YouTube whose stream title or video tags contain any of these words. Separate words with spaces; put - before a word to exclude it", smSave: "Save", smDel: "Delete", smCancel: "Cancel", smNoWord: "Enter at least one word", smDup: "A smart list with this name already exists", smGone: "Deleted “{0}”", smNone: "Nothing matching is live right now.", smAsk: "YouTube has not been checked yet. Press “Live now?” at the top.", smTw: "Entries live only on Twitch do not show, because their titles are not available.", smTwGo: "Search Twitch for “{0}”", smByTag: "Video tag: {0}", sbNewTip: "Make an empty list, or drop tiles here to make a list of them", newListAsk: "Name of the new list", icSearch: "Filter", icView: "Switch between tiles and list", icSort: "Sort", icMore: "More", sNmName: "Name", sNmPf: "TW / YT", sNmTag: "Tag", sNmList: "List", sNmOrder: "Order in the list", sManual: "Arrange by hand", sManualEnd: "Done arranging", sManualNote: "Drag to change the order", mRename: "Rename list", mColor: "Change color", lcolDone: "Changed the color of list “{0}”", mDelete: "Move this list to the trash", mData: "Save / load", pickOut: "Remove from list", tileOpen: "Open \u201c{0}\u201d in All", tileGone: "Removed \u201c{0}\u201d from the list (still in All)", undo: "Undo", outDone: "Removed {0} entries from list \u201c{1}\u201d", putSrcDone: "Added {0} to list \u201c{1}\u201d", chCount: "{0} channels", notIn: "Not in this list", introAll: "A tool that shows Twitch and YouTube streams as tiles. It is made for people who register the streamers they watch and arrange them on their own.\nThere are no recommended streamers or sample lists. See Help in the sidebar for how to use it. Entries and settings are stored only in this browser.", emptyTrashed: "No entries. {0} are in the trash and can be restored from Trash in the sidebar", emptyAll: "Nothing here yet. Press + Add above and enter a Twitch or YouTube URL", emptyList: "This list is empty. Select entries in All channels and use Add to list, or use + Add", closePane: "Close", sideToggle: "Show or hide the list menu", organize: "Organize this list", wallCtl: "Display settings", looseWall: "Unsaved tiles", toLight: "Light mode", verPill: "A new version of this page is available", verReload: "Reload", verGo: "Update", verBusy: "Updating…", verGoTip: "Download version {0} and reopen. Your channels and settings stay", verFail: "Could not update. Check the connection and press Update again", verFailSave: "Could not save the update in this browser. Open the source and replace stream_tile.html", verKept: "The update is kept in this browser. The file itself is still version {0}. ", verBack: "Go back to the original version", abLabel: "About this version", abNow: "Version {0}", abLatest: "You have the latest version. ", abUnk: "Updates have not been checked yet. ", abOff: "Update notices are turned off. ", abAuto: "This site is updated automatically.", abHas: "Version {0} is available. ", abAsk: "Check for updates", abAsking: "Checking…", abFail: "Could not check. Check the connection and try again. ", abNews: "What changed", abAll: "All versions (GitHub)", abClose: "Close", abNew: "New", verLater: "Later", verChk: "Notify about new versions", verChkTip: "Checks the source on GitHub once a day and, on a website, this page itself once an hour", verBadge: "New", verNow: "This version: {0}", verHas: ". Version {0} is available. ", verOpen: "Open the source", verHow: ". Update affects this browser only. To update every browser, replace stream_tile.html. Your channels and settings stay.", helpLabel: "Help", toDark: "Dark mode", exAll: "Everything", exSome: "Selected lists", exSomeTip: "Only the chosen lists and the names and channels of the entries in them. Importing adds them without removing existing lists. Settings, API key and icons are left out.", expLists: "Exported {0} lists", expListsTag: "Exported {0} lists (tags and memos encrypted)", mText: "Edit channels as text", sbOpen: "Open the list menu", dataBtn: "Save / load", dpSave: "Save to a file", dpSaveTip: "Saves lists, everything in All with their channels, and display settings in one file. Use it to move to another device or keep a backup.", dpLoad: "Load a saved file", dpLoadTip: "Lists and settings are replaced by the file. Entries in All are kept; missing ones are added.", dpText: "Edit channels in \u201c{0}\u201d as text", dpTextTip: "Space-separated, in display order. Removed channels leave the list but stay in All.", dpCh: "Refetch YouTube channel info", dpApplied: "Applied to \u201c{0}\u201d ({1} channels)", emptyBtn: "+ Empty list", putList: "Add to list\u2026", putDone: "Added {1} entries to list \u201c{0}\u201d", emptyGo: "Open All", emptyHint: "No channels yet. Add channels in All, select them with the circles, and put them in a list.", rankMain: "Main", rankSub: "Sub {0}. Click to make it the main (drag to reorder)", rankSub2: "Sub. Click to make it the main (drag to reorder)", rankPlain: "Click to make it the main (drag to reorder)",
       rosterDel: "Move this entry to the trash", rosterDelAsk: "Delete \"{0}\" from All and from every list?",
       findPh: "Search (name, ID or tag)",
       findDel: "Delete this entry", presetDel: "Delete this list",
@@ -2129,11 +2157,12 @@
   var FREEZE_OLD = 60000;            // これより古い静止画は、もう一度カーソルを乗せた時に読み直す
 
   function embedUrl(tile, mode) {
-    if (tile.dataset.p === "tw")                     // Twitch は、大きさの足りるタイルだけで再生する（twSync、playTick）
+    if (tile.alt && mode !== "live") return "";
+    if (isTw(tile))                     // Twitch は、大きさの足りるタイルだけで再生する（twSync、playTick）
       return mode === "live" && tile.twOk ? "https://player.twitch.tv/?channel=" + encodeURIComponent(tile.dataset.id) + "&parent=" + encodeURIComponent(location.hostname) + "&autoplay=true&muted=true" : "";
     var q = "enablejsapi=1&autoplay=1&mute=1&playsinline=1&controls=" +
             (mode === "live" ? "1" : "0");
-    var v = tile.dataset.p === "yt" ? tile.dataset.id : tile.dataset.vid;
+    var v = tile.alt || (tile.dataset.p === "yt" ? tile.dataset.id : tile.dataset.vid);
     if (v) return YTE + encodeURIComponent(v) + "?" + q;
     var c = chCache[tile.dataset.id];   // 配信中の動画IDが未取得ならチャンネル指定
     if (c && c.cid) return YTE + "live_stream?channel=" + encodeURIComponent(c.cid) + "&" + q;
@@ -2197,7 +2226,7 @@
     var box = tile.querySelector(".media") || tile;
     box.insertBefore(f, box.firstChild);
     mark(tile);
-    if (tile.dataset.p === "tw") return;   // 映り始めた合図は来ないので、すぐ枠を見せる
+    if (isTw(tile)) return;   // 映り始めた合図は来ないので、すぐ枠を見せる
     if (mode !== "freeze") {               // 再生のみ。自動再生が効かない場合に備えて命令も送る
       var hi = function () { post(f, { event: "listening", id: 1, channel: "widget" }); };
       f.addEventListener("load", hi);
@@ -2222,7 +2251,7 @@
   var WARM_MAX = 15000;
   // 一度に多く読み込むと、映り始めるまで WARM_MAX より長くかかり、黒い枠が見える。待っている枠が多い時は、その数だけ秒を足す（足すのは30秒まで）
   function warmLate(tile, f) {
-    var n = el.wall.querySelectorAll("iframe.warm").length;
+    var n = document.querySelectorAll("#wall iframe.warm, #monwall iframe.warm").length;
     if (n < 4) { warmed(tile, f); return; }
     tile.failT = setTimeout(function () { warmed(tile, f); }, Math.min(n, 30) * 1000);
   }
@@ -2304,7 +2333,7 @@
     var bad = d.event === "onError" || d.event === "onAutoplayBlocked";      // 再生できない時は、YouTube の案内を見せる
     var ct = d.event === "infoDelivery" && d.info ? d.info.currentTime : null;
     if (!bad && (st === null || isNaN(st)) && typeof ct !== "number") return;
-    var fs = el.wall.querySelectorAll("iframe");
+    var fs = document.querySelectorAll("#wall iframe, #monwall iframe");
     for (var i = 0; i < fs.length; i++) {
       if (fs[i].contentWindow !== e.source) continue;
       var tile = fs[i].closest(".tile"), f = fs[i];
@@ -2453,7 +2482,71 @@
   }
   // Twitch のプレーヤーは、置いているサイトの名前と https が要る。手元のファイルでは動かない
   var TW_HOST = location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  function isTw(t) { return t.dataset.p === "tw"; }
+  function isTw(t) { return t.dataset.p === "tw" && !t.alt; }      // alt = 鑑賞モードの間だけ、代わりに再生する YouTube の動画ID
+  function ytNow(it) {                         // その配信先で、いま配信中の動画ID。わからない時と、調べてから時間がたった時は空文字
+    var m = it.p !== "tw" && apiMemo[key(it)];
+    return m && Date.now() - m.t < askGap() ? it.p === "yt" ? m.ytlive === "1" ? it.k : "" : m.vid || "" : "";
+  }
+  function altVid(t, ts) {                     // 同じ人の YouTube の配信。もう並んでいる動画は出さない
+    var o = ownerOf(tkey(t)), v = o ? o.srcs.map(ytNow).filter(Boolean)[0] : "";
+    return v && !ts.some(function (x) { return x !== t && (x.alt || (x.dataset.p === "yt" ? x.dataset.id : x.dataset.vid)) === v; }) ? v : "";
+  }
+  function altOff(t) { if (!t.alt) return; drop(t); t.alt = ""; t.classList.remove("alt"); }
+  function altOn(t, ts) {
+    var v = altVid(t, ts); if (!v) return;
+    drop(t); t.alt = v; t.classList.add("alt"); t.monPlay = true; play(t, "live");
+  }
+  function altChip(t, text, tip, fn) {         // タイルの下の段の印。押すと1枚だけ切り替える
+    var bar = t.querySelector(".tagbar"), b = bar && bar.querySelector(".altb");
+    if (!text) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "altb"; bar.insertBefore(b, bar.querySelector(".tag").nextSibling); }
+    if (b.textContent !== text) b.textContent = text;
+    b.title = tip; b.onclick = function (e) { e.stopPropagation(); fn(); monSync(); };
+  }
+  var altAsked = false;
+  function altAsk(ts, cb) {                        // まだ調べていない分だけ、開くたびに1回調べる
+    if (altAsked || !el.apikey.value.trim() || stopped() || ask.run) return false;
+    altAsked = true;
+    var due = [];
+    ts.filter(isTw).forEach(function (t) {
+      var o = ownerOf(tkey(t));
+      if (o) o.srcs.forEach(function (it) { var m = apiMemo[key(it)]; if (it.p !== "tw" && !(m && Date.now() - m.t < askGap())) due.push(it); });
+    });
+    if (!due.length) return false;
+    var fin = cb || monSync; askYT(due).then(function () { save(); fin(); }, fin);
+    return true;
+  }
+  // Twitch t 枚と YouTube y 枚。Twitch を1枚 400×300 以上で上に並べ、残りの高さに YouTube を入れる。入らなければ null
+  function monMix(t, y, W, H, bar) {
+    var G = 6, c = Math.min(t, Math.floor((W - G) / (402 + G))); if (c < 1) return null;
+    var w = Math.floor(Math.min((W - G * (c + 1)) / c, 536)), left = H - Math.ceil(t / c) * (302 + bar + G) - G;
+    if (!y) return left < 0 ? null : { w: w, tw: w, c: c, c2: c, mix: true };
+    var q = left > 0 ? monFit(y, W, left, bar, false) : null;
+    if (!q || q.w < 200) return null;
+    var z = Math.min(q.w, w); return { w: z, tw: w, c: Math.min(y, Math.floor((W + G) / (z + G))), c2: c, mix: true };      // c は、折り返しで実際に横に並ぶ数
+  }
+  function monPlan(t, y, W, H, bar) { return !t ? monFit(y, W, H, bar, false) : monFit(t + y, W, H, bar, true) || monMix(t, y, W, H, bar); }
+  // 下の段には案を1つだけ出す。切り替えで済むなら、足りる最小の枚数を切り替えるボタン。hint = その対象
+  function altBtn(ts, on, fits) {
+    var bar = el.hiddenbar, off = location.protocol === "file:" || zap, tw = ts.filter(isTw).length, y = ts.length - tw, hint = [];
+    var c = off ? [] : ts.filter(function (t) { return isTw(t) && altVid(t, ts); });
+    if (!on) for (var k = 1; k <= c.length && !hint.length; k++) if (k === tw || TW_HOST && fits(tw - k, y + k)) hint = c.slice(-k);      // 先に選んだ人を Twitch のまま残す
+    var b = bar.querySelector(".balt"), text = hint.length ? F("monAlt", hint.length) : "";
+    if (!text) { if (b) b.remove(); }
+    else {
+      if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "bctl balt bmain"; bar.insertBefore(b, bar.querySelector(".montw, .hlabel, .hall")); }
+      if (b.textContent !== text) b.textContent = text;
+      b.title = T("monAltTip");
+      b.onclick = function () { hint.forEach(function (t) { altOn(t, ts); }); monSync(); };
+    }
+    ts.forEach(function (t) {
+      if (t.alt) altChip(t, !off && fits(tw + 1, y - 1) && TW_HOST ? T("monUnaltOne") : "", "", function () { altOff(t); });
+      else altChip(t, c.indexOf(t) >= 0 && (!on || fits(tw - 1, y + 1)) ? T("monAltOne") : "", T("monAltOneTip"), function () { altOn(t, ts); });
+      var m = t.querySelector(".altb"); if (m && m.classList.contains("hint") !== (hint.indexOf(t) >= 0)) m.classList.toggle("hint");
+    });
+    if (!on && tw) altAsk(ts);
+    return hint.length;
+  }
   function monLabel() {
     return F("monBtn", picks().length) + (location.protocol === "file:" ? T("monBtnFile") : "");
   }
@@ -2467,9 +2560,9 @@
     }
     return best;
   }
-  function monNote(ts, on, most) {
+  function monNote(ts, on, most, less, sw) {
     var n = document.getElementById("monnote"), bar = el.hiddenbar, file = location.protocol === "file:", tw = ts.filter(isTw).length;
-    var why = !tw || on ? "" : !TW_HOST ? T("monHost") : most ? F("monMost", most) : T("monSmall");
+    var why = !tw || on ? "" : sw ? F("monAltWhy", sw) : !TW_HOST ? T("monHost") : less ? F("monShutTw", less) : most ? F("monMost", most) : T("monSmall");
     var big = file ? T("monFile") : tw === ts.length && why ? T("monTw") : "", sub = big && (file ? "" : why + T("monSep")) + T("monStill");
     if (n.dataset.m !== big + sub) {
       n.dataset.m = big + sub; n.textContent = "";
@@ -2477,7 +2570,7 @@
     }
     n.hidden = !big;
     document.body.style.setProperty("--nt", n.offsetHeight + "px");
-    var x = big || !tw ? "" : on ? T("monAd") : F("monMix", tw) + T("monSep") + why, c = bar.querySelector(".montw");      // 再生中は広告が出る旨、混ざっていて再生できない時はそのわけを、下の段に出す
+    var x = big || !tw || sw ? "" : on ? T("monAd") : F("monMix", tw) + T("monSep") + why, c = bar.querySelector(".montw");      // 再生中は広告が出る旨、混ざっていて再生できない時はそのわけを、下の段に出す
     if (!x) { if (c) c.remove(); return n.offsetHeight; }
     if (!c) { c = document.createElement("span"); bar.insertBefore(c, bar.querySelector(".hlabel, .hall")); }
     var k = "montw" + (on ? "" : " warn");
@@ -2510,6 +2603,7 @@
     ps.forEach(function (t) { add("bpick", (ownerOf(tkey(t)) || {}).name || t.dataset.id, function () { monPick(t); }); });      // 画面の外にある分も、ここで外せる
   }
   function monAdd(t) {
+    if (t.want) { t.alt = t.want; t.want = ""; t.classList.add("alt"); }
     t.classList.add("big");
     if (location.protocol !== "file:" && t.dataset.mode !== "live" && !isTw(t) && embedUrl(t, "live")) {      // Twitch は大きさが決まってから twSync で。手元のファイルでは再生できないので、静止画のまま大きくする
        play(t, "live"); t.monPlay = true; }      // 開いた時に再生し、閉じる時に止める。▶ で始めた分はそのまま
@@ -2522,18 +2616,84 @@
     var box = monBox(), ts = monTiles().filter(function (t) { return t.classList.contains("big"); }), n = ts.length;
     if (!n) { monClose(); return; }
     var W = document.documentElement.clientWidth, H = window.innerHeight - el.hiddenbar.offsetHeight, bar = ts[0].querySelector(".tagbar").offsetHeight + 2;
-    var tw = ts.some(isTw), q = tw && TW_HOST ? monFit(n, W, H, bar, true) : null, on = !!q, most = 0;
-    if (tw && TW_HOST && !on) for (var i = n - 1; i > 0 && !most; i--) if (monFit(i, W, H, bar, true)) most = i;      // 何枚まで減らせば再生できるか
+    var tw = ts.some(isTw), nt0 = ts.filter(isTw).length, fits = function (t, y) { return monPlan(t, y, W, H, bar); };
+    var q = tw && TW_HOST ? fits(nt0, n - nt0) : null, on = !!q, most = 0, less = 0;
+    if (tw && TW_HOST && !on) {
+      for (var i = n - 1; i > 0 && !most; i--) if (monFit(i, W, H, bar, true)) most = i;      // 何枚まで減らせば再生できるか
+      for (var j = 1; j < nt0 && !less; j++) if (fits(nt0 - j, n - nt0)) less = j;            // Twitch だけを減らして済む時は、その枚数
+    }
     if (!on) twSync(ts, false);
-    var nt = monNote(ts, on, most);
+    var sw = altBtn(ts, on, fits), nt = monNote(ts, on, most, less, sw);
     q = q || monFit(n, W, H - nt, bar, false);
-    box.classList.toggle("tall", q.tall);
+    box.classList.toggle("tall", !!q.tall); box.classList.toggle("mix", !!q.mix); if (q.mix) box.style.setProperty("--tw", q.tw + "px");
     box.style.setProperty("--mc", q.c);
     box.style.setProperty("--mw", Math.max(q.w, Math.min(200, W - 12)) + "px");
     if (on) twSync(ts, true);
   }
+  // 開く前の小窓。Twitch の大きさと枚数の制約を断り、両方で配信中の人をどちらで見るか決める。全部が同じ大きさで動く時は出さない
+  var altPref = bare();                        // 前に選んだ方。ページを閉じるまで覚える
+  function monAsk(ts, go) {
+    var d = document.getElementById("smdlg"), f = mk("form"), h = mk("h2", "", T("monAskT")), note = mk("p", "mnote"), wait = mk("p", "mwait"), box = mk("div", "mrows"), pre = mk("div", "mpre"), say = mk("p", "msay"), end = mk("div", "end"), no = mk("button", "", T("smCancel")), ok = mk("button", "mgo"), touched = false;
+    var W = document.documentElement.clientWidth, H = window.innerHeight - (window.matchMedia("(any-pointer: coarse)").matches ? 52 : 40);
+    var bar = Math.max.apply(null, ts.map(function (t) { return t.querySelector(".tagbar").offsetHeight; }).concat(22)) + 2;
+    var fits = function (t, y) { return t && !TW_HOST ? null : monPlan(t, y, W, H, bar); };
+    var rows = ts.map(function (t) { return { t: t, tw: t.dataset.p === "tw", yt: "", use: t.dataset.p === "tw" ? "tw" : "yt", on: true }; });
+    var n = function (k) { return rows.filter(function (x) { return x.on && x.use === k; }).length; };
+    var fill = function () {                   // 既定：前に選んだ方。入らなければ、後ろの人から足りる分だけ YT にする
+      rows.forEach(function (x) { if (!x.tw) return; x.yt = altVid(x.t, ts); if (!touched) x.use = x.yt && (altPref[tkey(x.t)] || (x.t.want ? "yt" : "tw")) === "yt" ? "yt" : "tw"; });
+      if (touched) return;
+      for (var i = rows.length - 1; i >= 0 && !fits(n("tw"), n("yt")); i--) if (rows[i].yt) rows[i].use = "yt";
+    };
+    var paint = function () {
+      var a = n("tw"), y = n("yt"), p = a + y ? fits(a, y) : null, j, sw = 0, less = 0, max = 0;
+      for (j = 1; j <= MON_MAX; j++) if (fits(j, 0)) max = j;
+      for (j = a; j > 0; j--) { if (fits(a - j, y + j)) sw = j; if (a - j + y && fits(a - j, y)) less = j; }
+      note.textContent = !TW_HOST ? T("monAskH") : max ? F("monAskN", max) : T("monAsk0");
+      box.textContent = "";
+      rows.forEach(function (x) {
+        var o = ownerOf(tkey(x.t)), ic = o && personIcon(o), li = mk("div", "mrow" + (x.on ? "" : " off")), nm = mk("span", "mnm"), sg = mk("span", "msg"), cut = mk("button", "mcut", T(x.on ? "monAskOff" : "monAskOn"));
+        if (ic) { var im = mk("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = ic; nm.appendChild(im); }
+        nm.appendChild(mk("span", "", (o || {}).name || x.t.dataset.id)); li.appendChild(nm);
+        [["tw", "TW", x.tw], ["yt", "YT", !x.tw || x.yt]].forEach(function (k) {
+          var b = mk("button", k[0], k[1]); b.type = "button"; b.disabled = !k[2] || !x.on;
+          if (!k[2]) b.classList.add("none");
+          b.setAttribute("aria-pressed", x.use === k[0] ? "true" : "false");
+          b.onclick = function () { touched = true; x.use = k[0]; paint(); };
+          sg.appendChild(b);
+        });
+        cut.type = "button"; cut.onclick = function () { touched = true; x.on = !x.on; paint(); };
+        li.appendChild(sg); li.appendChild(cut); box.appendChild(li);
+      });
+      pre.textContent = ""; pre.style.aspectRatio = W + " / " + H; pre.classList.toggle("bad", !p);
+      if (p) {                                 // 並び方の小さな見取り図
+        var G = 6, use = rows.filter(function (x) { return x.on; }), at = [], put = function (list, c, w, hh, top) {
+          list.forEach(function (x, i) { var k = Math.floor(i / c), m = p.mix ? Math.min(c, list.length - k * c) : c; at.push([x, (W - m * w - (m - 1) * G) / 2 + i % c * (w + G), top + k * (hh + bar + G), w, hh + bar]); });
+          return Math.ceil(list.length / c) * (hh + bar + G);
+        }, tall = p.tall ? 300 : p.w * 9 / 16, y0 = 0;
+        if (p.mix) { y0 = put(use.filter(function (x) { return x.use === "tw"; }), p.c2, p.tw, 300, 0); y0 += put(use.filter(function (x) { return x.use === "yt"; }), p.c, p.w, p.w * 9 / 16, y0); }
+        else y0 = put(use, p.c, p.w, tall, 0);
+        at.forEach(function (q) { var b = mk("span", q[0].use, q[0].use.toUpperCase()); b.style.cssText = "left:" + q[1] / W * 100 + "%;top:" + (q[2] + (H - y0 + G) / 2) / H * 100 + "%;width:" + q[3] / W * 100 + "%;height:" + q[4] / H * 100 + "%"; pre.appendChild(b); });
+      }
+      say.textContent = p ? p.mix && y ? F("monAskMix", a, y) : T("monAskSame") : !(a + y) ? "" : sw && rows.filter(function (x) { return x.on && x.use === "tw" && x.yt; }).length >= sw ? F("monAskSw", sw) : less ? F("monAskLess", less) : T("monAskMany");
+      say.classList.toggle("bad", !p);
+      ok.textContent = F("monAskGo", a + y); ok.disabled = !p;
+    };
+    h.id = "smtitle"; d.textContent = ""; no.type = "button"; ok.type = "submit";
+    [h, note, box, wait, pre, say, end].forEach(function (x) { f.appendChild(x); }); end.appendChild(no); end.appendChild(ok);
+    no.onclick = function () { d.close(); };
+    f.onsubmit = function (e) {
+      e.preventDefault(); if (ok.disabled) return;
+      d.close();
+      rows.forEach(function (x) { if (x.tw) { x.t.want = x.use === "yt" ? x.yt : ""; if (x.yt) altPref[tkey(x.t)] = x.use; } });
+      go(rows.filter(function (x) { return x.on; }).map(function (x) { return x.t; }));
+    };
+    d.onkeydown = function (e) { e.stopPropagation(); };
+    d.appendChild(f); fill(); paint();
+    altAsked = false; wait.textContent = altAsk(ts, function () { wait.textContent = ""; if (d.open && f.isConnected) { fill(); paint(); } }) ? T("monAskWait") : "";
+    d.showModal(); (ok.disabled ? no : ok).focus({ preventScroll: true }); d.scrollTop = 0;
+  }
   function guestTile(pr) {                     // 登録1件分。配信中の配信先を1つ、画面と名前だけのタイルにする
-    var it = liveSrc(pr), m = apiMemo[key(it)] || {}, t = mk("div", "tile " + it.p), md = mk("div", "media"), a = mk("a"), i = mk("img"), bar = mk("div", "tagbar"), w = mk("span", "who"), nw = mk("span", "nmw"), tk = mk("span", "tk"), ic = personIcon(pr);
+    var it = pr.srcs.filter(function (x) { return x.p === "tw" && liveOn(x); })[0] || liveSrc(pr), m = apiMemo[key(it)] || {}, t = mk("div", "tile " + it.p), md = mk("div", "media"), a = mk("a"), i = mk("img"), bar = mk("div", "tagbar"), w = mk("span", "who"), nw = mk("span", "nmw"), tk = mk("span", "tk"), ic = personIcon(pr);
     t.dataset.p = it.p; t.dataset.id = it.k; if (it.p === "ytc" && m.vid) t.dataset.vid = m.vid;
     a.href = it.p === "ytc" && m.vid ? "https://www.youtube.com/watch?v=" + m.vid : linkOf(it); a.target = "_blank"; a.rel = "noopener noreferrer"; a.draggable = false;
     i.alt = ""; i.referrerPolicy = "no-referrer"; i.src = shotSrc(it); a.appendChild(i); md.appendChild(a); t.appendChild(md);
@@ -2545,6 +2705,13 @@
   function monOpen(prs) {
     var gs = Array.isArray(prs) ? prs.filter(liveSrc).map(guestTile) : null, ts = gs || picks();
     if (mon || !ts.length || ts.length > MON_MAX) return;
+    ts.forEach(function (t) { t.want = ""; });
+    if (gs) ts.forEach(function (t) { var o = ownerOf(tkey(t)); if (isTw(t) && o && liveSrc(o).p !== "tw") t.want = altVid(t, ts); });
+    var tw = ts.filter(function (t) { return isTw(t) && !t.want; }).length, W = document.documentElement.clientWidth, H = window.innerHeight - (window.matchMedia("(any-pointer: coarse)").matches ? 52 : 40);
+    if (tw && location.protocol !== "file:" && !(TW_HOST && monFit(ts.length, W, H, Math.max(24, ts[0].querySelector(".tagbar").offsetHeight + 2), true))) monAsk(ts, function (x) { monGo(gs && x, x); });
+    else { altAsked = false; monGo(gs, ts); }
+  }
+  function monGo(gs, ts) {
     stopBack(); monY = window.scrollY; monZap = true; setZap(false); mon = true;
     if (gs) { guest = { hidden: hidden }; hidden = {}; gs.forEach(function (t) { monWall.appendChild(t); }); document.body.classList.add("guest"); el.roster.inert = true; tickWall(); }
          // 先に「しまう」を終える。逆にすると、まだ大きいタイルが無いので閉じる処理が走る
@@ -2561,7 +2728,7 @@
     zaps = Object.create(null);
     document.body.classList.remove("mon");
     monTiles().forEach(function (t) {
-      t.classList.remove("big");
+      t.classList.remove("big"); altOff(t); altChip(t);
       t.twOk = false;
       if (t.monPlay && (isTw(t) || !t.classList.contains("pin") && !el.playall.checked)) drop(t);
       t.monPlay = false;
@@ -2961,6 +3128,41 @@
     };
     d.onkeydown = function (e) { e.stopPropagation(); };
     d.appendChild(f); d.showModal(); qi.focus();
+  }
+  // このブラウザにある stream tile のデータを全て消し、初めて開いた時の状態に戻す。同じ場所にある、ほかのページのデータには触れない
+  function wipeNow() {
+    var ours = function (st) { try { Object.keys(st).forEach(function (k) { if (k.indexOf(KEY) === 0) st.removeItem(k); }); } catch (e) {} };
+    var empty = function (name) { return new Promise(function (ok) {
+      try {
+        var q = indexedDB.open(name);
+        q.onerror = ok;
+        q.onsuccess = function () {
+          var db = q.result, ns = Array.prototype.slice.call(db.objectStoreNames), t;
+          if (!ns.length) { db.close(); return ok(); }
+          t = db.transaction(ns, "readwrite"); ns.forEach(function (n) { t.objectStore(n).clear(); });
+          t.oncomplete = t.onabort = t.onerror = function () { db.close(); ok(); };
+        };
+      } catch (e) { ok(); }
+    }); };
+    Storage.prototype.setItem = function () {};      // 閉じる時などの保存で、書き戻さない
+    return Promise.race([Promise.all([empty(BG_KEY), empty(APP_KEY)]), new Promise(function (ok) { setTimeout(ok, 4000); })]).then(function () { ours(localStorage); ours(sessionStorage); location.reload(); });
+  }
+  window.addEventListener("storage", function (e) {      // 別のタブで全て消した時は、このタブが書き戻さないよう開き直す
+    if (e.key === KEY && e.oldValue && e.newValue === null) { Storage.prototype.setItem = function () {}; location.reload(); }
+  });
+  function wipeAsk() {
+    var d = document.getElementById("smdlg"), f = mk("form"), h = mk("h2", "", T("wipe")), end = mk("div", "end"), lb = mk("label", "wsure"), ck = mk("input"), del = mk("button", "del", T("wipeGo")), no = mk("button", "", T("smCancel")), ex = mk("button", "", T("exportBtn"));
+    h.id = "smtitle"; d.textContent = ""; f.appendChild(h);
+    f.appendChild(mk("p", "", F("wipeWhat", roster.length, presets.length, trash.length + ltrash.length))); f.appendChild(mk("p", "", T("wipeTip")));
+    ck.type = "checkbox"; lb.appendChild(ck); lb.appendChild(mk("span", "", T("wipeSure"))); f.appendChild(lb);
+    del.type = no.type = ex.type = "button"; del.disabled = true;
+    ck.onchange = function () { del.disabled = !ck.checked; };
+    no.onclick = function () { d.close(); }; ex.onclick = function () { d.close(); openPane("export"); };
+    del.onclick = function () { del.disabled = no.disabled = ex.disabled = ck.disabled = true; wipeNow(); };
+    [del, ex, no].forEach(function (b) { end.appendChild(b); }); f.appendChild(end);
+    f.onsubmit = function (e) { e.preventDefault(); };
+    d.onkeydown = function (e) { e.stopPropagation(); };
+    d.appendChild(f); d.showModal(); no.focus();
   }
   function smPaint(note, undo) {
     if (el.roster.hidden) { paintWallSide(); if (note) msgRaw(note); return; }
@@ -5904,8 +6106,20 @@
     rNote = F("restored", n) + (joined ? F("restJoin", joined) : "");
     save(); fillPresets(); paintRoster();
   }
+  function rtagsIn(prs) {                      // 登録に付いているタグの名前
+    var m = Object.create(null);
+    prs.forEach(function (pr) { ((pr && pr.rtags) || []).forEach(function (n) { m[n] = 1; }); });
+    return m;
+  }
+  function trashOnlyTag(t) {                   // ゴミ箱の登録だけに付いているタグか。まだ誰にも付けていないタグは含めない
+    return !rtagsIn(roster)[t] && !!rtagsIn(trash.map(function (x) { return x.pr; }))[t];
+  }
   function purgeTrash(ts) {
-    if (!ts.length || !confirm(F("purgeAsk", ts.length))) return;
+    var rest = trash.filter(function (x) { return ts.indexOf(x) < 0; }), gone = rtagsIn(ts.map(function (x) { return x.pr; })), keep = rtagsIn(roster.concat(rest.map(function (x) { return x.pr; })));
+    var none = !roster.length && !rest.length, dead = rtagList.filter(function (t) { return none || (gone[t] && !keep[t]); });      // 登録が1つも無くなる時は、残りのタグも消す
+    if (!ts.length || !confirm(F("purgeAsk", ts.length) + (dead.length ? "\n" + F("purgeTags", dead.length) : ""))) return;
+    rtagList = rtagList.filter(function (t) { return dead.indexOf(t) < 0; });
+    dead.forEach(function (t) { delete rtagCol[t]; if (rTagF === t) rTagF = ""; });
     trash = trash.filter(function (x) { return ts.indexOf(x) < 0; });
     ltrash = ltrash.filter(function (x) { return ts.indexOf(x) < 0; });
     ts.forEach(function (t) { delete tPick[tId(t)]; });
@@ -7113,7 +7327,7 @@
       "<h3>スマートリスト</h3>",
       "<p>左の列の下の方にある「新しいスマートリスト」に、ゲームや企画の名前を入れると、YouTube で配信中の登録のうち、配信のタイトルか動画のタグにその言葉がある分だけが並ぶ。言葉は空白で区切り、どれか1つに当たれば出る。「-切り抜き」のように - を付けた言葉がタイトルにある分は除く。大文字と小文字、全角と半角、ひらがなとカタカナは区別しない</p><p>中身は「配信中？」で調べた結果から選ぶため、API の使用は増えない。Twitch はタイトルを取れず、Twitch だけで配信している分は出ない。名前と言葉の変更、削除は、名前の右の「⋮」から行う。「すべて」のエクスポートに入り、暗号化はしない</p>",
       "<h3>鑑賞モード</h3>",
-      "<p>リストの上の、映写機のボタンを押してから、見たいタイルを9枚まで押して選ぶ。もう一度押すか、下の段の名前を押すと外れる。「選んだN枚を鑑賞モードで見る」を押すと、選んだタイルが画面いっぱいに並び、再生が始まる。「窓を閉じる」を押すと、見ている途中でタイルを減らせる。「リストに戻る」、Esc キー、端末の「戻る」で、選んだまま元に戻る。「終了」を押すと、選んだ印が消える。「配信中」や「すべて」でも、登録を選ぶと上の段に同じボタンが出て、選んだうちの配信中の分を見られる。音は、動画の中の音量ボタンで出す。Twitch は、1枚に 400×300 ピクセル以上の大きさが取れる時だけ再生される。足りない時は、何枚まで減らせばよいかを画面に出す。Twitch の再生中は、Twitch の広告が出ることがある。同じブラウザで Twitch にログインしていて、広告なしで見られるチャンネルなら、ここでも出ないとされている。スマホでは、Twitch の再生ボタンを1枚ずつ押す。手元のファイル（file://）で開いた場合は、YouTube も Twitch も静止画のままとなる。</p>",
+      "<p>リストの上の、映写機のボタンを押してから、見たいタイルを9枚まで押して選ぶ。もう一度押すか、下の段の名前を押すと外れる。「選んだN枚を鑑賞モードで見る」を押すと、選んだタイルが画面いっぱいに並び、再生が始まる。「窓を閉じる」を押すと、見ている途中でタイルを減らせる。「リストに戻る」、Esc キー、端末の「戻る」で、選んだまま元に戻る。「終了」を押すと、選んだ印が消える。「配信中」や「すべて」でも、登録を選ぶと上の段に同じボタンが出て、選んだうちの配信中の分を見られる。音は、動画の中の音量ボタンで出す。Twitch は、1枚に 400×300 ピクセル以上の大きさが取れる時だけ再生される。選んだ枚数を同じ大きさで並べると足りない時は、開く前に「どちらで見るか」の小窓が出て、その画面に入る Twitch の枚数を示す。両方で配信中の人は TW か YT を選び、Twitch は大きく、YouTube は小さく並ぶ。入り切らない分は「外す」。YouTube でも配信中かをまだ調べていない人は、この時に API で調べる。Twitch の再生中は、Twitch の広告が出ることがある。同じブラウザで Twitch にログインしていて、広告なしで見られるチャンネルなら、ここでも出ないとされている。スマホでは、Twitch の再生ボタンを1枚ずつ押す。手元のファイル（file://）で開いた場合は、YouTube も Twitch も静止画のままとなる。</p>",
       "<p>リストのまま見る時は、「表示の設定」の「窓を全て再生」を使う。Twitch は3列まで、YouTube は6列まで再生し、それより列が多い時は静止画にする。静止画で見当をつけ、見たい視点を鑑賞モードで開く。「上限なし」を入れると、列が多くても再生する。動作の保証は無く、端末や回線によっては、重くなる、映像が止まる、ブラウザが落ちることがある。</p>",
       "<h3>リストのタグ</h3>",
       "<p>タグは、タイルの「⋮」か、「すべて」で登録を開いた画面の「入っているリストとタグ」から付ける。1つの登録にまとめた TW と YT には、同じタグが付く。タイルにタグを付けると、リストの上にタグの帯が出る。帯の下のつまみを押すか上に引くと、帯が畳まれる。もう一度押すか、下に引くと戻る。絞り込みに使っているタグは、帯を畳んでも残る。名前と色の変更、削除、追加は、右端の「編集」から行う。「すべて」のタグは、登録を開いた画面の「配信者プロフィール用タグ」の横の「編集」からも直せる。色は、編集中にタグを押すと出る見本から選ぶ。「すべて」の帯にも同じ「編集」がある。リストの色は、左の列のリスト名に出る「⋮」（右クリックでもよい）か、リスト名のメニューの「色を変更」で選ぶ。札の形は、プロフィールのタグが四角、リストが罫線の入った紙、リストの中のタグがテープとなっている。押すとそのタグのタイルだけになり、もう一度押すと戻る。Ctrl キーを押しながら押すと1つずつ、Shift キーを押しながら押すと範囲で、複数のタグを選べる。どれかが付いたタイルが出る。つかんで動かすとタグの順番が変わる。Twitch と YouTube の両方があるリストでは、TW と YT の札も並ぶ。タグと一緒に選ぶと、両方に当てはまるタイルだけになる。タイルは、帯のタグの順に集団で並び、タグを付けると、メニューを閉じた時にその集団へ移る。複数のタグがある人は、帯で先にあるタグの集団に入り、その中で2つ目のタグごとにまとまる。同じタグの人の間は元の並びのままで、ドラッグで動かせる。「表示の設定」の「タグごとにまとめる」のチェックを外すと、全体が元の並びに戻り、「タグ順に並べ替え」のボタンが出る。「タグ順に並べ替え」では、TW と YT を先頭に置くと配信先で分かれ、タグの後ろに置くとタグごとにまとまる。「表示の設定」の「タグ順に並べ替え」を押すと、タイルがその順に並ぶ。並びはその場で保存される。同じ「⋮」のメニューの上の方に「リストから外す」がある。再生中や、再生できない枠でも使える。前の並びにするには、別のリストへ移る前に「元の順に戻す」を押す。</p>",
@@ -7162,7 +7376,7 @@
       "<h3>Smart lists</h3>",
       "<p>Press New smart list near the bottom of the sidebar and enter the name of a game or event. It shows the entries live on YouTube whose stream title or video tags contain any of the words. Separate words with spaces. Put - before a word, as in -clips, to leave out streams with that word in the title. Upper and lower case, and hiragana and katakana, count as the same</p><p>Results come from the last “Live now?” check, so no extra API quota is used. Twitch titles are not available, so entries live only on Twitch do not show. Press ⋮ next to a name to edit or delete it. Smart lists are included, unencrypted, when you export everything</p>",
       "<h3>Watch mode</h3>",
-      "<p>Press the film projector button at the top of a list, then click up to 9 tiles to watch. Click a tile again, or its name in the bottom row, to drop it. “Watch these N” fills the screen with them and starts playing. “Close tiles” lets you drop tiles while watching. “Back to the list”, Esc or your device’s Back returns with your choice kept; “Exit” clears it. In Live and All, selecting entries shows the same button at the top, for those that are live. Turn sound on with the volume button inside the video. Twitch plays only when each tile can be at least 400×300 pixels; if not, the screen tells how many tiles would fit. Twitch may show its own ads while playing; channels you watch ad-free on Twitch should be ad-free here too when you are logged in to Twitch in the same browser. On phones, press play on each Twitch tile. When the page is opened as a local file (file://), both YouTube and Twitch stay still pictures.</p>",
+      "<p>Press the film projector button at the top of a list, then click up to 9 tiles to watch. Click a tile again, or its name in the bottom row, to drop it. “Watch these N” fills the screen with them and starts playing. “Close tiles” lets you drop tiles while watching. “Back to the list”, Esc or your device’s Back returns with your choice kept; “Exit” clears it. In Live and All, selecting entries shows the same button at the top, for those that are live. Turn sound on with the volume button inside the video. Twitch plays only when each tile can be at least 400×300 pixels. When the tiles you picked do not get that at one size, a window opens first and says how many Twitch tiles this screen holds: choose TW or YT for those live on both, and leave out what does not fit. Twitch is then shown large and YouTube small. Entries not yet checked for a YouTube stream are checked with the API at that moment. Twitch may show its own ads while playing; channels you watch ad-free on Twitch should be ad-free here too when you are logged in to Twitch in the same browser. On phones, press play on each Twitch tile. When the page is opened as a local file (file://), both YouTube and Twitch stay still pictures.</p>",
       "<p>To watch in the list itself, use Play all in Display settings. Twitch plays with up to 3 columns, YouTube with up to 6; with more columns they stay stills. Use the stills to find the views you want and open them in Watch mode. “No column limit” plays them anyway, without any guarantee: depending on the device and connection, the page may slow down, videos may stall or the browser may crash.</p>",
       "<h3>Tags in a list</h3>",
       "<p>Add tags with ⋮ on a tile, or under “Lists and tags in them” on an entry’s page in All. The TW and YT channels of one entry share the same tags. Once a tile has a tag, a tag band appears at the top of the list. Press the handle below the band, or drag it up, to fold the band. Press it again or drag it down to bring it back. Tags you are filtering by stay visible when the band is folded. Use “Edit” at the right end to rename, color, delete or add tags: while editing, click a tag to see the color swatches. The band in All has the same “Edit”, and so does an entry’s page, next to its profile tags. For a list, use ⋮ next to its name in the sidebar (or right-click it), or “Change color” in the list name menu. Profile tags are square, lists look like ruled paper, and tags in a list look like tape. Click a tag to show only its tiles; click again to go back. Ctrl-click adds or removes one tag, Shift-click selects a range; tiles with any of the selected tags are shown. Drag a tag to change the order. Lists with both Twitch and YouTube also get TW and YT chips; combined with a tag, they show only tiles that match both. Tiles show in groups, in the order of the band, and a tile you tag moves to its group when you close the menu; a tile with several tags goes with the one that comes first in the band, and is grouped there by its other tags. Tiles with the same tags keep your own order. Untick “Group by tag” in Display settings to return to it; the “Sort by tag” button appears then. For “Sort by tag”, put TW and YT first to split by platform, or after the tags to group by tag. “Sort by tag” in Display settings arranges the tiles in that order. The same ⋮ menu on a tile has “Remove from list” near the top; it works while a tile is playing or cannot play. The order is saved at once; to go back, press “Undo sort” before leaving the list.</p>",
@@ -7314,11 +7528,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [183, ["ゴミ箱に入れた登録だけに付いているタグは、「すべて」のタグの帯に出さないようにした。元に戻すとまた出て、完全に削除するとタグも消える", "背景画像がある時、登録が無い画面の文字を読めるように下地を敷いた", "「すべて」の ⋮ に「全てのデータを消す」を加えた", "鑑賞モードで、Twitch が入り切らない時は、開く前に TW と YT のどちらで見るかを選べるようにした。Twitch は大きく、YouTube は小さく並び、静止画のまま残らない", "鑑賞モードのタイルの左下に TW か YT の文字を出した", "「すべて」や「配信中」から鑑賞モードを開いた時、YouTube の映像が出るまで15秒かかっていたのを直した"], ["Tags used only by entries in the trash no longer appear in the tag band of All. They come back when you restore the entry and are deleted together with it", "With a background image, the text shown when there are no entries now has a plain backing", "Added Erase all data to the ⋮ menu of All", "When Twitch does not fit in Watch mode, you now choose between TW and YT before it opens. Twitch is shown large and YouTube small, so no tile is left as a still", "Tiles in Watch mode now say TW or YT at the bottom left", "Fixed: opening Watch mode from All or Live now kept YouTube thumbnails for 15 seconds before showing the video"]],
     [182, ["登録が1つも無い時の「すべて」に、このツールの説明と「データの扱い」を出すようにした"], ["With nothing registered yet, All now says what this tool is for and how data is handled"]],
     [181, ["初めて開いた時の画面を、リストから「すべて」に変えた。2回目からは、最後に見ていた画面に戻る", "再読み込みの途中で、リストの画面が一瞬見えないようにした"], ["The very first screen is now All instead of a list. After that, the page returns to the screen you last used", "Reloading no longer shows the list screen for a moment"]],
     [180, ["登録の「背景の色」で、絵の上の丸い印をやめ、アイコンや背景画像を押すとスポイトが開くようにした。− と ＋ は、絵全体の大きさを変える。スポイトの無いスマホなどでは、印を残した", "背景の色のカラーチャートを開く四角を、「色を選ぶ」という文字の付いたボタンにした", "リストのタグは、同じ登録の TW と YT でそろえるようにした。片方だけに付いていたタグは、もう片方にも付く"], ["Under Background color on an entry's page, the round mark is gone: pressing the icon or picture opens the eyedropper. − and + change the size of the whole picture. The mark stays where there is no eyedropper, such as on phones", "The box that opens the color picker is now a button reading Choose a color", "Tags in a list are now shared by all channels of an entry: a tag on only one of them is added to the others"]],
-    [179, ["「窓を全て再生」の下に「上限なし（保証なし）」を加えた。入れると、列が多くても静止画にせずに再生する。負荷は大きい", "登録のページで、配信者プロフィール用タグを上に移し、入っているリストと、そのリストで付けたタグを1つの枝分かれの表示にまとめた", "登録の「背景の色」で、アイコンや背景画像を拡大し、印を矢印キーやドラッグで動かして色を決められるようにした。カラーチャートからも選べる"], ["Added No column limit (no guarantee) under Play all: tiles keep playing with any number of columns. This is heavy", "On an entry's page, streamer profile tags come first, and each list now shows the tags given in it to its right", "Under Background color on an entry's page, you can zoom into the icon or picture, move a mark with the arrow keys or by dragging, and use the color under it. Any other color can be chosen in the color picker"]],
-    [178, ["スマホのホーム画面に追加して開くと、アドレス欄の無い全面の画面になるようにした。追加済みの場合は、追加し直すと確実に変わる"], ["When added to a phone's home screen, the page now opens without the address bar. If it was added before, add it again to be sure"]]
+    [179, ["「窓を全て再生」の下に「上限なし（保証なし）」を加えた。入れると、列が多くても静止画にせずに再生する。負荷は大きい", "登録のページで、配信者プロフィール用タグを上に移し、入っているリストと、そのリストで付けたタグを1つの枝分かれの表示にまとめた", "登録の「背景の色」で、アイコンや背景画像を拡大し、印を矢印キーやドラッグで動かして色を決められるようにした。カラーチャートからも選べる"], ["Added No column limit (no guarantee) under Play all: tiles keep playing with any number of columns. This is heavy", "On an entry's page, streamer profile tags come first, and each list now shows the tags given in it to its right", "Under Background color on an entry's page, you can zoom into the icon or picture, move a mark with the arrow keys or by dragging, and use the color under it. Any other color can be chosen in the color picker"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -7907,6 +8121,7 @@
         if (cur) return;                         // 全体に効く操作は「全てのチャンネル」だけに置く
         mi(m, T("exportBtn"), function () { openPane("export"); }, "", true).classList.add("mexport");
         mi(m, T("importBtn"), function () { el.file.click(); }).classList.add("mimport");
+        mi(m, T("wipe"), wipeAsk).classList.add("mwipe");
         mi(m, T("dpCh"), function () { openPane("ch"); }, "", true).classList.add("mch");
         var ab = mi(m, T("abLabel"), openAbout, newsNew() ? T("abNew") : "", true);
         ab.classList.add("mabout");
@@ -7973,11 +8188,12 @@
       }
       if (!base.length && cur) ul.appendChild(mk("div", "rempty", T("emptyList")));
       else if (!roster.length) {                 // 登録がまだ無い時だけ、何のツールで、誰に向けたものかと、データの扱いを出す
-        var in0 = mk("div", "rempty rintro");
+        var inT = trash.length, in0 = mk("div", "rempty rintro");
+        if (inT) { in0.appendChild(mk("p", "", F("emptyTrashed", inT))); ul.appendChild(in0); } else {
         T("introAll").split("\n").concat([T("emptyAll")]).forEach(function (t) { in0.appendChild(mk("p", "", t)); });
         in0.appendChild(mk("h3", "", T("noticeH2"))); in0.appendChild(mk("p", "sm", T("noticeP2")));
         in0.appendChild(mk("h3", "", T("noticeH1"))); var np = mk("p", "sm"); np.innerHTML = T("noticeP1"); in0.appendChild(np);
-        ul.appendChild(in0);
+        ul.appendChild(in0); }
       }
       base.slice().sort(cmp)
         .forEach(function (pr) {
@@ -8195,7 +8411,8 @@
     if (tools.firstChild) list.appendChild(tools);
     rtagDatalist();
     if (cur) rTagEdit = false;
-    if (rtagList.length || rTagEdit) {           // タグで絞り込む。もう一度押すと外す
+    var shownTags = rtagList.filter(function (t) { return rTagF === t || (roster.length && !trashOnlyTag(t)); });      // ゴミ箱の登録だけに付いているタグは出さない。元に戻すと、また出る
+    if (shownTags.length || rTagEdit) {          // タグで絞り込む。もう一度押すと外す
       var tb = mk("div", "rtagbar");
       var inNow = onLive() ? base.filter(liveSrc) : base;      // 「配信中」では、配信中の分だけを数える
       var chip = function (label, val, n, del) {
@@ -8221,7 +8438,7 @@
         tb.appendChild(c);
       };
       if (rTagEdit) rtagEditor(tb, function () { return R.querySelector(".rtagbar"); }, function (ch) { if (rTagOnce) { rTagOnce = rTagEdit = false; if (!ch) paintRoster(); } });
-      else rtagList.forEach(function (t) {
+      else shownTags.forEach(function (t) {
         var n = inNow.filter(function (pr) { return pr.rtags && pr.rtags.indexOf(t) >= 0; }).length;
         if (!cur || n) chip(t, t, n, !cur);
       });
@@ -8229,7 +8446,7 @@
       var tw = mk("div", "rtagwrap"), gw = mk("div", "wgrip"), gb = mk("button", "tgrip"); gb.type = "button"; gb.appendChild(mk("span", ""));
       var fit = function () {
         tw.classList.toggle("shut", !!rUi.tfold); tw.classList.toggle("bare", !!rUi.tfold && !tb.querySelector(".on"));
-        gripText(gb, !!rUi.tfold, rtagList.length);
+        gripText(gb, !!rUi.tfold, shownTags.length);
         rDock();
       };
       rDock = function () { if (tw.isConnected && !gb.classList.contains("drag") && !R.classList.contains("detail")) { dockGrip(gw, head, tw, !!rUi.tfold); if (ul.isConnected) overRoster(head, gw, ul, !!rUi.tfold); } };
