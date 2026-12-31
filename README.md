@@ -229,13 +229,15 @@ Both are in the ⋮ menu of **All**.
 
 Use **Sync my devices** in the ⋮ menu of **All**. One encrypted file goes into a shared folder such as
 Google Drive, OneDrive or iCloud Drive, and each device reads and writes it. No server is involved.
+This sync is for you alone.
 
 1. On the first device press **Create new**, choose where to save, and set a passphrase
 2. On the others press **Choose existing**, pick the same file and enter the same passphrase. If the
    device already has entries, choose whether to merge or replace them
 
 - Synced: entries, lists, tags, memos, trash, smart lists, the API key, entry backgrounds
-- Separate on each device: columns, theme, background images of screens and lists, tiles not in any list
+- Separate on each device: columns, theme, background images of screens and lists
+  (never overwritten by the sync), tiles not in any list
 - In Chrome and Edge on Windows, Mac, Android and ChromeOS, the file is read when the page opens and
   written when something changes. If permission is needed, press **Read the file** at the bottom
 - iPhone, iPad, Safari and Firefox cannot remember where a file is. Choose it each time with
