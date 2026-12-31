@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 204 -->
+<!-- stream-tile-version: 205 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-PiTCaXPytlev13EeCxsPqasXVjasD1/8wcxg5ivbWKM=';
+  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-RqhQOnE15TotLWi4WFMZFejhwUuZRaRGQWol2JTBqNE=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -1021,6 +1021,19 @@
   :is(#wallctl, #allctl) .csep { border-top: 1px solid var(--rline); margin: 10px 0 8px; }
   #cost { color: var(--rsub); font-size: 11px; line-height: 1.6; margin: 4px 0 8px; }
   body:not(.sidehide) { padding-left: 216px; }
+  /* 左の列のスクロールバー。つまみは列の4分の1の長さに決め、上端から下端まで動かす。あふれていない時は出ない（スクロールに連動するアニメーションが止まるため） */
+  .sbar { display: none; }
+  @supports (animation-timeline: scroll()) {
+    @media (hover: hover) {
+      #roster .rside, #wallside { scrollbar-width: none; }
+      .sbar { display: block; position: sticky; top: 0; height: 0; z-index: 3; }
+      .rside > .sbar { top: -14px; margin: -14px -8px 14px; }
+      .sbar i { position: absolute; right: 0; top: 0; width: 12px; height: 25vh; box-sizing: border-box; visibility: hidden; touch-action: none; animation: sbar linear both; animation-timeline: scroll(nearest); }
+      .sbar i::after { content: ""; position: absolute; top: 0; bottom: 0; right: 2px; width: 4px; border-radius: 3px; background: color-mix(in srgb, var(--rfg) 26%, transparent); }
+      .sbar i:is(:hover, .on)::after { width: 6px; right: 1px; background: color-mix(in srgb, var(--rfg) 52%, transparent); }
+    }
+    @keyframes sbar { from { visibility: visible; top: 4px; } to { visibility: visible; top: calc(75vh - 4px); } }
+  }
   body.sidehide #wallside { display: none; }
   #looksnote { color: var(--rsub); font-size: 11px; line-height: 1.6; margin: 4px 0; }
   #allctl select { max-width: 120px; }
@@ -1327,7 +1340,7 @@
 </style>
 </head>
 <body>
-<div id="wallside">
+<div id="wallside"><div class="sbar" aria-hidden="true"><i></i></div>
   <div id="wallnav"></div>
   <details id="wallctl" open>
     <summary data-i18n="wallCtl">表示の設定</summary>
@@ -7575,6 +7588,18 @@
   }
   setInterval(function () { liveTick(); paintLive(); }, 30000);
   document.addEventListener("visibilitychange", function () { liveTick(); });
+  document.addEventListener("pointerdown", function (e) {      // 左の列のつまみをつかんで動かす
+    var t = e.target, box = t.closest && t.closest(".sbar i") && t.closest(".rside, #wallside");
+    if (!box || e.button) return;
+    e.preventDefault();
+    var y = e.clientY, from = box.scrollTop, k = (box.scrollHeight - box.clientHeight) / (window.innerHeight * 0.75 - 8), id = e.pointerId;
+    var move = function (m) { if (m.pointerId === id) box.scrollTop = from + (m.clientY - y) * k; };
+    var end = function (m) {
+      if (m.pointerId !== id) return;
+      t.classList.remove("on"); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end);
+    };
+    t.classList.add("on"); window.addEventListener("pointermove", move); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+  });
 
   // 見ていた位置。場所（すべて、配信中、ゴミ箱、各リスト）と絞り込みごとに、画面の一番上にあったタイルと、そのずれを覚える。
   // 高さの数字だけだと、名前を変えて並びが動いた時や、窓の幅が変わった時にずれる。再読み込みの後も使えるよう、タブを閉じるまで残す
@@ -8319,11 +8344,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [205, ["左の列のスクロールバーを細くし、地に近い色にした。つまみは列の4分の1の長さで、上端から下端まで動く。あふれていない時は出ない"], ["The scroll bar of the sidebar is thin and closer to the background color. Its handle is a quarter of the column and runs from top to bottom. It is hidden when everything fits"]],
     [204, ["背景画像が無い時、「タイルの透明度」を一番右にすると、カードの色が75%まで透ける（これまでは60%）。画像がある時は60%のまま"], ["Without a background image, Tile transparency at the far right now goes up to 75% (it was 60%). With an image it stays at 60%"]],
     [203, ["「見た目」の「タイルの透明度」を、背景画像が無い時も使える。画像を外しても、つまみと値は残る。画像が無い時は、右へ動かすほど、カードの色が画面の地の色に近づく", "ダークでは、登録ごとの背景の色に、白でなく黒を60%混ぜてカードに出す"], ["Tile transparency in Appearance also works without a background image, and stays with its value when the image is removed. Without an image, cards fade into the color of the page", "In the dark theme, entry colors show on cards mixed with 60% black instead of white"]],
     [202, ["リストのタイルの下に並ぶタグを、ドラッグで左端に置ける（指では長押ししてから動かす）。「タグごとにまとめる」は、左端のタグでまとめる。動かしていないタイルのタグは、上の帯の順に並ぶ", "タイルのタグを押しても、名前の変更は出なくなった。名前は、上の帯の「編集」で変える"], ["Tags at the bottom of a tile in a list can be dragged to the far left (press and hold first on a touch screen). Grouping by tag goes by the tag at the far left. Tags you have not moved follow the order of the band at the top", "Clicking a tag on a tile no longer asks for a new name. Rename tags with Edit on the band"]],
-    [201, ["「見た目」の「カードの色の透明度」をなくし、「タイルの透明度」1本にまとめた。登録ごとの背景の色は、カードには白を65%混ぜて出し、背景画像がある時は一緒に透ける", "端末どうしの同期：開いたままの間も、10分までは2分おき、その後は5分ごとに同期ファイルを読み直す。遅れて届いた変更が、開き直すまで入らないことがあった", "⋮ の「端末どうしの同期」に「›」と区切りの線を付け、押すと小窓が開くことを示した"], ["Card color transparency is gone from Appearance; Tile transparency now covers both. Entry colors show on cards mixed with 65% white, and let a background image through together with the tiles", "While the page stays open, the sync file is read again about every 2 minutes for the first 10 minutes, then every 5 minutes. A change that reached this device late no longer waits until the page is opened again", "Sync my devices in the ⋮ menu has an arrow and a line before the switch, to show that pressing it opens a window"]],
-    [200, ["登録を開いた画面の、タグの「編集」を「タグを付ける」の右へ移し、「プロフィール用タグを編集」にした", "同じ画面の、各リストの「＋ タグ」の一番下に「このリストのタグを編集」を付けた。「完了」で元の画面へ戻る"], ["On an entry's page, Edit for the tags is now Edit profile tags, to the right of the button that puts a tag on", "On the same page, + Tag of each list ends with Edit this list’s tags. Done brings you back"]]
+    [201, ["「見た目」の「カードの色の透明度」をなくし、「タイルの透明度」1本にまとめた。登録ごとの背景の色は、カードには白を65%混ぜて出し、背景画像がある時は一緒に透ける", "端末どうしの同期：開いたままの間も、10分までは2分おき、その後は5分ごとに同期ファイルを読み直す。遅れて届いた変更が、開き直すまで入らないことがあった", "⋮ の「端末どうしの同期」に「›」と区切りの線を付け、押すと小窓が開くことを示した"], ["Card color transparency is gone from Appearance; Tile transparency now covers both. Entry colors show on cards mixed with 65% white, and let a background image through together with the tiles", "While the page stays open, the sync file is read again about every 2 minutes for the first 10 minutes, then every 5 minutes. A change that reached this device late no longer waits until the page is opened again", "Sync my devices in the ⋮ menu has an arrow and a line before the switch, to show that pressing it opens a window"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -8614,7 +8639,7 @@
       if (el.roster.hidden) openRoster();
       if (view || !wall) goView(view, list);
     };
-    var side = mk("nav", "rside"), who = srcOwners(), moving = "";   // moving：並べ替えで落とされたリスト
+    var side = mk("nav", "rside"), who = srcOwners(), moving = "", sbar = mk("div", "sbar");   // moving：並べ替えで落とされたリスト
     var item = function (cls, icon, label, n, on, go, drop) {
       var d = mk("div", "sitem " + cls + (on ? " on" : "")); d.tabIndex = 0; d.setAttribute("role", "link");
       if (on) d.setAttribute("aria-current", "page");
@@ -8696,6 +8721,7 @@
     var ab = item("sarc", "arc", T("arcLabel"), arcs.length, false, function () { rUi.arcOpen = !rUi.arcOpen; save(); paintWallSide(); if (!el.roster.hidden) paintRoster(); }, function (g) { if (g.list) setArc(g.list, true); });
     ab.setAttribute("role", "button"); ab.setAttribute("aria-expanded", rUi.arcOpen ? "true" : "false"); ab.title = T("arcTip");
     arcs.forEach(function (p) { if (rUi.arcOpen || (wall ? p.name === curPreset : !rView && rList === p.name)) listRow(p).classList.add("inarc"); });
+    if (!wall) { sbar.setAttribute("aria-hidden", "true"); sbar.appendChild(mk("i")); side.insertBefore(sbar, side.firstChild); }
     side.appendChild(mk("div", "sline"));
     var bl = item("sbench", "bench", T("benchLabel"), roster.filter(onBench).length, !wall && rView === "bench", function () { at("bench", ""); }, function (g) { putBench(g.prs || [], true); }); bl.title = T("benchTip");
     var bon = wall && curPreset === BN;
