@@ -83,8 +83,9 @@ More detail is on the **Help** page in the sidebar.
   the API key and images from this browser, as if opened for the first time. It cannot be
   undone, so export first
 - **Appearance**: theme (light or dark), color (from a chart or an
-  eyedropper), background image, tile transparency (only with a background image;
-  entry colors, mixed with 65% white on cards, turn transparent too) and tiles per row (auto or 1 to 10;
+  eyedropper), background image, tile transparency (entry colors turn transparent too;
+  without a background image, cards fade into the color of the page. On cards, entry colors are mixed with
+  65% white in the light theme and 60% black in the dark theme) and tiles per row (auto or 1 to 10;
   narrow screens keep their own number).
   **Use the same look in lists** applies it to every list
 - Press TW or YT on a tile, or the icon next to a channel on an entry's page, to open
