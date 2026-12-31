@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 205 -->
+<!-- stream-tile-version: 206 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-RqhQOnE15TotLWi4WFMZFejhwUuZRaRGQWol2JTBqNE=';
+  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-PlT/EQJMuMSrfgGoLG+da9qFlKVVLySZkO5Fm/uoRxo=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -1060,6 +1060,8 @@
   body.hasbg.rosteropen #roster .rul.lines { --pt: 0px; padding: 0 0 16px; border-top: 1px solid var(--vline); }   /* 表の周りにすき間を残さない */
   body.hasbg.rosteropen #roster .rul.lines .rline { padding-left: 18px; padding-right: 18px; }
   body:is(.hasbg, .tclr).rosteropen #roster .rrow:not(.picked, .drop) { background: color-mix(in srgb, var(--b3) var(--tilebg, 66%), transparent); }
+  /* ダークでは、色を決めていないカードにカーソルが来たら、灰色で塗りつぶす。背景の色を選んである時の濃さは colorVars で決める */
+  @media (hover: hover) { :root:not(.light) body.rosteropen #roster .rul:not(.rdragging) .rrow:not(.pc, .picked, .drop):hover { background: var(--rhov, #4d4d51); --rsub: var(--rfg); } }
   /* 配信中の配信先は、TW・YT の文字が光り、札の色の光が周りにあふれているように見せる。光は同じ文字を上に重ねて作り、その濃さだけをゆるく動かす（描き直しが起きず軽い） */
   #roster .rpf a { position: relative; text-decoration: none; }
   /* 札は小さいので、押せる範囲を見えない枠で広げる。上下の札とは重ならない分だけ */
@@ -4640,7 +4642,7 @@
     bgShow();
   }
   // 自分で選んだ色。テーマごとに1つ覚える（l＝ライト、d＝ダーク）。col＝「すべて」、lcol＝リスト画面
-  var COL_VARS = ["--grip", "--griphi", "--gripfg", "--bg", "--rbg", "--panel", "--rside", "--rpanel", "--line", "--rline", "--fg", "--rfg", "--sub", "--rsub", "--b1", "--b3", "--b10", "--b14", "--b17", "--b27", "--b30", "--base", "--veil", "--veil2", "--vsub"];
+  var COL_VARS = ["--grip", "--griphi", "--gripfg", "--bg", "--rbg", "--panel", "--rside", "--rpanel", "--line", "--rline", "--fg", "--rfg", "--sub", "--rsub", "--b1", "--b3", "--rhov", "--b10", "--b14", "--b17", "--b27", "--b30", "--base", "--veil", "--veil2", "--vsub"];
   function colOk(o) {
     var r = {};
     ["l", "d"].forEach(function (k) { if (o && /^#[0-9a-f]{6}$/i.test(o[k])) r[k] = o[k].toLowerCase(); });
@@ -4671,6 +4673,7 @@
     v["--sub"] = v["--rsub"] = v["--vsub"] = css(sub);
     v["--b1"] = css(light ? up(0.45) : mixTo(c, INK, 0.25));
     v["--b3"] = css(tile);
+    if (!light) { var hv = mixTo(tile, PAPER, 0.24); v["--rhov"] = css(ratioOf(fg, hv) >= 4.5 ? hv : mixTo(tile, INK, 0.45)); }      // カーソルが来たカード。明るくすると名前が読めない中間の色では、暗い方へ寄せる
     v["--b10"] = css(up(light ? 0.55 : 0.12));
     v["--b14"] = v["--b17"] = css(light ? mixTo(c, INK, 0.08) : up(0.14));
     if (!light) v["--b27"] = v["--b30"] = css(up(0.14));
@@ -8344,11 +8347,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [206, ["ダークの「すべて」で、色を決めていないカードにカーソルを乗せると、灰色で塗りつぶす"], ["In the dark theme, cards in All without a color of their own turn solid gray under the pointer"]],
     [205, ["左の列のスクロールバーを細くし、地に近い色にした。つまみは列の4分の1の長さで、上端から下端まで動く。あふれていない時は出ない"], ["The scroll bar of the sidebar is thin and closer to the background color. Its handle is a quarter of the column and runs from top to bottom. It is hidden when everything fits"]],
     [204, ["背景画像が無い時、「タイルの透明度」を一番右にすると、カードの色が75%まで透ける（これまでは60%）。画像がある時は60%のまま"], ["Without a background image, Tile transparency at the far right now goes up to 75% (it was 60%). With an image it stays at 60%"]],
     [203, ["「見た目」の「タイルの透明度」を、背景画像が無い時も使える。画像を外しても、つまみと値は残る。画像が無い時は、右へ動かすほど、カードの色が画面の地の色に近づく", "ダークでは、登録ごとの背景の色に、白でなく黒を60%混ぜてカードに出す"], ["Tile transparency in Appearance also works without a background image, and stays with its value when the image is removed. Without an image, cards fade into the color of the page", "In the dark theme, entry colors show on cards mixed with 60% black instead of white"]],
-    [202, ["リストのタイルの下に並ぶタグを、ドラッグで左端に置ける（指では長押ししてから動かす）。「タグごとにまとめる」は、左端のタグでまとめる。動かしていないタイルのタグは、上の帯の順に並ぶ", "タイルのタグを押しても、名前の変更は出なくなった。名前は、上の帯の「編集」で変える"], ["Tags at the bottom of a tile in a list can be dragged to the far left (press and hold first on a touch screen). Grouping by tag goes by the tag at the far left. Tags you have not moved follow the order of the band at the top", "Clicking a tag on a tile no longer asks for a new name. Rename tags with Edit on the band"]],
-    [201, ["「見た目」の「カードの色の透明度」をなくし、「タイルの透明度」1本にまとめた。登録ごとの背景の色は、カードには白を65%混ぜて出し、背景画像がある時は一緒に透ける", "端末どうしの同期：開いたままの間も、10分までは2分おき、その後は5分ごとに同期ファイルを読み直す。遅れて届いた変更が、開き直すまで入らないことがあった", "⋮ の「端末どうしの同期」に「›」と区切りの線を付け、押すと小窓が開くことを示した"], ["Card color transparency is gone from Appearance; Tile transparency now covers both. Entry colors show on cards mixed with 65% white, and let a background image through together with the tiles", "While the page stays open, the sync file is read again about every 2 minutes for the first 10 minutes, then every 5 minutes. A change that reached this device late no longer waits until the page is opened again", "Sync my devices in the ⋮ menu has an arrow and a line before the switch, to show that pressing it opens a window"]]
+    [202, ["リストのタイルの下に並ぶタグを、ドラッグで左端に置ける（指では長押ししてから動かす）。「タグごとにまとめる」は、左端のタグでまとめる。動かしていないタイルのタグは、上の帯の順に並ぶ", "タイルのタグを押しても、名前の変更は出なくなった。名前は、上の帯の「編集」で変える"], ["Tags at the bottom of a tile in a list can be dragged to the far left (press and hold first on a touch screen). Grouping by tag goes by the tag at the far left. Tags you have not moved follow the order of the band at the top", "Clicking a tag on a tile no longer asks for a new name. Rename tags with Edit on the band"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
