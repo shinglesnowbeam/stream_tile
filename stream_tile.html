@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 194 -->
+<!-- stream-tile-version: 195 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-O+wFEXRlQZ5hMNV2/MH5zfFQs7TCcdHWc3wyyaT12jA=';
+  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-2Ctlm5H90llmtGczVWooefyRCu2DTcm5daeaz7v24Lo=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -732,7 +732,7 @@
   #roster .rrow .rfav { position: absolute; top: 30px; left: 2px; }
   #roster .rrow.rlive .rfav { color: #fff; } #roster .rrow.rlive .rfav svg { filter: drop-shadow(0 0 2px rgba(0,0,0,.9)); }
   #roster .rline .rfav { vertical-align: middle; margin: -6px 2px -6px -6px; }
-  #roster .rrow:not(.rlive) .rfav:not(.on, :hover, :active) { color: var(--rfg); opacity: .62; }
+  #roster .rrow:not(.rlive) .rfav:not(.on, :hover, :active) { color: transparent; } #roster .rrow:not(.rlive) .rfav:not(.on, :hover, :active) svg { stroke: none; fill: color-mix(in srgb, var(--rfg) 16%, transparent); }
   #roster .rul:not(.rdragging) .rrow.pc:not(.picked, .drop) { background: var(--pc) !important; color: var(--pfg); --rfg: var(--pfg); --rsub: var(--pfg); border-color: var(--pline); }
   #roster .rul:not(.rdragging) .rrow.pc:not(.picked, .drop):hover { background: color-mix(in srgb, var(--pc) 90%, var(--pfg)) !important; }
   #roster .rdetail.pc { background: var(--pc) !important; } #roster .rdetail.pc > :is(.rtop, .rsec) { background: var(--veil2); border-radius: 10px; padding: 10px 14px; }
@@ -8148,11 +8148,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [195, ["カードの星の縁を無くし、薄い塗りだけにした"], ["The star on cards no longer has an outline, only a faint fill"]],
     [194, ["左の列の「スマートリスト」を無くした。登録、リスト、タグはそのまま。配信のタイトルは、「配信中」の検索で探せる。「すべて」のカードに、星の位置を常に出す。登録を選んだ時のボタンに絵を付けた。左の列の「ベンチ」の下の「配信タイル」で、ベンチにいる全員の配信を並べて見られる"], ["Smart lists are gone from the sidebar. Entries, lists and tags are unchanged. To find a stream by its title, use the search in Live now. The star is always visible on cards in All, and the buttons for selected entries have icons. Stream tiles, under Bench in the sidebar, shows the streams of everyone on the bench"]],
     [193, ["登録のページで、「ベンチに下げる」を名前の下に移し、背景画像と色を「見た目」にまとめた。「保存」ボタンは無くし、配信先の欄に「追加」を付けた。ほかの欄は、離れた時に入る"], ["On an entry's page, the bench button is now under the name, and the background image and color are together under Appearance. The Save button is gone: channels have an Add button, and the other fields are saved when you leave them"]],
     [192, ["「ベンチ」のアイコンの作者名を fahmistudio に直した"], ["Corrected the author of the Bench icon: fahmistudio"]],
-    [191, ["「ベンチ」のアイコンを、背もたれのあるベンチの絵に替えた"], ["The Bench icon now shows a bench with a back"]],
-    [190, ["今は見ない登録を「すべて」と「配信中」から外し、戻すまで置いておく「ベンチ」を左の列に付けた。リストからは外れない", "登録に星を付けると、「すべて」と「配信中」で上に来る"], ["A bench in the sidebar: entries moved there leave All and Live now until you bring them back. Lists keep them", "Star an entry and it comes first in All and Live now"]]
+    [191, ["「ベンチ」のアイコンを、背もたれのあるベンチの絵に替えた"], ["The Bench icon now shows a bench with a back"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
