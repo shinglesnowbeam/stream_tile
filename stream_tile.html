@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 203 -->
+<!-- stream-tile-version: 204 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-LLZ3rePnsVqi0idpZ5wdLz9WkNSOiF90BU4hXGp9SKY=';
+  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-PiTCaXPytlev13EeCxsPqasXVjasD1/8wcxg5ivbWKM=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -4716,10 +4716,11 @@
       }).catch(function () {});                // Esc でやめた時
     };
   }
+  function tileFade() { return look.tile / 100 * (look.bg.id ? 0.6 : 0.75); }      // 透け方。画像がある時は、名前が読めるよう60%で止める
   function applyTile() {                       // 右へ動かすほど透ける。登録の色を敷いたカードも同じ。画面に背景画像が無い時は、地の色へ近づく
     var t = document.getElementById("tiledim");
     t.value = look.tile; document.body.classList.toggle("tclr", look.tile > 0);
-    document.body.style.setProperty("--tilebg", (100 - 0.6 * look.tile).toFixed(0) + "%");
+    document.body.style.setProperty("--tilebg", (100 - 100 * tileFade()).toFixed(1) + "%");
     Array.prototype.forEach.call(el.roster.querySelectorAll(".pc[data-pcol]"), function (row) { pcolCard(row, row.dataset.pcol); });
   }
 
@@ -6969,7 +6970,7 @@
     h = pcolOk(h); if (!h) { pcolPut(e, h); return; }
     var g = getComputedStyle(el.roster).getPropertyValue(look.bg.id ? "--b3" : "--rbg").trim(), m = g.match(/[\d.]+/g), b = pcolOk(g) ? rgbOf(g) : /^rgb/.test(g) && m ? m.slice(0, 3).map(Number) : null;
     var hex = function (c) { return "#" + c.map(function (v) { return ("0" + v.toString(16)).slice(-2); }).join(""); }, lt = document.documentElement.classList.contains("light"), w = mixTo(rgbOf(h), lt ? PAPER : INK, lt ? 0.65 : 0.60);
-    pcolPut(e, hex(w), b && look.tile ? hex(mixTo(w, b, 0.006 * look.tile)) : "");
+    pcolPut(e, hex(w), b && look.tile ? hex(mixTo(w, b, tileFade())) : "");
     e.dataset.pcol = h;
   }
   function pcolPut(e, h, seen) {               // 登録の色を敷く。文字の色は、読みやすい方を選ぶ。seen＝透けた後の色
@@ -8318,11 +8319,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [204, ["背景画像が無い時、「タイルの透明度」を一番右にすると、カードの色が75%まで透ける（これまでは60%）。画像がある時は60%のまま"], ["Without a background image, Tile transparency at the far right now goes up to 75% (it was 60%). With an image it stays at 60%"]],
     [203, ["「見た目」の「タイルの透明度」を、背景画像が無い時も使える。画像を外しても、つまみと値は残る。画像が無い時は、右へ動かすほど、カードの色が画面の地の色に近づく", "ダークでは、登録ごとの背景の色に、白でなく黒を60%混ぜてカードに出す"], ["Tile transparency in Appearance also works without a background image, and stays with its value when the image is removed. Without an image, cards fade into the color of the page", "In the dark theme, entry colors show on cards mixed with 60% black instead of white"]],
     [202, ["リストのタイルの下に並ぶタグを、ドラッグで左端に置ける（指では長押ししてから動かす）。「タグごとにまとめる」は、左端のタグでまとめる。動かしていないタイルのタグは、上の帯の順に並ぶ", "タイルのタグを押しても、名前の変更は出なくなった。名前は、上の帯の「編集」で変える"], ["Tags at the bottom of a tile in a list can be dragged to the far left (press and hold first on a touch screen). Grouping by tag goes by the tag at the far left. Tags you have not moved follow the order of the band at the top", "Clicking a tag on a tile no longer asks for a new name. Rename tags with Edit on the band"]],
     [201, ["「見た目」の「カードの色の透明度」をなくし、「タイルの透明度」1本にまとめた。登録ごとの背景の色は、カードには白を65%混ぜて出し、背景画像がある時は一緒に透ける", "端末どうしの同期：開いたままの間も、10分までは2分おき、その後は5分ごとに同期ファイルを読み直す。遅れて届いた変更が、開き直すまで入らないことがあった", "⋮ の「端末どうしの同期」に「›」と区切りの線を付け、押すと小窓が開くことを示した"], ["Card color transparency is gone from Appearance; Tile transparency now covers both. Entry colors show on cards mixed with 65% white, and let a background image through together with the tiles", "While the page stays open, the sync file is read again about every 2 minutes for the first 10 minutes, then every 5 minutes. A change that reached this device late no longer waits until the page is opened again", "Sync my devices in the ⋮ menu has an arrow and a line before the switch, to show that pressing it opens a window"]],
-    [200, ["登録を開いた画面の、タグの「編集」を「タグを付ける」の右へ移し、「プロフィール用タグを編集」にした", "同じ画面の、各リストの「＋ タグ」の一番下に「このリストのタグを編集」を付けた。「完了」で元の画面へ戻る"], ["On an entry's page, Edit for the tags is now Edit profile tags, to the right of the button that puts a tag on", "On the same page, + Tag of each list ends with Edit this list’s tags. Done brings you back"]],
-    [199, ["「すべて」と「配信中」のリストで絞り込む欄と、左の列の「リスト」に絵を付けた。絵を中に出せないブラウザでは、文字だけの欄になる"], ["The list filter in All and Live now, and the heading Lists in the sidebar, have icons. Browsers that cannot show icons in a drop-down keep the plain one"]]
+    [200, ["登録を開いた画面の、タグの「編集」を「タグを付ける」の右へ移し、「プロフィール用タグを編集」にした", "同じ画面の、各リストの「＋ タグ」の一番下に「このリストのタグを編集」を付けた。「完了」で元の画面へ戻る"], ["On an entry's page, Edit for the tags is now Edit profile tags, to the right of the button that puts a tag on", "On the same page, + Tag of each list ends with Edit this list’s tags. Done brings you back"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
