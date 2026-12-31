@@ -238,6 +238,8 @@ This sync is for you alone.
 2. On the others press **Choose existing**, pick the same file and enter the same passphrase. If the
    device already has entries, choose whether to merge or replace them
 
+- The switch next to **Sync my devices** in ⋮ turns sync on or off for this device only. While it is off,
+  the file is neither read nor written. The setup is kept, and turning it on merges the changes from both sides
 - The sync window lists the devices in the sync and when each last wrote the file. You can rename this device
 - **Remove all devices** resets the sync on every device and sets a new passphrase. Entries and lists stay on
   each device. To sync again, enter the new passphrase there
