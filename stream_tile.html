@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 198 -->
+<!-- stream-tile-version: 199 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-hpOfC0Y8U0lF4igulBI+fpKPmCPZp84wx31u6WSxkk8=';
+  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-GeydsBdH8A/BAha27g7G1Dl4yYaBibg0drdURKUmNuM=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -651,6 +651,21 @@
   #roster .rhead .rlistf.on { background: #5c7ed4; border-color: #b9ceff; color: #fff; }
   #roster .rhead .rlistf option { background: var(--rpanel); color: var(--rfg); }
   @media (max-width: 760px) { #roster .rhead .rlistf { max-width: min(140px, 100vw - 200px); } }
+  @supports (appearance: base-select) {
+    @media (min-width: 761px) { #roster .rhead .rlistf { max-width: 210px; } }
+    #roster .rhead .rlistf, #roster .rhead .rlistf::picker(select) { appearance: base-select; }
+    #roster .rhead .rlistf { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 0; line-height: normal; }
+    #roster .rhead .rlistf > button { display: flex; flex: 1; align-items: center; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+    #roster .rhead .rlistf selectedcontent { display: flex; align-items: center; min-width: 0; } #roster .rhead .rlistf .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #roster .rhead .rlistf .hic { width: 16px; height: 16px; margin: -2px 5px -2px 0; } #roster .rhead .rlistf.on selectedcontent .hic { color: inherit !important; filter: none; }
+    #roster .rhead .rlistf::picker-icon { content: ""; flex: none; width: 5px; height: 5px; margin: -3px 2px 0 2px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+    #roster .rhead .rlistf::picker(select) { margin: 3px 0; padding: 4px; min-width: anchor-size(width); max-width: min(340px, 100vw - 16px); max-height: min(70vh, 560px); overflow: auto; background: var(--rpanel); color: var(--rfg); border: 1px solid var(--rline); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+    #roster .rhead .rlistf option { display: flex; align-items: center; gap: 0; min-height: 30px; padding: 4px 10px 4px 6px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+    #roster .rhead .rlistf option::checkmark { content: "\2713"; flex: none; width: 16px; margin: 0; }
+    #roster .rhead .rlistf option:is(:hover, :focus-visible) { background: var(--b25); outline: none; } #roster .rhead .rlistf option .noic { flex: none; width: 21px; } #roster .rhead .rlistf selectedcontent .noic, #roster .rhead .rlistf option .pre { display: none; } #roster .rhead .rlistf option .aft { display: inline-block; } #roster .rhead .rlistf option .aft::first-letter { text-transform: uppercase; }
+    #roster .rhead .rlistf hr { margin: 4px 0; border: 0; border-top: 1px solid var(--rline); }
+    @media (hover: none) { #roster .rhead .rlistf option { min-height: 40px; font-size: 14px; } }
+  }
   /* 開いた直後は人をタイルで並べる。押すと詳細に切り替わる */
   #roster .rbody { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   #roster .rlist { flex: 1; display: flex; flex-direction: column; min-height: 0; }
@@ -938,12 +953,13 @@
   :is(#roster, #wallside) .sitem.drop { background: var(--b15); color: var(--rfg); outline: 2px solid var(--l3); outline-offset: -2px; }
   :is(#roster, #wallside) .sitem.insb { box-shadow: 0 -2px 0 var(--l3); }   /* 並べ替えで入る位置の線 */
   :is(#roster, #wallside) .sitem.insa { box-shadow: 0 2px 0 var(--l3); }
+  :is(#roster, #wallside) .ssec .hic { width: 14px; height: 14px; margin: -3px 5px -3px 0; }
   :is(#roster, #wallside) .ssec { margin: 10px 0 2px; padding: 10px 12px 2px; border-top: 1px solid var(--rline); font-size: 11px; color: var(--rsub); }
   #roster .rhead { flex-wrap: wrap; white-space: nowrap; min-height: 50px; box-sizing: border-box; background: var(--rbg); border-bottom: 0; padding: 8px 14px; }
   #roster .rhead .rlab, #roster .rhead .rcur { font-size: 16px; }
   #roster .rhead .rcur { color: var(--rfg); max-width: 40vw; overflow: hidden; text-overflow: ellipsis; }
   #roster .rhead .rci { display: inline-flex; align-items: center; } #roster .rhead .rci > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } #roster .rhead .rci.rlink { text-decoration: none; } #roster .rhead .rci.rlink > span { text-decoration: underline; }
-  #roster .rhead.nic1 .rlink .hic, #roster .rhead.nic2 .hic { display: none; }
+  #roster .rhead:is(.nic1, .nic2, .nic3) .rlistf > button .hic, #roster .rhead:is(.nic2, .nic3) .rlink .hic, #roster .rhead.nic3 :is(.rlab, .rcur) .hic { display: none; }
   .hic { flex: none; width: 19px; height: 19px; margin: -4px 6px -4px 0; vertical-align: -1px; } .hic.ed { filter: drop-shadow(0 0 .7px #8c8c94) drop-shadow(0 0 .7px #8c8c94); } .alllink { display: inline-flex; align-items: center; } #colltoggle { white-space: nowrap; } #colltoggle .hic { width: 17px; height: 17px; vertical-align: 0; }
   @media (max-width: 760px) { .hic { width: 17px; height: 17px; margin-right: 4px; } }
   #roster .rhead .rlab.here { color: var(--rfg); }
@@ -8201,11 +8217,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [199, ["「すべて」と「配信中」のリストで絞り込む欄と、左の列の「リスト」に絵を付けた。絵を中に出せないブラウザでは、文字だけの欄になる"], ["The list filter in All and Live now, and the heading Lists in the sidebar, have icons. Browsers that cannot show icons in a drop-down keep the plain one"]],
     [198, ["⋮ の「端末どうしの同期」に、この端末だけの入切のスイッチを付けた。切の間はファイルを読まず、書きもしない。入れると、両方の変更を合わせる。「全てのデータを消す」と「チャンネル情報を取り直す」の位置を入れ替えた"], ["Sync my devices in the ⋮ menu has a switch for this device. While off, the file is neither read nor written. Turning it on merges the changes from both sides. “Erase all data” and the command below it have changed places"]],
     [197, ["左の列の「ベンチ」の下にある「配信タイル」を、「ベンチ」の右の三角で開け閉めできるようにした。初めは畳んである。画面の上の見出しに、左の列と同じ絵を付けた。幅が足りない時は出ない"], ["Stream tiles under Bench in the sidebar now folds: press the triangle next to Bench. It starts folded. The headings at the top have the same icons as the sidebar, where there is room"]],
     [196, ["登録のページの「ベンチに下げる」に、ベンチの絵を付けた。お気に入りの星の枠を白にし、星を少し小さくした。「アーカイブ」の三角を「見た目」の三角と同じ大きさにした"], ["The bench button on an entry's page has an icon. The outline of a set star is white, and the star is a little smaller. The triangle of Archive is now as small as the one of Appearance"]],
-    [195, ["カードの星の縁を無くし、薄い塗りだけにした"], ["The star on cards no longer has an outline, only a faint fill"]],
-    [194, ["左の列の「スマートリスト」を無くした。登録、リスト、タグはそのまま。配信のタイトルは、「配信中」の検索で探せる。「すべて」のカードに、星の位置を常に出す。登録を選んだ時のボタンに絵を付けた。左の列の「ベンチ」の下の「配信タイル」で、ベンチにいる全員の配信を並べて見られる"], ["Smart lists are gone from the sidebar. Entries, lists and tags are unchanged. To find a stream by its title, use the search in Live now. The star is always visible on cards in All, and the buttons for selected entries have icons. Stream tiles, under Bench in the sidebar, shows the streams of everyone on the bench"]]
+    [195, ["カードの星の縁を無くし、薄い塗りだけにした"], ["The star on cards no longer has an outline, only a faint fill"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -8320,9 +8336,10 @@
     return e;
   }
   function hicFit(h) {
-    var q = h.querySelector(".rlistf"), put = function (i) { h.classList.toggle("nic1", i === 1); h.classList.toggle("nic2", i === 2); }, m = function (i) { put(i); return [h.offsetHeight, h.scrollWidth - h.clientWidth, q ? -q.offsetWidth : 0]; };
-    var b = m(2), i = 0;
-    while (i < 2 && m(i).some(function (v, n) { return v > b[n]; })) i++;
+    var q = h.querySelector(".rlistf"), t = q && q.querySelector("selectedcontent .t"), put = function (i) { [1, 2, 3].forEach(function (k) { h.classList.toggle("nic" + k, i === k); }); };
+    var m = function (i) { put(i); return [h.offsetHeight, h.scrollWidth - h.clientWidth, t ? 0 : q ? -q.offsetWidth : 0, t ? t.scrollWidth - t.clientWidth : 0]; };
+    var b = m(3), i = 0;
+    while (i < 3 && m(i).some(function (v, n) { return v > b[n]; })) i++;
     put(i);
   }
   var hicRO = new ResizeObserver(function () { var h = el.roster.querySelector(".rhead"); if (h && h.offsetWidth) hicFit(h); });
@@ -8522,7 +8539,7 @@
     if (canAsk().any) item("slive", "live", T("live"), wall ? null : roster.filter(liveNow).length, !wall && lv, function () {      // 自分のリストとは別の、今の分だけの一覧
       rLive = true; shotT = Date.now(); rView = ""; at("", ""); if (wall) goView("", "");
     });
-    var sec = mk("div", "ssec", T("sbLists"));
+    var sec = mk("div", "ssec", T("sbLists")); sec.insertBefore(hic("list"), sec.firstChild);      // 見出しの絵は小さめ
     side.appendChild(sec);
     sec.ondragover = function (e) { if (rDrag && rDrag.list && inArc(presetOf(rDrag.list))) { e.preventDefault(); sec.classList.add("drop"); } };   // しまったリストを見出しに落としても戻る
     sec.ondragleave = function () { sec.classList.remove("drop"); };
@@ -8649,11 +8666,17 @@
       var ls0 = mk("select", "rlistf rnav" + (rListF ? " on" : "")), pool = onLive() ? roster.filter(liveNow) : inAll();
       ls0.title = T("lfTip"); ls0.setAttribute("aria-label", T("lfTip"));
       [["", T(narrow.matches ? "lfAllN" : "lfAll")]].concat(liveLists().map(function (p) { return [p.name, p.name]; }), [["\u0000none", T("lfNone")]]).forEach(function (o) {
-        var op = mk("option", "", o[1] + (o[0] ? " " + pool.filter(function (pr) { return lf(pr, o[0]); }).length : "")); op.value = o[0]; ls0.appendChild(op);
+        var op = mk("option"), p0 = o[0] && presetOf(o[0]); op.value = o[0];
+        op.appendChild(p0 ? hic("list", lcol(p0)) : mk("span", "noic"));      // 「リスト：すべて」には絵を付けない（2026-12-31 16:45）
+        op.appendChild(mk("span", "t", o[1] + (o[0] ? " " + pool.filter(function (pr) { return lf(pr, o[0]); }).length : "")));
+        var hd = !o[0] && /^(.*[：:] *)(.+)$/.exec(o[1]);      // 開いたメニューの中では「リスト：」を省く（2026-12-31 16:49）。閉じた欄には出す
+        if (hd) { op.lastChild.textContent = ""; op.lastChild.appendChild(mk("span", "pre", hd[1])); op.lastChild.appendChild(mk("span", "aft", hd[2])); }
+        ls0.appendChild(op);
       });
+      if (window.CSS && CSS.supports("appearance", "base-select")) { var lb = mk("button"); lb.type = "button"; lb.appendChild(document.createElement("selectedcontent")); ls0.insertBefore(lb, ls0.firstChild); }
       if (presetOf(rListF)) {                  // リストを選んでいる間は、一番下からそのリストの名前を変えられる
         ls0.appendChild(document.createElement("hr"));
-        ls0.appendChild(new Option(T("mRename"), "\u0000ren"));
+        var rn = new Option("", "\u0000ren"); rn.appendChild(mk("span", "noic")); rn.appendChild(mk("span", "t", T("mRename"))); ls0.appendChild(rn);
       }
       ls0.value = rListF;
       ls0.onchange = function () {
