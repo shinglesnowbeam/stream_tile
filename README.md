@@ -69,6 +69,11 @@ More detail is on the **Help** page in the sidebar.
 - Sorted by name, scrolling fast shows the first letter in large type (from the reading)
 - Archive: put away lists you no longer use. Their entries and tags are kept, but they
   no longer appear in list pickers and filters
+- **Favorites**: click the star on an entry and it comes first in **All**, **Live now** and **Bench**. Your own
+  manual order and the order inside a list do not change
+- **Bench**: puts entries you do not watch now out of **All** and **Live now**. Select them in **All** and press
+  **To bench**, or drop them onto **Bench** in the sidebar. They stay there, with no time limit, until you bring
+  them back. Lists keep them
 - Trash: deleted entries and lists can be restored. Tags used only by entries in the trash
   stay out of the tag band of **All** until you restore them
 - **Sync my devices**, in the ⋮ menu of **All**, keeps entries, lists, tags and more the same on your own
@@ -235,6 +240,9 @@ This sync is for you alone.
 2. On the others press **Choose existing**, pick the same file and enter the same passphrase. If the
    device already has entries, choose whether to merge or replace them
 
+- The sync window lists the devices in the sync and when each last wrote the file. You can rename this device
+- **Remove all devices** resets the sync on every device and sets a new passphrase. Entries and lists stay on
+  each device. To sync again, enter the new passphrase there
 - Synced: entries, lists, tags, memos, trash, smart lists, the API key, entry backgrounds
 - Separate on each device: columns, theme, background images of screens and lists
   (never overwritten by the sync), tiles not in any list
@@ -308,6 +316,10 @@ against that user's own Google Cloud project.
 ## License
 
 [MIT](LICENSE)
+
+The Bench icon is not covered by the MIT license: [bench](https://thenounproject.com/icon/bench-1630074/) by
+Deemak Daksina (The Noun Project), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Resized, lines made
+thicker.
 
 The Twitch and YouTube names and icons are trademarks of their owners and are not
 covered by the MIT license. They are used only to show where a channel streams. This
