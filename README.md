@@ -71,6 +71,8 @@ More detail is on the **Help** page in the sidebar.
   no longer appear in list pickers and filters
 - Trash: deleted entries and lists can be restored. Tags used only by entries in the trash
   stay out of the tag band of **All** until you restore them
+- **Sync my devices**, in the ⋮ menu of **All**, keeps entries, lists, tags and more the same on your own
+  devices (see "Sync my devices" below)
 - **Erase all data**, in the ⋮ menu of **All**, removes entries, lists, tags, trash, settings,
   the API key and images from this browser, as if opened for the first time. It cannot be
   undone, so export first
@@ -223,6 +225,30 @@ Both are in the ⋮ menu of **All**.
 - If a file is damaged, or does not fit in the browser's storage, the import is
   cancelled and your data stays as it was
 
+## Sync my devices
+
+Use **Sync my devices** in the ⋮ menu of **All**. One encrypted file goes into a shared folder such as
+Google Drive, OneDrive or iCloud Drive, and each device reads and writes it. No server is involved.
+
+1. On the first device press **Create new**, choose where to save, and set a passphrase
+2. On the others press **Choose existing**, pick the same file and enter the same passphrase. If the
+   device already has entries, choose whether to merge or replace them
+
+- Synced: entries, lists, tags, memos, trash, smart lists, the API key, entry backgrounds
+- Separate on each device: columns, theme, background images of screens and lists, tiles not in any list
+- In Chrome and Edge on Windows, Mac, Android and ChromeOS, the file is read when the page opens and
+  written when something changes. If permission is needed, press **Read the file** at the bottom
+- iPhone, iPad, Safari and Firefox cannot remember where a file is. Choose it each time with
+  **Read the file**, and after changes replace the file of the same name with **Write the file**.
+  Chrome and Edge on iOS work this way, too
+- This has not been tested on a real iPhone, iPad or Mac
+- Changes made in different places on two devices are merged. Only when the same place was changed are
+  you asked which to keep. Memos keep both
+- Everything in the file is encrypted (AES-GCM-256, PBKDF2-SHA256 with 600,000 rounds). The passphrase
+  is not stored unless you let the browser save it as a password; each browser keeps only the derived key, in a form that cannot be extracted. If you
+  forget the passphrase, new devices cannot open the file
+- How soon a change arrives depends on your cloud storage
+
 ## Hosting it on a site
 
 Any host that serves static files will do. Put `stream_tile.html` there; nothing
@@ -259,7 +285,8 @@ handles data.
 
 There is no server-side storage. Channels, settings and the API key are stored in
 your browser's localStorage, and background images of lists and entries in IndexedDB. They
-are never sent to the author or any third party. The page connects only to:
+are never sent to the author or any third party. If you use **Sync my devices**, an encrypted file is
+saved where you choose. The page connects only to:
 
 | Host | Purpose |
 | --- | --- |

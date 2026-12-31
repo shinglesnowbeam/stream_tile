@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 185 -->
+<!-- stream-tile-version: 186 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-DlOPOakNASYKaRszyD6vr9mhome1pabTVjlRvUdztL8=';
+  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-QxSZxwLdUQ4fs4A+uEX70kXyWIfjOjdCIeyFuPMEV8M=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -752,6 +752,12 @@
   #fullpill { position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 121; box-sizing: border-box; width: max-content; max-width: min(560px, 94vw); padding: 10px 14px; font-size: 13px; line-height: 1.6;
           background: #7a1f1f; color: #fff; border: 1px solid #e08a8a; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
   #fullpill[hidden] { display: none; }
+  #synpill { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 119; box-sizing: border-box; width: max-content; max-width: 94vw; display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; font-size: 13px; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+  #synpill[hidden], body.mon #synpill { display: none; } #synpill button { flex: none; min-height: 32px; } #synpill .go { background: #5c7ed4; border-color: #b9ceff; color: #fff; }
+  body:has(#verpill:not([hidden])) #synpill { bottom: 72px; }
+  #smdlg .synf .end { flex-wrap: wrap; } #smdlg .synf .end button { min-height: 34px; } #smdlg .synwho { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+  #smdlg #synpass { font-family: ui-monospace, monospace; } #smdlg .synhow { margin: 0 0 4px; } #smdlg .synhow input { flex: none; } #smdlg .synhow .wsure { margin: 4px 0 8px; } #smdlg #synsay { margin: 0 0 10px; font-size: 13px; }
+  #smdlg .syncf { max-height: 45vh; overflow: auto; margin: 0 0 12px; } #smdlg .synrow { padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } #smdlg .synrow b, #smdlg .synrow span { display: block; } #smdlg .synrow span { font-size: 12px; color: var(--sub); }
   :is(#roster, #wallside) .vernew { margin-left: auto; padding: 1px 7px; border-radius: 9px; background: #3f6fd8; color: #fff; font-size: 11px; }
   #roster .rhelp .verbox { margin: 0 24px 14px; font-size: 13px; line-height: 2; }
   #passdlg { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 16px; width: min(420px, 92vw); box-sizing: border-box; }
@@ -1491,7 +1497,7 @@
       ivNone: "なし", iv30: "30秒", iv60: "60秒", iv180: "3分", iv600: "10分",
       byBand: "タグごとにまとめる", bandTip: "上の帯のタグの順に、まとめて表示する。複数のタグがある時は、帯で先にある方に入る。元の並びは変わらず、チェックを外すと戻る",
       hideOff: "オフラインを隠す", detect: "画像比較で判定", language: "言語",
-      zapTip: "鑑賞モード：見たいタイルを選んで大きく見る", zapHint: "見たいタイルを押す（{0}枚まで）", zapEnd: "終了", zapDone: "完了", zapGo: "窓を閉じる", monBtn: "選んだ{0}枚を鑑賞モードで見る", monLive: "配信中の{0}枚を鑑賞モードで見る", monOver: "鑑賞モードは{0}枚まで", monBack: "リストに戻る", monBackG: "戻る", monBtnFile: "（再生はされない）", monTw: "Twitch は今は再生されない", monFile: "手元のファイルでは再生されない", monStill: "絵を押すと、その人の配信ページが開く", monAlt: "{0}枚をYouTubeにすると全部動く", monAltTip: "印が光っているタイルを YouTube に切り替える。別の人にしたい時は、その人のタイルの印を押す", monAltWhy: "印が光っている{0}枚を YouTube にすると全部動く", monShutTw: "Twitch を{0}枚閉じると全部動く", sndOn: "音を出す（ほかの YouTube の音は消える）", sndOff: "音を消す", monAskT: "どちらで見るか", monAskOk: "このまま{0}枚とも再生できる。", monAskNg: "このままでは入り切らない。", monAskN: "Twitch は1枚に 400×300 以上の大きさが要るため、この画面では{0}枚まで（今は{1}枚）。YouTube は小さくても動く。", monAsk0: "Twitch は1枚に 400×300 以上の大きさが要り、この画面では再生できない。YouTube は小さくても動く。", monAskH: "Twitch は https のサイトに置かないと再生できない。", monAskWait: "YouTube でも配信中か確認している…", monAskSame: "全部を同じ大きさで並べる", monAskMix: "Twitch {0}枚を大きく、YouTube {1}枚を小さく並べる", monAskSw: "Twitch をあと{0}枚、YT にするか外すと入る", monAskLess: "Twitch をあと{0}枚外すと入る", monAskLessY: "YouTube をあと{0}枚外すと入る", monAskEither: "Twitch をあと{0}枚か、YouTube をあと{1}枚外すと入る", monAskMany: "枚数を減らすと入る", monAskGo: "{0}枚を見る", monAskOff: "外す", monAskOn: "戻す", monAltOne: "YTにする", monAltOneTip: "押すと、このタイルだけ YouTube に切り替える", monUnaltOne: "TWに戻す", monMix: "Twitch の{0}枚は静止画", monMost: "全体を{0}枚以下にすると再生される", monSmall: "画面が小さい（1枚に 400×300 が要る）", monHost: "https のサイトに置くと再生される", monSep: "。", monAd: "Twitch では広告が出ることがある",
+      zapTip: "鑑賞モード：見たいタイルを選んで大きく見る", zapHint: "見たいタイルを押す（{0}枚まで）", zapEnd: "終了", zapDone: "完了", zapGo: "窓を閉じる", monBtn: "選んだ{0}枚を鑑賞モードで見る", monLive: "配信中の{0}枚を鑑賞モードで見る", monOver: "鑑賞モードは{0}枚まで", monBack: "リストに戻る", monBackG: "戻る", monBtnFile: "（再生はされない）", monTw: "Twitch は今は再生されない", monFile: "手元のファイルでは再生されない", monStill: "絵を押すと、その人の配信ページが開く", monAlt: "{0}枚をYouTubeにすると全部動く", monAltTip: "印が光っているタイルを YouTube に切り替える。別の人にしたい時は、その人のタイルの印を押す", monAltWhy: "印が光っている{0}枚を YouTube にすると全部動く", monShutTw: "Twitch を{0}枚閉じると全部動く", sndOn: "音を出す（ほかの YouTube の音は消える）", sndOff: "音を消す", monAskT: "どちらで見るか", monAskOk: "このまま{0}枚とも再生できる。", monAskNg: "このままでは入り切らない。", monAskN: "Twitch は1枚に 400×300 以上の大きさが要るため、この画面では{0}枚まで（今は{1}枚）。YouTube は小さくても動く。", monAsk0: "Twitch は1枚に 400×300 以上の大きさが要り、この画面では再生できない。YouTube は小さくても動く。", monAskH: "Twitch は https のサイトに置かないと再生できない。", monAskWait: "YouTube でも配信中か確認している…", monAskSame: "全部を同じ大きさで並べる", monAskMix: "Twitch {0}枚を大きく、YouTube {1}枚を小さく並べる", monAskRoom: "Twitch は1枚に 400×300 以上の大きさが要る。{0}枚並べた残りに入る YouTube は{1}枚まで（今は{2}枚）。", monAskFull: "Twitch は1枚に 400×300 以上の大きさが要る。{0}枚並べると、YouTube の入る場所が残らない。", monAskSw: "Twitch をあと{0}枚、YT にするか外すと入る", monAskLess: "Twitch をあと{0}枚外すと入る", monAskLessY: "YouTube をあと{0}枚外すと入る", monAskEither: "Twitch をあと{0}枚か、YouTube をあと{1}枚外すと入る", monAskMany: "枚数を減らすと入る", monAskGo: "{0}枚を見る", monAskOff: "外す", monAskOn: "戻す", monAltOne: "YTにする", monAltOneTip: "押すと、このタイルだけ YouTube に切り替える", monUnaltOne: "TWに戻す", monMix: "Twitch の{0}枚は静止画", monMost: "全体を{0}枚以下にすると再生される", monSmall: "画面が小さい（1枚に 400×300 が要る）", monHost: "https のサイトに置くと再生される", monSep: "。", monAd: "Twitch では広告が出ることがある",
       ytStill: "YTを静止画で更新", stillTip: "画面に見えている配信中のYouTubeを1枚ずつ読み込み、今の場面で止める。5分ごとに取り直す（「自動更新」が5分より長ければ、その間隔。「なし」なら取り直さない）",
       playAll: "窓を全て再生", playAllTip: "画面に見えている配信を、音を消して再生する。Twitch は3列まで、YouTube は6列まで。それより列が多い時は静止画にする。スクロールで外れた分は止める",
       playFree: "上限なし（保証なし）", playFreeTip: "列がいくつでも再生する。端末や回線によっては、重くなる、映像が止まる、ブラウザが落ちることがある。Twitch は、1枚の幅が400ピクセル以上の時だけ再生される",
@@ -1504,6 +1510,7 @@
       titleFilter: "タイトル条件", titlePh: "例: VCR STORY -切り抜き",
       apiIv: "API更新間隔", ivManual: "手動のみ",
       min5: "5分", min10: "10分", min20: "20分", min30: "30分", min60: "60分",
+      syn: "端末どうしの同期", synOn: "使用中", synWhat: "登録、リスト、タグ、メモ、ゴミ箱、API キー、登録の背景画像を、自分のほかの端末と揃える。内容は全て暗号化して1つのファイルに入れる。パスフレーズが無いと読めない。", synHow: "ファイルは Google ドライブ、OneDrive、iCloud Drive など、端末どうしで共有しているフォルダーに置く。1台目で「新しく作る」、2台目からは「あるものを選ぶ」。後は、開いた時に読み、変えた時に書く。", synHowMan: "このブラウザはファイルの場所を覚えられない。読む時は毎回ファイルを選び、書く時はファイルを保存して置き換える。Windows、Mac、Android、ChromeOS の Chrome と Edge では自動になる。iPhone、iPad、Mac での動作は確かめていない。1台目で「新しく作る」、2台目からは「あるものを選ぶ」。", synNo: "このブラウザか、この開き方では使えない。https のサイトか、手元のファイルで開く。", synNew: "新しく作る", synJoin: "あるものを選ぶ", synClose: "閉じる", synBack: "戻る", synFile: "ファイル：{0}", synWhen: "（最後の同期 {0}）", synRead: "読みに行く", synPut: "ファイルに書く", synNow: "今すぐ同期", synSee: "開く", synHide: "今は閉じる", synManTip: "先に「読みに行く」で新しいファイルを選び、その後「ファイルに書く」で、同じ場所の同じ名前のファイルを置き換える。", synStop: "同期をやめる", synStopAsk: "この端末の同期をやめる。登録とリスト、同期ファイルは残る。", synStopped: "この端末の同期をやめた。", synBad: "同期できていない。", synAskT: "両方の端末で直した所", synAskP: "同じ所が、この端末とファイルで別々に直されている。どちらを残すかを選ぶ。下に無い所は、両方の変更を合わせる。", synL: "この端末：{0}", synR: "ファイル：{0}", synMore: "ほか{0}件", synKeepL: "この端末の方を残す", synKeepF: "ファイルの方を残す", synHid: "（伏せて表示）", synImg: "（画像）", synF_name: "名前", synF_kana: "読み", synF_icon: "アイコン", synF_col: "色", synF_pic: "背景画像", synF_titlefilter: "タイトル条件", synF_dir: "アーカイブ", synF_api: "API キー", synF_smart: "スマートリスト", synPassT: "同期のパスフレーズを決める", synPassJ: "同期のパスフレーズを入れる", synPass: "パスフレーズ", synPassN: "ほかの端末で同じものを入れる。控えておく。忘れると、ファイルは誰にも読めない。自分で決めた8文字以上の文字列でもよい。", synPassE: "同期ファイルを作った時のパスフレーズを入れる。この端末では1度だけ聞く。", synShort: "8文字以上にする。", synMake: "作る", synDo: "同期する", synMix: "この端末の内容と合わせる", synAll: "この端末の登録、リスト、タグを消し、ファイルの内容に置き換える", synEmpty: "ファイルが空になっている。クラウドの方がまだ届いていないことがある。", syn_busy: "同期している…", syn_ok: "揃っている。", syn_took: "同期：ファイルの変更を取り込んだ。", syn_both: "同期：両方の変更を合わせた。", syn_todo: "この端末の変更が、まだファイルに入っていない。", syn_gave: "ファイルを渡した。同じ場所の古いファイルと置き換える。", syn_perm: "同期ファイルを読むには、許可が要る。", syn_conf: "同期：両方の端末で直した所が{0}か所ある。", syn_pass: "パスフレーズが違うか、ファイルが壊れている。", syn_gone: "同期ファイルが見つからない。消したか、移した場合は「同期をやめる」の後で選び直す。", syn_notours: "同期ファイルではない。", syn_newer: "新しい版の stream tile で作ったファイルなので、この版では読めない。", syn_nowrite: "読めたが、ファイルに書けなかった。{0}", syn_err: "同期できなかった。{0}",
       exportBtn: "エクスポート", importBtn: "インポート", wipe: "全てのデータを消す", wipeGo: "全て消す", wipeWhat: "登録{0}件、リスト{1}件、ゴミ箱の{2}件と、タグ、メモ、設定、API キー、画像を、このブラウザから消す。初めて開いた時の状態に戻る。", wipeTip: "元に戻せない。残したい分は、先にエクスポートしておく。ほかの端末やブラウザの分は消えない。", wipeSure: "元に戻せないことを確かめた",
       withKey: "APIキーも入れる（パスフレーズで暗号化）",
       clearFail: "出ないチャンネルを再試行",
@@ -1614,7 +1621,7 @@
       ivNone: "off", iv30: "30 s", iv60: "60 s", iv180: "3 min", iv600: "10 min",
       byBand: "Group by tag", bandTip: "Shows tiles in groups, in the order of the tag band. A tile with several tags goes with the one that comes first in the band. Your own order is kept; untick to return",
       hideOff: "Hide offline", detect: "Detect by image", language: "Language",
-      zapTip: "Watch mode: pick the tiles to watch large", zapHint: "Click the tiles to watch (up to {0})", zapEnd: "Exit", zapDone: "Done", zapGo: "Close tiles", monBtn: "Watch these {0}", monLive: "Watch the {0} live", monOver: "Watch mode: up to {0}", monBack: "Back to the list", monBackG: "Back", monBtnFile: " (does not play)", monTw: "Twitch is not playing", monFile: "Nothing plays when opened as a local file", monStill: "Click a picture to open that stream's page", monAlt: "Switch {0} to YouTube to play all", monAltTip: "Switches the tiles whose mark is lit. To switch someone else instead, click the mark on their tile", monAltWhy: "All play if the {0} with the lit mark switch to YouTube", monShutTw: "All play if you close {0} Twitch", sndOn: "Sound on (other YouTube tiles go silent)", sndOff: "Mute", monAskT: "Which one to watch", monAskOk: "All {0} will play as they are.", monAskNg: "These do not all fit yet.", monAskN: "Each Twitch tile needs at least 400×300, so this screen holds {0} (now {1}). YouTube also plays small.", monAsk0: "Each Twitch tile needs at least 400×300, so none can play on this screen. YouTube also plays small.", monAskH: "Twitch only plays when hosted on an https site.", monAskWait: "Checking who is also live on YouTube…", monAskSame: "All tiles the same size", monAskMix: "Twitch large ({0}), YouTube small ({1})", monAskSw: "Switch {0} more Twitch to YT, or leave them out, and it fits", monAskLess: "Leave out {0} more Twitch and it fits", monAskLessY: "Leave out {0} more YouTube and it fits", monAskEither: "Leave out {0} more Twitch or {1} more YouTube and it fits", monAskMany: "Leave some out and it fits", monAskGo: "Watch {0}", monAskOff: "Leave out", monAskOn: "Put back", monAltOne: "Use YT", monAltOneTip: "Click to switch only this tile to YouTube", monUnaltOne: "Back to TW", monMix: "Twitch stays still: {0}", monMost: "It plays with {0} tiles or fewer in total", monSmall: "The window is too small (each needs 400×300)", monHost: "It plays when hosted on an https site", monSep: ". ", monAd: "Twitch may show ads",
+      zapTip: "Watch mode: pick the tiles to watch large", zapHint: "Click the tiles to watch (up to {0})", zapEnd: "Exit", zapDone: "Done", zapGo: "Close tiles", monBtn: "Watch these {0}", monLive: "Watch the {0} live", monOver: "Watch mode: up to {0}", monBack: "Back to the list", monBackG: "Back", monBtnFile: " (does not play)", monTw: "Twitch is not playing", monFile: "Nothing plays when opened as a local file", monStill: "Click a picture to open that stream's page", monAlt: "Switch {0} to YouTube to play all", monAltTip: "Switches the tiles whose mark is lit. To switch someone else instead, click the mark on their tile", monAltWhy: "All play if the {0} with the lit mark switch to YouTube", monShutTw: "All play if you close {0} Twitch", sndOn: "Sound on (other YouTube tiles go silent)", sndOff: "Mute", monAskT: "Which one to watch", monAskOk: "All {0} will play as they are.", monAskNg: "These do not all fit yet.", monAskN: "Each Twitch tile needs at least 400×300, so this screen holds {0} (now {1}). YouTube also plays small.", monAsk0: "Each Twitch tile needs at least 400×300, so none can play on this screen. YouTube also plays small.", monAskH: "Twitch only plays when hosted on an https site.", monAskWait: "Checking who is also live on YouTube…", monAskSame: "All tiles the same size", monAskMix: "Twitch large ({0}), YouTube small ({1})", monAskRoom: "Each Twitch tile needs at least 400×300. Next to {0} Twitch, this screen has room for {1} YouTube (now {2}).", monAskFull: "Each Twitch tile needs at least 400×300. With {0} Twitch, no room is left for YouTube.", monAskSw: "Switch {0} more Twitch to YT, or leave them out, and it fits", monAskLess: "Leave out {0} more Twitch and it fits", monAskLessY: "Leave out {0} more YouTube and it fits", monAskEither: "Leave out {0} more Twitch or {1} more YouTube and it fits", monAskMany: "Leave some out and it fits", monAskGo: "Watch {0}", monAskOff: "Leave out", monAskOn: "Put back", monAltOne: "Use YT", monAltOneTip: "Click to switch only this tile to YouTube", monUnaltOne: "Back to TW", monMix: "Twitch stays still: {0}", monMost: "It plays with {0} tiles or fewer in total", monSmall: "The window is too small (each needs 400×300)", monHost: "It plays when hosted on an https site", monSep: ". ", monAd: "Twitch may show ads",
       ytStill: "Refresh YT as stills", stillTip: "Loads the live YouTube tiles on screen one at a time and stops each on the current scene. Repeats every 5 minutes (or at the Auto refresh interval if that is longer; never if it is off)",
       playAll: "Play all", playAllTip: "Plays the streams on screen, muted: Twitch up to 3 columns, YouTube up to 6. With more columns they stay stills. Tiles scrolled out of view are stopped",
       playFree: "No column limit (no guarantee)", playFreeTip: "Plays whatever the number of columns. Depending on the device and connection, the page may slow down, videos may stall or the browser may crash. Twitch still needs each tile to be at least 400 pixels wide",
@@ -1627,6 +1634,7 @@
       titleFilter: "Title filter", titlePh: "e.g. VCR STORY -clips",
       apiIv: "API interval", ivManual: "manual",
       min5: "5 min", min10: "10 min", min20: "20 min", min30: "30 min", min60: "60 min",
+      syn: "Sync my devices", synOn: "On", synWhat: "Keeps your entries, lists, tags, memos, trash, API key and entry backgrounds the same on your own devices. Everything goes into one encrypted file that cannot be read without the passphrase.", synHow: "Put the file in a folder your devices share, such as Google Drive, OneDrive or iCloud Drive. Use “Create new” on the first device and “Choose existing” on the others. After that it is read when the page opens and written when something changes.", synHowMan: "This browser cannot remember where a file is. Choose the file each time you read, and save and replace it each time you write. In Chrome and Edge on Windows, Mac, Android and ChromeOS this is automatic. Not tested on iPhone, iPad or Mac. Use “Create new” on the first device and “Choose existing” on the others.", synNo: "Not available in this browser or the way this page was opened. Open it from an https site or as a local file.", synNew: "Create new", synJoin: "Choose existing", synClose: "Close", synBack: "Back", synFile: "File: {0}", synWhen: " (last synced {0})", synRead: "Read the file", synPut: "Write the file", synNow: "Sync now", synSee: "Open", synHide: "Dismiss for now", synManTip: "First press “Read the file” and choose the newest one. Then press “Write the file” and replace the file of the same name in the same place.", synStop: "Stop syncing", synStopAsk: "Stop syncing on this device? Your entries, lists and the sync file stay.", synStopped: "Syncing stopped on this device.", synBad: "Not synced.", synAskT: "Changed on both devices", synAskP: "The same places were changed differently here and in the file. Choose which to keep. Everything not listed below is merged from both.", synL: "This device: {0}", synR: "File: {0}", synMore: "{0} more", synKeepL: "Keep this device’s", synKeepF: "Keep the file’s", synHid: "(hidden)", synImg: "(image)", synF_name: "Name", synF_kana: "Reading", synF_icon: "Icon", synF_col: "Color", synF_pic: "Background image", synF_titlefilter: "Title filter", synF_dir: "Archive", synF_api: "API key", synF_smart: "Smart list", synPassT: "Set a sync passphrase", synPassJ: "Enter the sync passphrase", synPass: "Passphrase", synPassN: "You enter the same one on your other devices, so keep a copy. If it is lost, nobody can read the file. You can also type your own, 8 characters or more.", synPassE: "Enter the passphrase set when the sync file was created. This device asks only once.", synShort: "Use 8 characters or more.", synMake: "Create", synDo: "Sync", synMix: "Merge with what is on this device", synAll: "Delete the entries, lists and tags on this device and use the file’s", synEmpty: "The file is empty. Your cloud storage may not have delivered it yet.", syn_busy: "Syncing…", syn_ok: "Up to date.", syn_took: "Sync: took in the changes from the file.", syn_both: "Sync: merged the changes from both.", syn_todo: "Changes on this device are not in the file yet.", syn_gave: "File handed over. Replace the old one in the same place.", syn_perm: "Permission is needed to read the sync file.", syn_conf: "Sync: {0} place(s) were changed on both devices.", syn_pass: "Wrong passphrase, or the file is damaged.", syn_gone: "The sync file was not found. If you deleted or moved it, press “Stop syncing” and choose it again.", syn_notours: "This is not a sync file.", syn_newer: "This file was made by a newer stream tile and cannot be read by this version.", syn_nowrite: "Read, but could not write the file. {0}", syn_err: "Could not sync. {0}",
       exportBtn: "Export", importBtn: "Import", wipe: "Erase all data", wipeGo: "Erase all", wipeWhat: "Erases {0} entries, {1} lists, {2} items in the trash, and all tags, memos, settings, the API key and images from this browser. The page returns to how it was when first opened.", wipeTip: "This cannot be undone. Export what you want to keep first. Data on other devices and browsers is not affected.", wipeSure: "I understand this cannot be undone",
       withKey: "Include API key (encrypted with a passphrase)",
       clearFail: "Retry missing channels",
@@ -2687,7 +2695,8 @@
       for (j = a; j > 0; j--) { if (fits(a - j, y + j)) sw = j; if (a - j + y && fits(a - j, y)) less = j; }
       for (j = y; j > 0; j--) if (a + y - j && fits(a, y - j)) lessY = j;
       lead.textContent = !(a + y) ? "" : p ? F("monAskOk", a + y) : T("monAskNg"); lead.classList.toggle("bad", !p);
-      note.textContent = !TW_HOST ? T("monAskH") : max ? F("monAskN", max, a) : T("monAsk0");
+      var room = 0; if (!p && a && y && fits(a, 0)) for (j = 1; j < y; j++) if (fits(a, j)) room = j;
+      note.textContent = !TW_HOST ? T("monAskH") : !p && a && y && fits(a, 0) ? F(room ? "monAskRoom" : "monAskFull", a, room, y) : max ? F("monAskN", max, a) : T("monAsk0");
       box.textContent = "";
       rows.forEach(function (x) {
         var o = ownerOf(tkey(x.t)), ic = o && personIcon(o), li = mk("div", "mrow" + (x.on ? "" : " off")), nm = mk("span", "mnm"), sg = mk("span", "msg"), cut = mk("button", "mcut", T(x.on ? "monAskOff" : "monAskOn"));
@@ -3175,6 +3184,7 @@
     var empty = function (name) { return new Promise(function (ok) {
       try {
         var q = indexedDB.open(name);
+        q.onupgradeneeded = function () { q.transaction.abort(); };      // 元から無い置き場は作らない
         q.onerror = ok;
         q.onsuccess = function () {
           var db = q.result, ns = Array.prototype.slice.call(db.objectStoreNames), t;
@@ -3185,7 +3195,7 @@
       } catch (e) { ok(); }
     }); };
     Storage.prototype.setItem = function () {};      // 閉じる時などの保存で、書き戻さない
-    return Promise.race([Promise.all([empty(BG_KEY), empty(APP_KEY)]), new Promise(function (ok) { setTimeout(ok, 4000); })]).then(function () { ours(localStorage); ours(sessionStorage); location.reload(); });
+    return Promise.race([Promise.all([empty(BG_KEY), empty(APP_KEY), empty(SYN_KEY)]), new Promise(function (ok) { setTimeout(ok, 4000); })]).then(function () { ours(localStorage); ours(sessionStorage); location.reload(); });
   }
   window.addEventListener("storage", function (e) {      // 別のタブで全て消した時は、このタブが書き戻さないよう開き直す
     if (e.key === KEY && e.oldValue && e.newValue === null) { Storage.prototype.setItem = function () {}; location.reload(); }
@@ -4623,7 +4633,7 @@
     if (on) p.textContent = T("saveFull");
     p.hidden = !on;
   }
-  var uniteT = 0;
+  var uniteT = 0, synRev = "";                 // synRev＝今の内容が、同期ファイルのどの版まで取り込んだものか
   function save() {
     if (tagUnite()) { rTagDirty = true; clearTimeout(uniteT); uniteT = setTimeout(function () { keepScroll(paintTags); }, 0); }
     try {
@@ -4635,9 +4645,9 @@
         theme: lightAll ? "light" : "dark", look: look,
         ctlshut: !document.getElementById("wallctl").open, sidehide: document.body.classList.contains("sidehide"),
        
-        presets: presets, preset: curPreset, findSets: findSets, smart: smart, roster: roster, trash: trash, ltrash: ltrash, rtagList: rtagList, rtagCol: rtagCol, rosterUi: rUi
+        presets: presets, preset: curPreset, findSets: findSets, smart: smart, roster: roster, trash: trash, ltrash: ltrash, rtagList: rtagList, rtagCol: rtagCol, rosterUi: rUi, synrev: synRev
       }));
-      saveNote(false);
+      saveNote(false); synSoon();
     } catch (e) { if (e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED")) { saveBad++; saveNote(true); } }
   }
 
@@ -4646,6 +4656,7 @@
     try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
     if (!o) return;
     var okItem = function (it) { return it && typeof it.p === "string" && typeof it.k === "string"; };
+    if (typeof o.synrev === "string") synRev = o.synrev;
     if (o.items) items = (Array.isArray(o.items) ? o.items : []).filter(okItem);
     else if (o.names) items = o.names.map(function (n) { return { p: "tw", k: n }; });
     el.src.value = toText(items);
@@ -5333,6 +5344,433 @@
       box.appendChild(b);
     });
     return true;
+  }
+
+  // ---- 端末どうしの同期。暗号化した1つのファイルを、クラウドの同期フォルダーに置いて読み書きする。サーバーは使わない ----
+  // ファイル：1行目に見出し（版の番号、これまでの版の番号、塩）、続けて暗号文（gzip → AES-GCM）。中身は全て暗号文の側に入る
+  // 覚えておく物（IndexedDB）：ファイルの場所 h、鍵（取り出せない形）、最近の版の内容 bases。内容は3者（前に合わせた版、手元、ファイル）を比べて合わせる
+  // Safari と Firefox はファイルの場所を覚えられないので、毎回選んで読み、書き出して置き換える（man）
+  var SYN_KEY = KEY + "-sync", synAuto = !!(window.showOpenFilePicker && window.showSaveFilePicker), SYN_FILE = "stream_tile_sync.dat";
+  var syn = null, synSt = "", synArg = "", synAt = 0, synT = 0, synRun = false, synNeed = false, synHush = false, synPick = null;
+  function synDb(mode, fn) {
+    return new Promise(function (ok, ng) {
+      var q = indexedDB.open(SYN_KEY, 1);
+      q.onupgradeneeded = function () { q.result.createObjectStore("s"); };
+      q.onerror = function () { ng(q.error); };
+      q.onsuccess = function () {
+        var db = q.result, t = db.transaction("s", mode), g = fn(t.objectStore("s"));
+        t.oncomplete = function () { db.close(); ok(g && g.result); };
+        t.onabort = t.onerror = function () { db.close(); ng(t.error); };
+      };
+    });
+  }
+  function synKeep() { return synDb("readwrite", function (st) { return st.put(syn, "me"); }); }
+  async function synLoad() { try { syn = await synDb("readonly", function (st) { return st.get("me"); }) || null; } catch (e) { syn = null; } }
+
+  // 比べるための決まった形。空の値と、値が無いことは区別しない
+  function canon(v) {
+    if (v === undefined || v === null || v === "") return "";
+    if (Array.isArray(v)) return v.length ? "[" + v.map(canon).join() + "]" : "";
+    if (typeof v !== "object") return JSON.stringify(v);
+    var a = Object.keys(v).sort().map(function (k) { var c = canon(v[k]); return c && JSON.stringify(k) + ":" + c; }).filter(Boolean);
+    return a.length ? "{" + a.join() + "}" : "";
+  }
+  function same(a, b) { return canon(a) === canon(b); }
+  function noBg(p) { var q = Object.assign({}, p); delete q.bg; return q; }                // 画面とリストの背景画像は端末ごと
+  function byName(o) { var r = bare(); Object.keys(o).forEach(function (k) { if (k) r[k] = o[k]; }); return r; }
+  function synDoc() {                          // 同期する内容。見た目、列の数、開いている画面は端末ごとなので入れない
+    keepList();
+    var d = { people: bare(), porder: [], lists: bare(), lorder: [], tags: byName(tagSets), finds: byName(findSets), smart: bare(), sorder: [],
+      trash: trash, ltrash: ltrash.map(function (t) { return Object.assign({}, t, { p: noBg(t.p) }); }), rtags: rtagList, rcol: rtagCol, api: el.apikey.value.trim() };
+    roster.forEach(function (pr) { var q = Object.assign({}, pr); delete q.id; d.people[pr.id] = q; d.porder.push(pr.id); });
+    presets.forEach(function (p) { var q = noBg(p); delete q.name; q.on = 1; d.lists[p.name] = q; d.lorder.push(p.name); });
+    smart.forEach(function (x) { d.smart[x.name] = { q: x.q }; d.sorder.push(x.name); });
+    return synBare(JSON.parse(JSON.stringify(d)));
+  }
+  function synBare(d) { ["people", "lists", "tags", "finds", "smart"].forEach(function (k) { d[k] = bare(d[k] || {}); }); return d; }
+
+  // 3者を合わせる。片方だけが変えた所はそれを採り、消した物と変えた物がぶつかったら残す。同じ所を別々に変えた時だけ cf に入れ、side の側を採る
+  function ak(x) { return x && typeof x === "object" ? x.p && x.k ? x.p + ":" + x.k : canon(x) : String(x); }
+  function mix(b, l, f, path, cf, side) {
+    if (same(l, f)) return l;
+    if (b !== undefined && same(b, l)) return f;
+    if (b !== undefined && same(b, f)) return l;
+    if (canon(l) === "" && canon(b) === "" || l === undefined) return f;
+    if (canon(f) === "" && canon(b) === "" || f === undefined) return l;
+    var arr = Array.isArray(l) && Array.isArray(f) && !l.concat(f).some(function (x) { return typeof x === "number"; });
+    if (arr) return mixList(Array.isArray(b) ? b : [], l, f);
+    if (l && f && typeof l === "object" && typeof f === "object" && !Array.isArray(l) && !Array.isArray(f)) {
+      var o = bare(), bb = b && typeof b === "object" ? b : {};
+      Object.keys(l).concat(Object.keys(f)).forEach(function (k) {
+        if (k in o) return;
+        var v = mix(Object.prototype.hasOwnProperty.call(bb, k) ? bb[k] : undefined, Object.prototype.hasOwnProperty.call(l, k) ? l[k] : undefined, Object.prototype.hasOwnProperty.call(f, k) ? f[k] : undefined, path.concat(k), cf, side);
+        if (v !== undefined) o[k] = v;
+      });
+      return o;
+    }
+    if (path[0] === "people" && path[2] === "memo" && l && f) return l.indexOf(f) >= 0 ? l : f.indexOf(l) >= 0 ? f : l + "\n" + f;      // メモは両方残す
+    if (!(path[0] === "tags" || path[0] === "rcol" || path[0] === "trash" || path[2] === "picpage" || path[0] === "lists" && path[2] === "col")) cf.push({ path: path, l: l, f: f });      // タグの位置と色、リストの色は聞かない
+    return side === "f" ? f : l;
+  }
+  function mixList(b, l, f) {
+    var set = function (a) { var m = bare(); a.forEach(function (x) { m[ak(x)] = x; }); return m; }, B = set(b), L = set(l), F0 = set(f);
+    var keep = function (k) { return k in L && k in F0 || k in L && !(k in B) || k in F0 && !(k in B); };
+    var ks = function (a) { return a.map(ak); }, both = function (a, m) { return ks(a).filter(function (k) { return k in m; }).join("\n"); };
+    var moved = both(l, B) !== both(b, L), main = moved ? l : f, sub = moved ? f : l, out = [], has = bare();      // 手元で並べ替えていれば手元の順、いなければファイルの順
+    ks(main).forEach(function (k) { if (keep(k) && !has[k]) { has[k] = 1; out.push(k); } });
+    ks(sub).forEach(function (k, i, a) {
+      if (!keep(k) || has[k]) return;
+      var j = i - 1, at = -1;
+      while (j >= 0 && at < 0) at = out.indexOf(a[j--]);
+      has[k] = 1; out.splice(at + 1, 0, k);
+    });
+    return out.map(function (k) { return k in L ? L[k] : F0[k]; });
+  }
+  // 別々の端末で同じ配信先を登録していると番号が違う。手元の番号をファイルの番号に揃えてから合わせる
+  function synAlign(b, l, f) {
+    var own = bare(), map = bare();
+    f.porder.forEach(function (id) { ((f.people[id] || {}).srcs || []).forEach(function (it) { own[key(it)] = id; }); });
+    l.porder.forEach(function (id) {
+      if (f.people[id] || b && b.people[id]) return;
+      var to = ((l.people[id] || {}).srcs || []).map(function (it) { return own[key(it)]; }).filter(function (x) { return x && !l.people[x]; })[0];
+      if (!to || map[to]) return;
+      map[id] = to; l.people[to] = l.people[id]; delete l.people[id];
+    });
+    l.porder = l.porder.map(function (id) { return map[id] || id; });
+    return map;
+  }
+  function synMix(b, l, f, side) {
+    var cf = [], e = { people: {}, porder: [], lists: {}, lorder: [], tags: {}, finds: {}, smart: {}, sorder: [], trash: [], ltrash: [], rtags: [], rcol: {} };
+    var d = synBare(mix(b || e, l, f, [], cf, side)), own = bare();
+    [["porder", "people"], ["lorder", "lists"], ["sorder", "smart"]].forEach(function (z) {
+      var a = (d[z[0]] || []).filter(function (k, i, x) { return d[z[1]][k] && x.indexOf(k) === i; });
+      Object.keys(d[z[1]]).forEach(function (k) { if (a.indexOf(k) < 0) a.push(k); });
+      d[z[0]] = a;
+    });
+    d.porder = d.porder.filter(function (id) {      // 1つの配信先は、1つの登録だけが持つ
+      var p = d.people[id], had = (p.srcs || []).length, to = "";
+      p.srcs = (p.srcs || []).filter(function (it) { var k = key(it); if (own[k]) { to = own[k]; return false; } own[k] = id; return true; });
+      if (p.srcs.length || !had) return true;
+      var t = d.people[to];
+      if (p.memo && (t.memo || "").indexOf(p.memo) < 0) t.memo = t.memo ? t.memo + "\n" + p.memo : p.memo;
+      if (p.rtags) t.rtags = (t.rtags || []).concat(p.rtags.filter(function (v) { return (t.rtags || []).indexOf(v) < 0; }));
+      ["icon", "col", "kana"].forEach(function (k) { if (p[k] && !t[k]) t[k] = p[k]; });
+      delete d.people[id]; return false;
+    });
+    d.trash = (d.trash || []).filter(function (t) { return t && t.pr && !d.people[t.pr.id]; });
+    return { doc: d, cf: cf };
+  }
+
+  // 合わせた内容を手元に入れる
+  function synTake(d, cc, map) {
+    var okIt = function (it) { return it && typeof it.p === "string" && typeof it.k === "string"; }, strs = function (a) { return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string" && x; }) : []; };
+    var wall = function () { return canon([curPreset, items, el.titlefilter.value, tagSets[curPreset], findSets[curPreset]]); }, was = wall(), bg = bare(), lbg = bare(), sid = rSel && (map[rSel.id] || rSel.id);
+    presets.forEach(function (p) { if (p.bg) bg[p.name] = p.bg; });
+    ltrash.forEach(function (t) { if (t.p.bg) lbg[t.at + t.p.name] = t.p.bg; });
+    roster = d.porder.map(function (id) {
+      var q = Object.assign({ id: id }, d.people[id]);
+      q.name = typeof q.name === "string" ? q.name : ""; q.srcs = (q.srcs || []).filter(okIt);
+      if (q.icon && !/^data:image\/(webp|jpeg|png);base64,/.test(q.icon)) delete q.icon;
+      if (q.col && !pcolOk(q.col)) delete q.col;
+      if (q.rtags && !strs(q.rtags).length) delete q.rtags;
+      return q;
+    });
+    presets = d.lorder.map(function (n) {
+      var p = d.lists[n], q = Object.assign({ name: n }, p, { items: (p.items || []).filter(okIt), titlefilter: p.titlefilter || "" });
+      delete q.on; if (bg[n]) q.bg = bg[n];
+      return q;
+    });
+    presets = liveLists().concat(presets.filter(inArc));
+    var t0 = tagSets[""], f0 = findSets[""];
+    tagSets = bare(d.tags); if (t0) tagSets[""] = t0;
+    Object.keys(tagSets).forEach(function (k) { var v = tagSets[k]; v.list = strs(v.list); v.map = v.map || {}; });
+    findSets = Object.assign({}, d.finds); if (f0) findSets[""] = f0;
+    smart = d.sorder.map(function (n) { return { name: n, q: String(d.smart[n].q || "") }; });
+    trash = d.trash; ltrash = (d.ltrash || []).filter(function (t) { return t && t.p && t.p.name; });
+    ltrash.forEach(function (t) { t.p.items = t.p.items || []; var g = lbg[t.at + t.p.name]; if (g) t.p.bg = g; });
+    trash.forEach(function (t) { t.pr.srcs = t.pr.srcs || []; t.lists = t.lists || {}; });
+    rtagList = strs(d.rtags); rtagCol = goodCol(d.rcol, rtagList) || {};
+    if (typeof d.api === "string" && d.api && d.api !== el.apikey.value.trim()) { el.apikey.value = d.api; keyOk = null; keyState(); }
+    var more = {}; Object.keys(cc || {}).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(chCache, k)) more[k] = cc[k]; }); takeCache(more);
+    if (curPreset) {
+      var p0 = presetOf(curPreset);
+      if (p0) { items = p0.items.slice(); el.titlefilter.value = p0.titlefilter; } else { curPreset = ""; items = []; el.titlefilter.value = ""; }
+    }
+    if (rList && !presetOf(rList)) rList = "";
+    if (rListF && !presetOf(rListF)) rListF = "";
+    if (rSmart && !smartOf(rSmart)) rSmart = "";
+    if (sid) { rSel = roster.filter(function (p) { return p.id === sid; })[0] || null; if (!rSel) el.roster.classList.remove("detail"); }
+    el.src.value = toText(items); syncRoster(); fillPresets(); save(); estimate();
+    var chg = was !== wall();
+    if (el.roster.hidden) { if (chg) build(); else { keepScroll(paintTags); paintWallSide(); } } else { if (chg) rDirty = true; keepScroll(paintTags); paintRoster(); }
+  }
+
+  // ファイルの読み書き
+  async function gz(u, back) { return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(back ? new DecompressionStream("gzip") : new CompressionStream("gzip"))).arrayBuffer()); }
+  function synHead(u) {                        // 空なら null、違うファイルなら例外
+    if (!u.length) return null;
+    var n = u.indexOf(10), h = null;
+    try { h = n > 0 && n < 20000 ? JSON.parse(new TextDecoder().decode(u.subarray(0, n))) : null; } catch (e) {}
+    if (!h || h.app !== "stream_tile_sync" || typeof h.rev !== "string" || !Array.isArray(h.hist)) throw new Error("notours");
+    if (h.v !== 1) throw new Error("newer");
+    h.raw = u.subarray(0, n); h.ct = u.subarray(n + 1);
+    return h;
+  }
+  async function synBytes(h) { return new Uint8Array(await (await h.getFile()).arrayBuffer()); }
+  async function synOpenBox(h, k) {
+    var pt = null;
+    try { pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(h.iv), additionalData: h.raw }, k, h.ct); } catch (e) { throw new Error("pass"); }
+    var o = scrub(JSON.parse(new TextDecoder().decode(await gz(new Uint8Array(pt), true))));
+    synBare(o.doc); return o;
+  }
+  async function synPack(doc, hist, pics) {
+    var need = {}, got = {}, rev = rid() + rid();
+    doc.porder.forEach(function (id) { if (doc.people[id].pic) need[doc.people[id].pic] = 1; });
+    doc.trash.forEach(function (t) { if (t.pr.pic) need[t.pr.pic] = 1; });
+    try { await bgDb("readonly", function (st) { Object.keys(need).forEach(function (k) { var q = st.get(k); q.onsuccess = function () { var u = picOk(q.result && q.result.u); if (u) got[k] = u; }; }); }); } catch (e) {}
+    Object.keys(need).forEach(function (k) { if (!got[k] && pics && pics[k]) got[k] = pics[k]; });      // 手元に無い画像は、ファイルにあった物を残す
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var head = new TextEncoder().encode(JSON.stringify({ app: "stream_tile_sync", v: 1, rev: rev, hist: hist.slice(0, 60), iter: syn.iter, salt: syn.salt, iv: b64(iv) }));
+    var body = await gz(new TextEncoder().encode(JSON.stringify({ doc: doc, cc: chCache, pics: got })));
+    var ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: head }, syn.key, body);
+    return { rev: rev, blob: new Blob([head, "\n", ct], { type: "application/octet-stream" }) };
+  }
+  async function synPics(o) {
+    var ps = o.pics || {}, need = {};
+    roster.concat(trash.map(function (t) { return t.pr; })).forEach(function (p) { if (p.pic && typeof ps[p.pic] === "string" && ps[p.pic].length <= PIC_MAX && picOk(ps[p.pic])) need[p.pic] = 1; });
+    var ks = Object.keys(need); if (!ks.length) return;
+    var n = 0;
+    await bgDb("readwrite", function (st) { ks.forEach(function (k) { var q = st.get(k); q.onsuccess = function () { if (!q.result) { n++; st.put({ u: ps[k], at: Date.now() }, k); } }; }); }).catch(function () { msg("bgFull"); });
+    if (n) { picForget(); if (!el.roster.hidden) paintRoster(); }
+  }
+  function synBase(rev, hist, doc) {           // ここまでは合わせた、という印を残す
+    syn.bases = [{ rev: rev, hist: hist.slice(0, 60), doc: doc }].concat(syn.bases.filter(function (b) { return b.rev !== rev; })).slice(0, 6);
+    synRev = rev; syn.at = Date.now();
+  }
+  function synMine() {                         // このタブの内容の元になった版と、それより前の版だけを使う。別のタブが先に進めた分は、消したとは見なさない
+    var i = syn.bases.map(function (b) { return b.rev; }).indexOf(synRev);
+    return i < 0 ? [] : syn.bases.slice(i);
+  }
+  function synBusy() {
+    var a = document.activeElement;
+    return document.body.classList.contains("mon") || srcPending() || !!document.querySelector("dialog[open], #roster .rhead.picking, .rdragging, .rmenu:not([hidden])") ||
+      !!a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT" && /^(text|search|password|url)$/.test(a.type));
+  }
+
+  // 同期を1回行う。how：""＝自動、"go"＝ボタンから。side：同じ所を両方で直していた時に採る側。u：手で選んだファイルの中身
+  async function synGo(how, side, u) {
+    if (synRun) return "";
+    synRun = true; synNeed = false; clearTimeout(synT); synT = 0;
+    try {
+      await synLoad();
+      if (!syn) return "";
+      if (how) { synSet("busy"); }
+      if (!syn.man) {
+        var ask = { mode: "readwrite" }, pm = await syn.h.queryPermission(ask);
+        if (pm !== "granted" && how) pm = await syn.h.requestPermission(ask);
+        if (pm !== "granted" && await syn.h.queryPermission({ mode: "read" }) !== "granted") return synSet("perm");
+        u = await synBytes(syn.h);
+      }
+      var f = synHead(u), mine = synMine(), o = null, took = false;
+      if (f && f.salt !== syn.salt) return synSet("pass");
+      var l = synDoc(), d = l;
+      if (f && !(mine[0] && mine[0].rev === f.rev && same(mine[0].doc, l))) {
+        o = await synOpenBox(f, syn.key);
+        if (!how && synBusy()) { synLater(8000); return ""; }
+        l = synDoc();
+        var b = mine.filter(function (x) { return x.rev === f.rev || f.hist.indexOf(x.rev) >= 0; })[0], own = canon(l), map = synAlign(b && b.doc, l, o.doc), r = side === "all" ? { doc: JSON.parse(JSON.stringify(o.doc)), cf: [] } : synMix(b && b.doc, l, o.doc, side);
+        if (side === "all") { synBare(r.doc); if (!r.doc.api) r.doc.api = l.api; }
+        if (r.cf.length && !side) { synPick = r.cf; synLast = syn.man ? u : null; return synSet("conf", r.cf.length); }
+        synBase(f.rev, f.hist, o.doc); await synKeep();
+        if (canon(r.doc) !== own) { synTake(r.doc, o.cc, map); took = true; } else save();
+        await synPics(o);
+        d = synDoc();
+      }
+      if (f && same(d, o ? o.doc : mine[0].doc)) { syn.at = Date.now(); await synKeep(); return synSet(took ? "took" : "ok"); }
+      if (syn.man) { return synSet("todo"); }
+      try { await synWrite(d, f, o); } catch (e) { return synSet("nowrite", e && e.message || ""); }
+      return synSet(took ? "both" : "ok");
+    } catch (e) {
+      var m = e && e.message;
+      return synSet(m === "pass" ? "pass" : m === "notours" ? "notours" : m === "newer" ? "newer" : e && e.name === "NotFoundError" ? "gone" : e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "perm" : "err", m || "");
+    } finally { synRun = false; if (synNeed) synSoon(); }
+  }
+  async function synWrite(d, f, o) {
+    var hist = f ? [f.rev].concat(f.hist) : [], pk = await synPack(d, hist, o && o.pics), w = await syn.h.createWritable();
+    await w.write(pk.blob); await w.close();
+    for (var i = 0; ; i++) {                   // 読み戻して、書けたことを確かめる
+      var h = null; try { h = synHead(await synBytes(syn.h)); } catch (e) {}
+      if (h && h.rev === pk.rev) break;
+      if (i > 2) throw new Error(T("saveDiff"));
+      await new Promise(function (ok) { setTimeout(ok, 700); });
+    }
+    synBase(pk.rev, hist, d); await synKeep(); save();
+  }
+  async function synSave() {                   // 手で置き換える端末：ファイルを作って渡す
+    if (synRun) return;
+    synRun = true;
+    try {
+      await synLoad(); if (!syn) return;
+      var b = synMine()[0], d = synDoc(), hist = b ? [b.rev].concat(b.hist) : [], pk = await synPack(d, hist, null), file = new File([pk.blob], syn.name || SYN_FILE, { type: "application/octet-stream" });
+      if (navigator.maxTouchPoints > 0 && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+      else { var a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); }
+      synBase(pk.rev, hist, d); await synKeep(); save(); synSet("gave");
+    } catch (e) { if (!e || e.name !== "AbortError") synSet("nowrite", e && e.message || ""); }
+    finally { synRun = false; }
+  }
+  function synLater(ms) { clearTimeout(synT); synT = setTimeout(function () { synT = 0; synTick(); }, ms); }
+  function synTick() {
+    if (!syn || syn.man) return;
+    if (document.hidden || synRun || synSt === "conf") { synNeed = true; return; }
+    if (synBusy()) return synLater(8000);
+    synAt = Date.now(); synGo("");
+  }
+  function synSoon() {                         // save() のたびに呼ばれる。同期する内容が変わっていなければ何もしない
+    if (!syn || synRun) { synNeed = !!syn; return; }
+    clearTimeout(synT);
+    synT = setTimeout(function () {
+      synT = 0; if (!syn) return;
+      var b = synMine()[0];
+      if (b && same(b.doc, synDoc())) return;
+      if (syn.man) { if (synSt !== "todo") synSet("todo"); } else synTick();
+    }, 4000);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && syn && !syn.man && synSt !== "perm" && synSt !== "conf" && (synNeed || Date.now() - synAt > 20000)) synLater(300);
+  });
+  function synSay() { var k = "syn_" + synSt, t = F(k, synArg); return synSt ? t : ""; }
+  // 状態を覚え、画面の下の知らせと、開いていれば小窓を描き直す
+  function synSet(k, arg) {
+    synSt = k; synArg = arg === undefined ? "" : arg;
+    if (k === "took" || k === "both") { msgRaw(synSay()); dataMsg(synSay()); }
+    if (k !== "busy" && k !== "perm") synHush = false;
+    synPill();
+    var d = document.getElementById("smdlg");
+    if (d.open && d.dataset.syn === "on") synDlg();
+    return k;
+  }
+  function synPill() {
+    var p = document.getElementById("synpill"), on = syn && !synHush && ["perm", "conf", "pass", "gone", "notours", "newer", "nowrite", "err"].indexOf(synSt) >= 0;
+    p.hidden = !on; p.textContent = "";
+    if (!on) return;
+    p.appendChild(mk("span", "", synSt === "perm" || synSt === "conf" ? synSay() : T("synBad")));
+    var b = mk("button", "go", T(synSt === "perm" ? "synRead" : "synSee")), x = mk("button", "", "×"); b.type = x.type = "button"; x.title = T("synHide"); x.setAttribute("aria-label", T("synHide"));
+    b.onclick = function () { if (synSt === "perm") { b.disabled = true; synAt = Date.now(); synGo("go"); } else synDlg(); };
+    x.onclick = function () { synHush = true; p.hidden = true; };
+    p.appendChild(b); p.appendChild(x);
+  }
+
+  // 小窓
+  function synBox(title) {
+    var d = document.getElementById("smdlg"), f = mk("form"), h = mk("h2", "", title), end = mk("div", "end");
+    h.id = "smtitle"; d.textContent = ""; d.dataset.syn = ""; f.className = "synf"; f.appendChild(h);
+    f.onsubmit = function (e) { e.preventDefault(); }; d.onkeydown = function (e) { e.stopPropagation(); }; d.appendChild(f);
+    return { d: d, f: f, end: end, p: function (t, c) { var x = mk("p", c || "", t); f.appendChild(x); return x; },
+      b: function (t, go, c) { var x = mk("button", c || "", t); x.type = "button"; x.onclick = go; end.appendChild(x); return x; },
+      show: function () { f.appendChild(end); if (!d.open) d.showModal(); } };
+  }
+  function synTop() {                          // 近くの選択欄で別のファイルを選ぶ。覚えられないブラウザ用
+    return new Promise(function (ok) {
+      var i = mk("input"); i.type = "file"; i.id = "synfile"; i.hidden = true; document.body.appendChild(i);
+      i.onchange = function () { var x = i.files[0]; i.remove(); ok(x || null); }; i.oncancel = function () { i.remove(); ok(null); };
+      i.click();
+    });
+  }
+  function synDlg() {
+    var B, shut = function () { document.getElementById("smdlg").close(); };
+    if (!syn) {
+      B = synBox(T("syn"));
+      if (!hasCrypto() || !window.CompressionStream) { B.p(T("synNo")); B.b(T("synClose"), shut); return B.show(); }
+      B.p(T("synWhat")); B.p(T(synAuto ? "synHow" : "synHowMan"));
+      B.b(T("synNew"), function () { synStart(true); }, "mgo"); B.b(T("synJoin"), function () { synStart(false); }, "mgo"); B.b(T("synClose"), shut);
+      return B.show();
+    }
+    if (synSt === "conf" && synPick) return synAsk();
+    B = synBox(T("syn")); B.d.dataset.syn = "on";
+    B.p(F("synFile", syn.name || SYN_FILE) + (syn.at ? F("synWhen", new Date(syn.at).toLocaleString(el.lang.value === "en" ? "en" : "ja", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })) : ""));
+    var s = B.p(synSay() || T(syn.man && !syn.bases.length ? "syn_todo" : "syn_ok"), "bad"); s.id = "synsay"; s.setAttribute("role", "status");
+    if (syn.man) {
+      B.p(T("synManTip"));
+      B.b(T("synRead"), async function () { var x = await synTop(); if (x) synGo("go", "", new Uint8Array(await x.arrayBuffer())); }, "mgo");
+      B.b(T("synPut"), synSave, "mgo");
+    } else B.b(T(synSt === "perm" ? "synRead" : "synNow"), function () { synAt = Date.now(); synGo("go"); }, "mgo").disabled = synSt === "busy";
+    B.b(T("synStop"), async function () {
+      if (!confirm(T("synStopAsk"))) return;
+      try { await synDb("readwrite", function (st) { return st.clear(); }); } catch (e) {}
+      syn = null; synRev = ""; synSt = ""; save(); synPill(); shut(); dataMsg(T("synStopped")); msgRaw(T("synStopped"));
+    }, "del");
+    B.b(T("synClose"), shut); B.show();
+  }
+  function synAsk() {                          // 同じ所を両方で直していた時。どちらを残すかを選ぶ
+    var B = synBox(T("synAskT")), ul = mk("div", "syncf");
+    B.p(T("synAskP"));
+    var show = function (x) { var v = x.v; if (x.path[0] === "api") return T("synHid"); if (["icon", "pic"].indexOf(x.path[2]) >= 0) return T("synImg"); return typeof v === "object" ? "…" : String(v).slice(0, 80); };
+    synPick.slice(0, 20).forEach(function (c) {
+      var p = c.path, nm = p[0] === "people" ? (roster.filter(function (r) { return r.id === p[1]; })[0] || {}).name || "" : p[0] === "api" ? "" : p[1] || "";
+      var row = mk("div", "synrow"); row.appendChild(mk("b", "", (nm ? nm + " / " : "") + (T("synF_" + (p[0] === "people" || p[0] === "lists" ? p[2] : p[0])) || p[p.length - 1])));
+      row.appendChild(mk("span", "", F("synL", show({ path: p, v: c.l })))); row.appendChild(mk("span", "", F("synR", show({ path: p, v: c.f })))); ul.appendChild(row);
+    });
+    if (synPick.length > 20) ul.appendChild(mk("div", "synrow", F("synMore", synPick.length - 20)));
+    B.f.appendChild(ul);
+    var go = function (side) { return async function () { B.d.close(); synPick = null; synSt = ""; if (syn.man) { var x = synLast; synLast = null; synGo("go", side, x); } else synGo("go", side); }; };
+    B.b(T("synKeepL"), go("l"), "mgo"); B.b(T("synKeepF"), go("f"), "mgo"); B.b(T("synClose"), function () { B.d.close(); }); B.show();
+  }
+  var synLast = null;
+  async function synStart(fresh) {
+    var h = null, u = null, name = SYN_FILE, head = null;
+    try {
+      if (synAuto) {
+        if (fresh) h = await window.showSaveFilePicker({ id: "stream_tile_sync", suggestedName: SYN_FILE });
+        else { h = (await window.showOpenFilePicker({ id: "stream_tile_sync" }))[0]; u = await synBytes(h); }
+        name = h.name;
+      } else if (!fresh) { var x = await synTop(); if (!x) return; name = x.name; u = new Uint8Array(await x.arrayBuffer()); }
+      if (!fresh) { head = synHead(u); if (!head) throw new Error("empty"); if (!(head.iter > 0 && head.iter <= KDF_MAX)) throw new Error("notours"); }
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      var m = e && e.message, E0 = synBox(T("syn")); E0.p(m === "notours" ? T("syn_notours") : m === "newer" ? T("syn_newer") : m === "empty" ? T("synEmpty") : F("syn_err", m || "")); E0.b(T("synBack"), synDlg); E0.show(); return;
+    }
+    var B = synBox(T(fresh ? "synPassT" : "synPassJ")), who = mk("input"), lb = mk("label", "", T("synPass")), inp = mk("input"), bad = mk("p", "bad"), ck = mk("input"), cl = mk("label", "wsure"), ok = null, busy = false;
+    who.type = "text"; who.autocomplete = "username"; who.value = "stream_tile_sync"; who.readOnly = true; who.className = "synwho"; who.tabIndex = -1; who.setAttribute("aria-hidden", "true");
+    B.p(T(fresh ? "synPassN" : "synPassE")); B.f.appendChild(who);
+    inp.type = fresh ? "text" : "password"; inp.id = "synpass"; inp.autocomplete = fresh ? "new-password" : "current-password"; inp.spellcheck = false; inp.autocapitalize = "off"; if (fresh) inp.value = genPass();
+    lb.appendChild(inp); B.f.appendChild(lb);
+    ck.type = "checkbox"; ck.checked = fresh; ck.onchange = function () { inp.type = ck.checked ? "text" : "password"; }; cl.appendChild(ck); cl.appendChild(mk("span", "", T("passShow"))); B.f.appendChild(cl);
+    var how = null;
+    if (!fresh && (roster.length || presets.length)) {      // この端末に既に何か入っている時は、合わせ方を選ぶ
+      how = mk("div", "synhow");
+      [["mix", "synMix"], ["all", "synAll"]].forEach(function (z, i) { var l = mk("label", "wsure"), r = mk("input"); r.type = "radio"; r.name = "synhow"; r.value = z[0]; r.checked = !i; l.appendChild(r); l.appendChild(mk("span", "", T(z[1]))); how.appendChild(l); });
+      B.f.appendChild(how);
+    }
+    bad.setAttribute("aria-live", "polite"); B.f.appendChild(bad);
+    var go = async function (e) {
+      if (e) e.preventDefault();
+      if (busy) return;
+      var pass = inp.value;
+      if (pass.length < 8) { bad.textContent = T("synShort"); inp.focus(); return; }
+      busy = true; ok.disabled = true; bad.textContent = T("syn_busy");
+      try {
+        if (h && await h.requestPermission({ mode: "readwrite" }) !== "granted" && fresh) throw new Error(T("syn_perm"));
+        var salt = fresh ? b64(crypto.getRandomValues(new Uint8Array(16))) : head.salt, iter = fresh ? KDF_ITER : head.iter, k = await deriveKey(pass, unb64(salt), iter);
+        if (!fresh) await synOpenBox(head, k);
+        syn = { h: h, man: !h, name: name, key: k, salt: salt, iter: iter, bases: [], at: 0 }; synRev = ""; await synKeep();
+        if (fresh && h) { var w = await h.createWritable(); await w.truncate(0); await w.close(); }
+        keepPass("stream_tile_sync.json", pass);
+        var side = how && how.querySelector("input:checked").value === "all" ? "all" : "";
+        synSt = ""; B.d.close();
+        if (h) await synGo("go", side); else if (!fresh) await synGo("go", side, u);
+        synDlg();
+      } catch (x) { bad.textContent = x && x.message === "pass" ? T("syn_pass") : F("syn_err", x && x.message || ""); }
+      busy = false; if (ok) ok.disabled = false;
+    };
+    B.f.onsubmit = go;
+    ok = B.b(T(fresh ? "synMake" : "synDo"), null, "mgo"); ok.type = "submit"; ok.onclick = null;
+    B.b(T("smCancel"), function () { B.d.close(); }); B.show(); inp.focus(); if (fresh) inp.select();
+  }
+  async function synInit() {
+    await synLoad();
+    if (!syn) return;
+    if (syn.man) { synSoon(); return; }
+    synAt = Date.now(); synTick();
   }
 
   // ---- 設定の書き出しと読み込み ----
@@ -6348,12 +6786,17 @@
   // リストごとの画像。設定には番号と透明度だけを持ち（リストの名前変更やゴミ箱に付いて回る）、画像は容量の大きい IndexedDB に置く
   // リストの bg = {id, dim, off}。id なし＝このリストには画像を出さない、off＝全リスト共通に戻してある（画像は残す）
   var bgReady = false, bgSig = "", bgCache = {};
+  function dbBare(db, st, again, ng) {          // 中身の無い置き場が残っていたら、作り直す
+    if (db.objectStoreNames.contains(st)) return false;
+    var q = indexedDB.deleteDatabase(db.name); db.close(); q.onsuccess = again; q.onerror = function () { ng(q.error); }; return true;
+  }
   function bgDb(mode, fn) {
     return new Promise(function (ok, ng) {
       var q = indexedDB.open(BG_KEY, 1);
       q.onupgradeneeded = function () { q.result.createObjectStore("img"); };
       q.onerror = function () { ng(q.error); };
       q.onsuccess = function () {
+        if (dbBare(q.result, "img", function () { bgDb(mode, fn).then(ok, ng); }, ng)) return;
         var db = q.result, t = db.transaction("img", mode), g = fn(t.objectStore("img"));
         t.oncomplete = function () { db.close(); ok(g && g.result); };
         t.onabort = t.onerror = function () { db.close(); ng(t.error); };
@@ -7428,6 +7871,9 @@
       "<h3>エクスポートとパスフレーズ</h3>",
       "<p>「タグとメモも入れる」か「APIキーも入れる」にチェックを付けてエクスポートすると、パスフレーズを聞かれる。タグ、メモ、APIキーは、それで暗号化してファイルに入る。登録の名前、リスト、アイコンは暗号化されない。</p>",
       "<ul><li>保存先は毎回選ぶ。Google ドライブなどのフォルダーが保存の画面に出ていれば、そこに直接置ける。Firefox や Safari のように保存の画面を出せないブラウザでは、ダウンロードのフォルダーに入る</li><li>「生成」を押すと、15文字の英数字を作る。文字は伏せて出し、「表示」を押すと見える。自分で決めた文字列も使える</li><li>https のサイトで開いた Chrome などでは、パスフレーズをブラウザのパスワードとして保存できる。パスフレーズを入れた後、アドレス欄の右側に出る鍵のアイコンを押す。エクスポートの後に、ブラウザの方から聞くこともある。保存される名前はファイル名と同じになる。鍵が出ない場合や、ホーム画面に追加してアドレス欄の無い画面で開いた場合は、「コピー」で控える</li><li>インポートの時に、同じパスフレーズを入れる。「使わずにインポート」を押すと、暗号化した分を除いて読み込む。「キャンセル」では何も変わらない</li><li>パスフレーズはこのページにもファイルにも残らない。忘れると、暗号化した分は開けない</li><li>ゴミ箱の中身と背景画像は、エクスポートに入らない</li></ul>",
+      "<h3>端末どうしの同期</h3>",
+      "<p>「すべて」の右上 ⋮ の「端末どうしの同期」で、自分の端末どうしの登録、リスト、タグ、メモ、ゴミ箱、API キー、登録の背景画像を揃える。Google ドライブ、OneDrive、iCloud Drive などの共有フォルダーに、暗号化したファイルを1つ置く。サーバーは使わない。1台目で「新しく作る」を押して保存先を選び、ほかの端末では「あるものを選ぶ」で同じファイルを選び、同じパスフレーズを入れる。</p>",
+      "<ul><li>Windows、Mac、Android、ChromeOS の Chrome と Edge では、開いた時に読み、変えた時に書く。開いた時に許可を聞かれることがある。その時は、下に出る「読みに行く」を押す</li><li>iPhone、iPad と、Safari、Firefox はファイルの場所を覚えられない。「読みに行く」で毎回ファイルを選び、変えた後は「ファイルに書く」で同じ名前のファイルを置き換える。iOS の Chrome や Edge も同じ扱いになる</li><li>iPhone、iPad、Mac の実機では、動作を確かめていない</li><li>両方の端末で別々の所を変えた時は、両方の変更を合わせる。同じ所を変えた時だけ、どちらを残すかを聞く。メモは両方残す</li><li>列の数、テーマ、画面やリストの背景画像、リストに入れていない並びは、端末ごとに分かれる</li></ul>",
       "<h3>手元のファイルで開く場合と、サイトに置く場合</h3>",
       "<div class=\"tw\"><table><thead><tr><th></th><th>手元のファイル（file://）</th><th>サイトに置く（https://）</th></tr></thead><tbody><tr><th>始め方</th><td>stream_tile.html をブラウザで開く</td><td>stream_tile.html を1つ置き、その URL を開く。サーバー側のプログラムは要らない</td></tr><tr><th>サムネイルの一覧、リスト、タグ</th><td><span class=\"y\">○</span>使える</td><td><span class=\"y\">○</span>使える</td></tr><tr><th>YouTube API での取得</th><td><span class=\"y\">○</span>使える</td><td><span class=\"y\">○</span>使える</td></tr><tr><th>YouTube をタイルの中で再生</th><td><span class=\"n\">×</span>できない。YouTube の埋め込みは参照元の情報を必要とし、手元のファイルはそれを送れない</td><td><span class=\"y\">○</span>できる（埋め込みを禁止した動画を除く）</td></tr><tr><th>スマホで開く</th><td><span class=\"m\">△</span>HTML ファイルを開けるブラウザが要る</td><td><span class=\"y\">○</span>URL を開くだけ</td></tr><tr><th>APIキーやタグを暗号化してエクスポート</th><td><span class=\"y\">○</span>使える</td><td><span class=\"y\">○</span>https なら使える。http では使えない</td></tr><tr><th>登録と設定の保存先</th><td>そのブラウザの中</td><td>見る人それぞれのブラウザの中。置いた人の登録や APIキーは、ほかの人には見えない</td></tr></tbody></table></div>",
       "<p>手元とサイトの保存先は別になっている。片方の内容をもう片方で使うには、エクスポートしたファイルをインポートする。重なったものは、結合、スキップ、置き換え、両方残すから選ぶ。メモとタグを含めたファイルも同じ。表示の設定と API キーは、手元のものを残す。直後なら「元に戻す」で戻せる。ブラウザのサイトデータを消すと、登録も消える。</p>",
@@ -7477,6 +7923,9 @@
       "<h3>Export and passphrase</h3>",
       "<p>If you tick “Include tags and memos” or “Include API key” when exporting, you are asked for a passphrase. Tags, memos and the API key are encrypted with it. Channel names, lists and icons are not encrypted.</p>",
       "<ul><li>You choose where to save each time. If a folder such as Google Drive appears in the save dialog, the file can go straight there. Browsers without this dialog, such as Firefox and Safari, use the download folder</li><li>Generate makes 15 letters and digits, hidden until you press Show. You can also type your own</li><li>On an https site, Chrome and similar browsers can keep it as a password: after entering it, click the key icon at the right of the address bar. The browser may also ask after the export. It is saved under the same name as the file. If there is no key icon, or no address bar because the page was opened from the home screen, use Copy and keep it yourself</li><li>Enter the same passphrase when importing. “Import without it” loads everything except the encrypted parts, and “Cancel” leaves everything as it was</li><li>The passphrase is not kept in this page or in the file. If you lose it, the encrypted parts cannot be opened</li><li>The trash and the background image are not exported</li></ul>",
+      "<h3>Sync my devices</h3>",
+      "<p>“Sync my devices” in the ⋮ menu of All keeps entries, lists, tags, memos, trash, the API key and entry backgrounds the same on your own devices. One encrypted file goes into a shared folder such as Google Drive, OneDrive or iCloud Drive. No server is involved. On the first device press “Create new” and choose where to save. On the others press “Choose existing”, pick the same file and enter the same passphrase.</p>",
+      "<ul><li>In Chrome and Edge on Windows, Mac, Android and ChromeOS, the file is read when the page opens and written when something changes. The browser may ask for permission on opening; press “Read the file” at the bottom</li><li>iPhone, iPad, Safari and Firefox cannot remember where a file is. Choose it each time with “Read the file”, and after changes replace the file of the same name with “Write the file”. Chrome and Edge on iOS work this way, too</li><li>This has not been tested on a real iPhone, iPad or Mac</li><li>Changes made in different places on two devices are merged. Only when the same place was changed are you asked which to keep. Memos keep both</li><li>Columns, theme, background images of screens and lists, and tiles not in any list stay separate on each device</li></ul>",
       "<h3>Local file or website</h3>",
       "<div class=\"tw\"><table><thead><tr><th></th><th>Local file (file://)</th><th>Website (https://)</th></tr></thead><tbody><tr><th>Getting started</th><td>Open stream_tile.html in a browser</td><td>Upload stream_tile.html and open its URL. No server-side program is needed</td></tr><tr><th>Thumbnails, lists, tags</th><td><span class=\"y\">○</span>Works</td><td><span class=\"y\">○</span>Works</td></tr><tr><th>YouTube API lookups</th><td><span class=\"y\">○</span>Works</td><td><span class=\"y\">○</span>Works</td></tr><tr><th>Playing YouTube inside a tile</th><td><span class=\"n\">×</span>Does not work. YouTube embeds need referrer information, which a local file cannot send</td><td><span class=\"y\">○</span>Works, unless the video disallows embedding</td></tr><tr><th>Phones</th><td><span class=\"m\">△</span>Needs a browser that can open HTML files</td><td><span class=\"y\">○</span>Just open the URL</td></tr><tr><th>Encrypted export of the API key and tags</th><td><span class=\"y\">○</span>Works</td><td><span class=\"y\">○</span>Works on https, not on http</td></tr><tr><th>Where your data is kept</th><td>In that browser</td><td>In each visitor’s own browser. Nobody else sees your channels or API key</td></tr></tbody></table></div>",
       "<p>The local file and the website store data separately. To move data between them, export a file and import it. Where it overlaps with what you have, choose to merge, skip, replace or keep both. Display settings and your API key stay as they are. Undo is offered right after. Clearing the browser’s site data also deletes your channels.</p>",
@@ -7546,6 +7995,7 @@
       q.onupgradeneeded = function () { q.result.createObjectStore("html"); };
       q.onerror = function () { ng(q.error); };
       q.onsuccess = function () {
+        if (dbBare(q.result, "html", function () { appDb(fn).then(ok, ng); }, ng)) return;
         var db = q.result, t = db.transaction("html", "readwrite");
         fn(t.objectStore("html"));
         t.oncomplete = function () { db.close(); ok(); };
@@ -7617,11 +8067,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [186, ["自分の端末どうしで、登録、リスト、タグなどを揃える「端末どうしの同期」を付けた（「すべて」の ⋮）。暗号化したファイルを、クラウドのフォルダーに1つ置いて使う", "全てのデータを消した後、画像を保存できなくなることがあったのを直した", "鑑賞モードの前の小窓で、Twitch の枚数は足りていて YouTube が入り切らない時に、YouTube が何枚まで入るかを書くようにした"], ["Sync my devices (⋮ in All) keeps entries, lists, tags and more the same on your own devices, through one encrypted file in a cloud folder", "After erasing all data, images could sometimes not be saved. Fixed", "The window before Watch mode now says how many YouTube tiles fit next to the Twitch ones when those are what does not fit"]],
     [185, ["鑑賞モードの前の小窓で、選んだ分がこのまま全部再生できるかどうかを最初に書くようにした。入らない時は、YouTube を外す場合の枚数も出る", "スマホで「すべて」や「配信中」なども、一番上から下へ引っ張ると再読み込みするようにした", "鑑賞モードの YouTube の下の段に、音を出すボタンを付けた"], ["The window before Watch mode now starts by saying whether everything you picked will play as it is, and also says how many YouTube tiles to leave out", "On phones, pulling down from the top now reloads All, Live now and the other screens too", "In Watch mode, YouTube tiles have a sound button in their bottom row"]],
     [184, ["鑑賞モードで選べる枚数を、9枚から12枚に増やした"], ["Watch mode now takes up to 12 tiles instead of 9"]],
     [183, ["ゴミ箱に入れた登録だけに付いているタグは、「すべて」のタグの帯に出さないようにした。元に戻すとまた出て、完全に削除するとタグも消える", "背景画像がある時、登録が無い画面の文字を読めるように下地を敷いた", "「すべて」の ⋮ に「全てのデータを消す」を加えた", "鑑賞モードで、Twitch が入り切らない時は、開く前に TW と YT のどちらで見るかを選べるようにした。Twitch は大きく、YouTube は小さく並び、静止画のまま残らない", "鑑賞モードのタイルの左下に TW か YT の文字を出した", "「すべて」や「配信中」から鑑賞モードを開いた時、YouTube の映像が出るまで15秒かかっていたのを直した"], ["Tags used only by entries in the trash no longer appear in the tag band of All. They come back when you restore the entry and are deleted together with it", "With a background image, the text shown when there are no entries now has a plain backing", "Added Erase all data to the ⋮ menu of All", "When Twitch does not fit in Watch mode, you now choose between TW and YT before it opens. Twitch is shown large and YouTube small, so no tile is left as a still", "Tiles in Watch mode now say TW or YT at the bottom left", "Fixed: opening Watch mode from All or Live now kept YouTube thumbnails for 15 seconds before showing the video"]],
-    [182, ["登録が1つも無い時の「すべて」に、このツールの説明と「データの扱い」を出すようにした"], ["With nothing registered yet, All now says what this tool is for and how data is handled"]],
-    [181, ["初めて開いた時の画面を、リストから「すべて」に変えた。2回目からは、最後に見ていた画面に戻る", "再読み込みの途中で、リストの画面が一瞬見えないようにした"], ["The very first screen is now All instead of a list. After that, the page returns to the screen you last used", "Reloading no longer shows the list screen for a moment"]]
+    [182, ["登録が1つも無い時の「すべて」に、このツールの説明と「データの扱い」を出すようにした"], ["With nothing registered yet, All now says what this tool is for and how data is handled"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -8210,6 +8660,7 @@
         if (cur) return;                         // 全体に効く操作は「全てのチャンネル」だけに置く
         mi(m, T("exportBtn"), function () { openPane("export"); }, "", true).classList.add("mexport");
         mi(m, T("importBtn"), function () { el.file.click(); }).classList.add("mimport");
+        mi(m, T("syn"), synDlg, syn ? T("synOn") : "").classList.add("msyn");
         mi(m, T("wipe"), wipeAsk).classList.add("mwipe");
         mi(m, T("dpCh"), function () { openPane("ch"); }, "", true).classList.add("mch");
         var ab = mi(m, T("abLabel"), openAbout, newsNew() ? T("abNew") : "", true);
@@ -9120,10 +9571,11 @@
   document.documentElement.classList.remove("boot"); document.documentElement.style.background = "";
   window.addEventListener("pagehide", function () { try { localStorage.setItem(KEY + "-paint", getComputedStyle(document.body).backgroundColor); } catch (e) {} });
   // 脚注はこのスクリプトより後ろにあるため、解析完了後にもう一度当てる
-  document.addEventListener("DOMContentLoaded", function () { applyLang(); verInit(); });
+  document.addEventListener("DOMContentLoaded", function () { applyLang(); verInit(); synInit(); });
 })();
 </script>
 <div id="fullpill" role="alert" hidden></div>
+<div id="synpill" role="status" hidden></div>
 <div id="verpill" role="status" hidden>
   <span id="vermsg"></span>
   <button type="button" id="vergo"></button>
