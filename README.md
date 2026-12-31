@@ -73,7 +73,7 @@ More detail is on the **Help** page in the sidebar.
   manual order and the order inside a list do not change
 - **Bench**: puts entries you do not watch now out of **All** and **Live now**. Select them in **All** and press
   **To bench**, or drop them onto **Bench** in the sidebar. They stay there, with no time limit, until you bring
-  them back. Lists keep them
+  them back. Lists keep them. **Stream tiles**, under **Bench**, shows the streams of everyone on the bench
 - Trash: deleted entries and lists can be restored. Tags used only by entries in the trash
   stay out of the tag band of **All** until you restore them
 - **Sync my devices**, in the ⋮ menu of **All**, keeps entries, lists, tags and more the same on your own
@@ -95,9 +95,6 @@ More detail is on the **Help** page in the sidebar.
   top row
 - On phones, pulling down from the top reloads any screen (not while entries are selected,
   and not in Watch mode)
-- **Smart lists**, near the bottom of the sidebar: save words such as the name of a game
-  or event to see the entries live on YouTube with those words in the stream title or
-  video tags
 - The letters TW and YT glow while that channel is live. For YouTube, only while a
   check made in a list or with the **Live now?** button is still recent. Turn it off with **Glow when live** under
   **Appearance**
@@ -243,7 +240,7 @@ This sync is for you alone.
 - The sync window lists the devices in the sync and when each last wrote the file. You can rename this device
 - **Remove all devices** resets the sync on every device and sets a new passphrase. Entries and lists stay on
   each device. To sync again, enter the new passphrase there
-- Synced: entries, lists, tags, memos, trash, smart lists, the API key, entry backgrounds
+- Synced: entries, lists, tags, memos, trash, the API key, entry backgrounds
 - Separate on each device: columns, theme, background images of screens and lists
   (never overwritten by the sync), tiles not in any list
 - In Chrome and Edge on Windows, Mac, Android and ChromeOS, the file is read when the page opens and
