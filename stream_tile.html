@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 196 -->
+<!-- stream-tile-version: 197 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-0GOTr5611F5TJ7FJBgByD1tfa+26ZmS9a+yDs1O3NuY=';
+  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-zcSJR+LD5k1PaobqQHj22TiaFh5OZ/yroKgyXUyHrAw=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -942,6 +942,10 @@
   #roster .rhead { flex-wrap: wrap; white-space: nowrap; min-height: 50px; box-sizing: border-box; background: var(--rbg); border-bottom: 0; padding: 8px 14px; }
   #roster .rhead .rlab, #roster .rhead .rcur { font-size: 16px; }
   #roster .rhead .rcur { color: var(--rfg); max-width: 40vw; overflow: hidden; text-overflow: ellipsis; }
+  #roster .rhead .rci { display: inline-flex; align-items: center; } #roster .rhead .rci > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } #roster .rhead .rci.rlink { text-decoration: none; } #roster .rhead .rci.rlink > span { text-decoration: underline; }
+  #roster .rhead.nic1 .rlink .hic, #roster .rhead.nic2 .hic { display: none; }
+  .hic { flex: none; width: 19px; height: 19px; margin: -4px 6px -4px 0; vertical-align: -1px; } .hic.ed { filter: drop-shadow(0 0 .7px #8c8c94) drop-shadow(0 0 .7px #8c8c94); } .alllink { display: inline-flex; align-items: center; } #colltoggle { white-space: nowrap; } #colltoggle .hic { width: 17px; height: 17px; vertical-align: 0; }
+  @media (max-width: 760px) { .hic { width: 17px; height: 17px; margin-right: 4px; } }
   #roster .rhead .rlab.here { color: var(--rfg); }
   #roster .rhead .crumb { margin: 0 -2px; }
   #roster .rright { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
@@ -950,6 +954,12 @@
   :is(#roster, #wallside) .ssec.drop { background: var(--b15); color: var(--rfg); outline: 2px solid var(--l3); outline-offset: -2px; }
   :is(#roster, #wallside) .sarc .nm::after { content: ""; display: inline-block; width: .54em; height: .615em; margin-left: 9px; vertical-align: .08em; background: currentColor; opacity: .75; clip-path: polygon(0 0, 100% 50%, 0 100%); }
   :is(#roster, #wallside) .sarc[aria-expanded="true"] .nm::after { width: .615em; height: .54em; vertical-align: .115em; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  :is(#roster, #wallside) .sitem:has(.sfold) .nm { flex: 0 1 auto; } :is(#roster, #wallside) .sitem:has(.sfold) .ct { margin-left: auto; }
+  :is(#roster, #wallside) .sfold { flex: none; display: flex; align-items: center; box-sizing: border-box; width: 34px; height: 30px; margin: -7px 0 -7px -14px; padding: 0 0 0 13px; border: 0; border-radius: 8px; background: none; color: inherit; font-size: inherit; cursor: pointer; }
+  :is(#roster, #wallside) .sfold::before { content: ""; width: .54em; height: .615em; background: currentColor; opacity: .75; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  :is(#roster, #wallside) .sfold[aria-expanded="true"]::before { width: .615em; height: .54em; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  @media (hover: hover) { :is(#roster, #wallside) .sfold:hover { background: color-mix(in srgb, currentColor 14%, transparent); } }
+  @media (hover: none) { :is(#roster, #wallside) .sfold { width: 48px; height: 44px; margin: -14px 0 -14px -14px; } }
   :is(#roster, #wallside) .sitem.inarc { padding-left: 26px; }
   :is(#roster, #wallside) .sline { border-top: 1px solid var(--rline); margin: 10px 0; }
   #roster .ribtn { display: inline-grid; place-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid transparent; border-radius: 10px; background: none; }
@@ -1415,7 +1425,7 @@
 <header>
   <div class="row" style="margin-top:0">
     <button id="wallham" type="button" data-i18n-title="sideToggle"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 4h14v12H3zM8.500 4v12" stroke-linejoin="round"/><path class="icshut" d="M3 4h5.500v12H3z" fill="currentColor"/></svg></button>
-    <span id="alllink" class="alllink" role="link" tabindex="0" data-i18n="allLabel" data-i18n-title="allLinkTip">すべて</span><span class="crumb">›</span>
+    <span id="alllink" class="alllink" role="link" tabindex="0" data-i18n-title="allLinkTip"><span data-i18n="allLabel">すべて</span></span><span class="crumb">›</span>
     <span class="dd">
       <button id="colltoggle" type="button"></button>
       <div id="collmenu" hidden></div>
@@ -1573,7 +1583,7 @@
       fav: "お気に入り", favOn: "お気に入りにする（一覧の上に来る）", favOff: "お気に入りから外す",
       abCred: "「ベンチ」のアイコン：", abCredMod: "。大きさと線の太さを変えた",
       srcAdd: "追加", lookLabel: "見た目",
-      benchWall: "配信タイル", benchWallTip: "ベンチにいる全員の配信タイルを並べる", benchNote: "ここにいる登録は、「すべて」と「配信中」には出ない。入っているリストには、そのまま出る", benchLabel: "ベンチ", benchTo: "ベンチへ", benchPut: "ベンチに下げる", benchBack: "「すべて」に戻す", benchTip: "「すべて」と「配信中」から外して、戻すまで置いておく。リストには残る", benchBackTip: "「すべて」と「配信中」に、また出す", benchIn: "{0}件をベンチに下げた", benchOut: "{0}件を「すべて」に戻した", benchEmpty: "ベンチは空。「すべて」で選んで「ベンチへ」を押すと、戻すまでここに置かれる。リストには残る。", benchHit: "ベンチに{0}件", benchAdd: "、ベンチから{0}件を戻した",
+      foldTip: "配信タイルを畳む", unfoldTip: "配信タイルを出す", benchWall: "配信タイル", benchWallTip: "ベンチにいる全員の配信タイルを並べる", benchNote: "ここにいる登録は、「すべて」と「配信中」には出ない。入っているリストには、そのまま出る", benchLabel: "ベンチ", benchTo: "ベンチへ", benchPut: "ベンチに下げる", benchBack: "「すべて」に戻す", benchTip: "「すべて」と「配信中」から外して、戻すまで置いておく。リストには残る", benchBackTip: "「すべて」と「配信中」に、また出す", benchIn: "{0}件をベンチに下げた", benchOut: "{0}件を「すべて」に戻した", benchEmpty: "ベンチは空。「すべて」で選んで「ベンチへ」を押すと、戻すまでここに置かれる。リストには残る。", benchHit: "ベンチに{0}件", benchAdd: "、ベンチから{0}件を戻した",
       rosterDel: "この登録をゴミ箱に移動", rosterDelAsk: "「{0}」を「すべて」と全リストから削除するか",
       findPh: "検索（名前・ID・タグ）",
       findDel: "この履歴を消す", presetDel: "このリストを削除",
@@ -1701,7 +1711,7 @@
       fav: "Favorite", favOn: "Add to favorites (moves to the top)", favOff: "Remove from favorites",
       abCred: "Bench icon:", abCredMod: ". Resized, lines made thicker",
       srcAdd: "Add", lookLabel: "Appearance",
-      benchWall: "Stream tiles", benchWallTip: "Shows the stream tiles of everyone on the bench", benchNote: "Entries here do not show in All or Live now. They still show in the lists they are in", benchLabel: "Bench", benchTo: "To bench", benchPut: "Move to the bench", benchBack: "Back to All", benchTip: "Leaves All and Live now and stays here until you bring it back. Lists keep it", benchBackTip: "Show it in All and Live now again", benchIn: "Moved {0} to the bench", benchOut: "Brought {0} back to All", benchEmpty: "The bench is empty. Select entries in All and press “To bench”. They stay here until you bring them back. Lists keep them.", benchHit: "{0} on the bench", benchAdd: ", {0} brought back from the bench",
+      foldTip: "Hide Stream tiles", unfoldTip: "Show Stream tiles", benchWall: "Stream tiles", benchWallTip: "Shows the stream tiles of everyone on the bench", benchNote: "Entries here do not show in All or Live now. They still show in the lists they are in", benchLabel: "Bench", benchTo: "To bench", benchPut: "Move to the bench", benchBack: "Back to All", benchTip: "Leaves All and Live now and stays here until you bring it back. Lists keep it", benchBackTip: "Show it in All and Live now again", benchIn: "Moved {0} to the bench", benchOut: "Brought {0} back to All", benchEmpty: "The bench is empty. Select entries in All and press “To bench”. They stay here until you bring them back. Lists keep them.", benchHit: "{0} on the bench", benchAdd: ", {0} brought back from the bench",
       rosterDel: "Move this entry to the trash", rosterDelAsk: "Delete \"{0}\" from All and from every list?",
       findPh: "Search (name, ID or tag)",
       findDel: "Delete this entry", presetDel: "Delete this list",
@@ -4703,7 +4713,7 @@
       if (["name", "pf", "tag", "list"].indexOf(o.rosterUi.by) >= 0) rUi.by = o.rosterUi.by;
       rUi.desc = !!o.rosterUi.desc;
       ["cols", "colsn"].forEach(function (k) { var n = parseInt(o.rosterUi[k], 10); if (n >= 1 && n <= 10) rUi[k] = n; });
-      rUi.manual = !!o.rosterUi.manual; rUi.tfold = o.rosterUi.tfold === true; rUi.arcOpen = o.rosterUi.arcOpen === true;
+      rUi.manual = !!o.rosterUi.manual; rUi.tfold = o.rosterUi.tfold === true; rUi.arcOpen = o.rosterUi.arcOpen === true; rUi.benchOpen = o.rosterUi.benchOpen === true;
       if (["at", "tag", "name"].indexOf(o.rosterUi.tby) >= 0) rUi.tby = o.rosterUi.tby;
     }
     if (Array.isArray(o.rtagList)) rtagList = o.rtagList.filter(function (t) { return typeof t === "string" && t; });
@@ -6151,7 +6161,7 @@
     var on = srcPending();
     document.getElementById("apply").classList.toggle("pending", on);
     el.srcnote.hidden = !on;
-    el.colltoggle.textContent = wallName() + (dirty() ? " *" : "");
+    wallHead();
   }
   function applySrc() {
     var bad = [];
@@ -6185,7 +6195,7 @@
   function fillPresets(sel) {
     if (sel !== undefined) curPreset = sel || "";
     bgShow();
-    el.colltoggle.textContent = wallName() + (dirty() ? " *" : "");
+    wallHead();
     var m = el.collmenu;
     m.textContent = "";
 
@@ -8148,11 +8158,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [197, ["左の列の「ベンチ」の下にある「配信タイル」を、「ベンチ」の右の三角で開け閉めできるようにした。初めは畳んである。画面の上の見出しに、左の列と同じ絵を付けた。幅が足りない時は出ない"], ["Stream tiles under Bench in the sidebar now folds: press the triangle next to Bench. It starts folded. The headings at the top have the same icons as the sidebar, where there is room"]],
     [196, ["登録のページの「ベンチに下げる」に、ベンチの絵を付けた。お気に入りの星の枠を白にし、星を少し小さくした。「アーカイブ」の三角を「見た目」の三角と同じ大きさにした"], ["The bench button on an entry's page has an icon. The outline of a set star is white, and the star is a little smaller. The triangle of Archive is now as small as the one of Appearance"]],
     [195, ["カードの星の縁を無くし、薄い塗りだけにした"], ["The star on cards no longer has an outline, only a faint fill"]],
     [194, ["左の列の「スマートリスト」を無くした。登録、リスト、タグはそのまま。配信のタイトルは、「配信中」の検索で探せる。「すべて」のカードに、星の位置を常に出す。登録を選んだ時のボタンに絵を付けた。左の列の「ベンチ」の下の「配信タイル」で、ベンチにいる全員の配信を並べて見られる"], ["Smart lists are gone from the sidebar. Entries, lists and tags are unchanged. To find a stream by its title, use the search in Live now. The star is always visible on cards in All, and the buttons for selected entries have icons. Stream tiles, under Bench in the sidebar, shows the streams of everyone on the bench"]],
-    [193, ["登録のページで、「ベンチに下げる」を名前の下に移し、背景画像と色を「見た目」にまとめた。「保存」ボタンは無くし、配信先の欄に「追加」を付けた。ほかの欄は、離れた時に入る"], ["On an entry's page, the bench button is now under the name, and the background image and color are together under Appearance. The Save button is gone: channels have an Add button, and the other fields are saved when you leave them"]],
-    [192, ["「ベンチ」のアイコンの作者名を fahmistudio に直した"], ["Corrected the author of the Bench icon: fahmistudio"]]
+    [193, ["登録のページで、「ベンチに下げる」を名前の下に移し、背景画像と色を「見た目」にまとめた。「保存」ボタンは無くし、配信先の欄に「追加」を付けた。ほかの欄は、離れた時に入る"], ["On an entry's page, the bench button is now under the name, and the background image and color are together under Appearance. The Save button is gone: channels have an Add button, and the other fields are saved when you leave them"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -8261,6 +8271,23 @@
     ham: '<path d="M3 5h14M3 10h14M3 15h14"/>',
     sort: '<path d="M6 4v12M3 13l3 3 3-3M14 16V4M11 7l3-3 3 3"/>', more: '<path d="M10 4.500v.01M10 10v.01M10 15.500v.01" stroke-width="3"/>'
   };
+  function hic(n, v) {                          // 見出しに置く絵。v：リストの色
+    var e = svgEl(n); e.classList.add("hic");
+    if (v) { e.style.color = v > 9 ? TCOL[v - 1] : "color-mix(in srgb, " + TCOL[v - 1] + " 78%, currentColor)"; if (v > 10) e.classList.add("ed"); }
+    return e;
+  }
+  function hicFit(h) {
+    var q = h.querySelector(".rlistf"), put = function (i) { h.classList.toggle("nic1", i === 1); h.classList.toggle("nic2", i === 2); }, m = function (i) { put(i); return [h.offsetHeight, h.scrollWidth - h.clientWidth, q ? -q.offsetWidth : 0]; };
+    var b = m(2), i = 0;
+    while (i < 2 && m(i).some(function (v, n) { return v > b[n]; })) i++;
+    put(i);
+  }
+  var hicRO = new ResizeObserver(function () { var h = el.roster.querySelector(".rhead"); if (h && h.offsetWidth) hicFit(h); });
+  function wallHead() {
+    el.colltoggle.textContent = wallName() + (dirty() ? " *" : "");
+    el.colltoggle.insertBefore(curPreset === BN ? hic("bench") : hic("list", lcol(presetOf(curPreset))), el.colltoggle.firstChild);
+  }
+  el.alllink.insertBefore(hic("all"), el.alllink.firstChild);
   function svgEl(n) {
     var b = document.createElement("span");
     b.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVG[n] + "</svg>";
@@ -8508,9 +8535,15 @@
     ab.setAttribute("role", "button"); ab.setAttribute("aria-expanded", rUi.arcOpen ? "true" : "false"); ab.title = T("arcTip");
     arcs.forEach(function (p) { if (rUi.arcOpen || (wall ? p.name === curPreset : !rView && rList === p.name)) listRow(p).classList.add("inarc"); });
     side.appendChild(mk("div", "sline"));
-    item("sbench", "bench", T("benchLabel"), roster.filter(onBench).length, !wall && rView === "bench", function () { at("bench", ""); }, function (g) { putBench(g.prs || [], true); }).title = T("benchTip");
+    var bl = item("sbench", "bench", T("benchLabel"), roster.filter(onBench).length, !wall && rView === "bench", function () { at("bench", ""); }, function (g) { putBench(g.prs || [], true); }); bl.title = T("benchTip");
     var bon = wall && curPreset === BN;
-    if (bon || roster.some(onBench)) { var bw = item("sbwall inarc", "tile", T("benchWall"), null, bon, function () { showList(BN); }); bw.title = T("benchWallTip"); }
+    if (roster.some(onBench)) {
+      var bf = mk("button", "sfold"); bf.type = "button"; bf.title = T(rUi.benchOpen ? "foldTip" : "unfoldTip"); bf.setAttribute("aria-label", T("benchWall")); bf.setAttribute("aria-expanded", rUi.benchOpen ? "true" : "false");
+      bf.onclick = function (e) { e.stopPropagation(); rUi.benchOpen = !rUi.benchOpen; save(); paintWallSide(); if (!el.roster.hidden) paintRoster(); };
+      bf.onkeydown = function (e) { e.stopPropagation(); };
+      bl.insertBefore(bf, bl.querySelector(".nm").nextSibling);
+    }
+    if (bon || rUi.benchOpen && roster.some(onBench)) { var bw = item("sbwall inarc", "tile", T("benchWall"), null, bon, function () { showList(BN); }); bw.title = T("benchWallTip"); }
     item("strash", "trash", T("trashLabel"), trash.length + ltrash.length, !wall && rView === "trash", function () { at("trash", ""); }, function (g) { if (g.list) trashList(g.list); else if (g.prs) { if (rList && !wall) outOfList(g.prs, rList); else trashPeople(g.prs); } });
     item("shelp", "help", T("helpLabel"), null, !wall && rView === "help", function () { at("help", ""); });
     if (distNew()) { var hb = side.querySelector(".shelp"); if (hb) hb.appendChild(mk("span", "vernew", T("verBadge"))); }
@@ -8552,8 +8585,9 @@
     ham.appendChild(svgEl("ham")); ham.onclick = function () { R.classList.add("sideopen"); };
     head.appendChild(ham);
     // 場所の表示：すべて › リスト › 人。いまいる段より上は押すと戻る
-    var crumb = function (cls, text, go) {
-      var c = mk("span", cls + " rnav" + (go ? " rlink" : " here"), text);
+    var crumb = function (cls, text, go, ic, v) {
+      var c = mk("span", cls + " rnav" + (go ? " rlink" : " here"), ic ? "" : text);
+      if (ic) { c.classList.add("rci"); c.appendChild(hic(ic, v)); c.appendChild(mk("span", "", text)); }
       if (go) {
         c.setAttribute("role", "link"); c.tabIndex = 0; c.title = T("backToTiles");
         c.onclick = go; c.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); go(); } };
@@ -8561,10 +8595,10 @@
       head.appendChild(c);
     };
     var gt = function () { head.appendChild(mk("span", "crumb rnav", "›")); };
-    crumb("rlab", T("allLabel"), detail || rView || rList || rLive ? function () { var back = detail && !rView && !rList && !onLive(); rLive = false; goView("", "", back); } : null);
-    if (rView) { gt(); crumb("rcur", T(rView === "help" ? "helpLabel" : bench ? "benchLabel" : "trashLabel")); }
-    else if (onLive()) { gt(); crumb("rcur", T("live"), detail ? function () { R.classList.remove("detail"); paintRoster(); } : null); }
-    else if (rList) { gt(); crumb("rcur", rList, detail ? function () { R.classList.remove("detail"); paintRoster(); } : null); }
+    crumb("rlab", T("allLabel"), detail || rView || rList || rLive ? function () { var back = detail && !rView && !rList && !onLive(); rLive = false; goView("", "", back); } : null, "all");
+    if (rView) { gt(); crumb("rcur", T(rView === "help" ? "helpLabel" : bench ? "benchLabel" : "trashLabel"), null, rView === "help" ? "help" : bench ? "bench" : "trash"); }
+    else if (onLive()) { gt(); crumb("rcur", T("live"), detail ? function () { R.classList.remove("detail"); paintRoster(); } : null, "live"); }
+    else if (rList) { gt(); crumb("rcur", rList, detail ? function () { R.classList.remove("detail"); paintRoster(); } : null, "list", lcol(presetOf(rList))); }
     if (detail && rSel) { gt(); crumb("rcur rwho", rSel.name); }
     else if (rView !== "help" && !onLive()) head.appendChild(mk("span", "rcount rnav", rView === "trash" ? F("rosterCount", trash.length + ltrash.length) :
       F("rosterCount", base.length)));
@@ -8753,9 +8787,9 @@
     }
     var mb = right.querySelector(".rimore");
     if (mb && !cur && newsNew()) mb.classList.add("new");
-    head.appendChild(right);
+    head.appendChild(right); hicRO.disconnect(); hicRO.observe(head); Array.prototype.forEach.call(head.children, function (c) { hicRO.observe(c); });
     main.appendChild(head);
-    paintAsk();
+    paintAsk(); if (head.offsetWidth) hicFit(head);
     main.appendChild(dm);
     main.appendChild(dp);
 

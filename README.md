@@ -73,7 +73,8 @@ More detail is on the **Help** page in the sidebar.
   manual order and the order inside a list do not change
 - **Bench**: puts entries you do not watch now out of **All** and **Live now**. Select them in **All** and press
   **To bench**, or drop them onto **Bench** in the sidebar. They stay there, with no time limit, until you bring
-  them back. Lists keep them. **Stream tiles**, under **Bench**, shows the streams of everyone on the bench
+  them back. Lists keep them. **Stream tiles**, under **Bench** (press the
+  triangle next to it), shows the streams of everyone on the bench
 - Trash: deleted entries and lists can be restored. Tags used only by entries in the trash
   stay out of the tag band of **All** until you restore them
 - **Sync my devices**, in the ⋮ menu of **All**, keeps entries, lists, tags and more the same on your own
