@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 191 -->
+<!-- stream-tile-version: 192 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-/le04olW8vVmB+A6jzKLQJBLDCLPBe/1ANPfdT5b8Uw=';
+  script-src 'sha256-W9dh3su7hQ0+NVyYDjLJea08j+Xna5rIdbUxa3dcPxQ=' 'sha256-13cpw+0dMB/bOGry4clJuAJ7ynm/RWnfkLC8ao4WrQs=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -8186,11 +8186,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [192, ["「ベンチ」のアイコンの作者名を fahmistudio に直した"], ["Corrected the author of the Bench icon: fahmistudio"]],
     [191, ["「ベンチ」のアイコンを、背もたれのあるベンチの絵に替えた"], ["The Bench icon now shows a bench with a back"]],
     [190, ["今は見ない登録を「すべて」と「配信中」から外し、戻すまで置いておく「ベンチ」を左の列に付けた。リストからは外れない", "登録に星を付けると、「すべて」と「配信中」で上に来る"], ["A bench in the sidebar: entries moved there leave All and Live now until you bring them back. Lists keep them", "Star an entry and it comes first in All and Live now"]],
     [189, ["「端末どうしの同期」の小窓に、同期している端末の名前と、最後に書いた日時を出し、「全ての端末を外す」でパスフレーズを替えられるようにした"], ["The Sync my devices window now lists the devices in the sync and when each last wrote, and “Remove all devices” sets a new passphrase"]],
-    [188, ["同期のパスフレーズを決める画面に、自分ひとりで使うものであることと、YouTube API の規約へのリンクを書いた", "ほかの端末でリストの名前を変えると、そのリストの壁紙が外れていたのを直した"], ["The screen where you set the sync passphrase now says that this sync is for you alone, and links to the YouTube API rules", "Renaming a list on another device no longer removes its background image here"]],
-    [187, ["⋮ の中の「端末どうしの同期」は、最後に同期した時刻を緑で、同期できていない時は赤で出す", "「全てのデータを消す」の小窓をくすんだ赤の枠で囲んだ"], ["In the ⋮ menu, Sync my devices shows the last sync time in green, or Not synced in red", "The Erase all data window has a muted red frame"]]
+    [188, ["同期のパスフレーズを決める画面に、自分ひとりで使うものであることと、YouTube API の規約へのリンクを書いた", "ほかの端末でリストの名前を変えると、そのリストの壁紙が外れていたのを直した"], ["The screen where you set the sync passphrase now says that this sync is for you alone, and links to the YouTube API rules", "Renaming a list on another device no longer removes its background image here"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -8242,8 +8242,8 @@
       d.appendChild(mk("h4", "", F("abNow", n[0]))); d.appendChild(u);
     });
     p = mk("p", "abcred", T("abCred") + " ");
-    [["bench", "https://thenounproject.com/icon/bench-1630074/"], ["CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"]].forEach(function (x, i) {
-      var l = mk("a", "", x[0]); l.href = x[1]; l.target = "_blank"; l.rel = "noopener noreferrer"; if (i) p.append(" by Deemak Daksina (The Noun Project), "); p.appendChild(l);
+    [["bench", "https://thenounproject.com/icon/bench-2071367/"], ["CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"]].forEach(function (x, i) {
+      var l = mk("a", "", x[0]); l.href = x[1]; l.target = "_blank"; l.rel = "noopener noreferrer"; if (i) p.append(" by fahmistudio (The Noun Project), "); p.appendChild(l);
     });
     p.append(T("abCredMod")); d.appendChild(p);
     p = mk("p", "abend");

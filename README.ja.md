@@ -261,7 +261,7 @@ APIキーは各利用者が自分で発行したものを使い、消費は各�
 
 [MIT](LICENSE)
 
-「ベンチ」のアイコンは MIT ライセンスの対象に含まない：[bench](https://thenounproject.com/icon/bench-1630074/) by Deemak Daksina（The Noun Project）、
+「ベンチ」のアイコンは MIT ライセンスの対象に含まない：[bench](https://thenounproject.com/icon/bench-2071367/) by fahmistudio（The Noun Project）、
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。大きさと線の太さを変えた。
 
 Twitch と YouTube の名前とアイコンは各社の商標で、MIT ライセンスの対象に含まない。配信先を

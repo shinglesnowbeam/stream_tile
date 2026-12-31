@@ -317,8 +317,8 @@ against that user's own Google Cloud project.
 
 [MIT](LICENSE)
 
-The Bench icon is not covered by the MIT license: [bench](https://thenounproject.com/icon/bench-1630074/) by
-Deemak Daksina (The Noun Project), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Resized, lines made
+The Bench icon is not covered by the MIT license: [bench](https://thenounproject.com/icon/bench-2071367/) by
+fahmistudio (The Noun Project), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Resized, lines made
 thicker.
 
 The Twitch and YouTube names and icons are trademarks of their owners and are not
