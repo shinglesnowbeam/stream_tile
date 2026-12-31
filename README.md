@@ -83,8 +83,8 @@ More detail is on the **Help** page in the sidebar.
   the API key and images from this browser, as if opened for the first time. It cannot be
   undone, so export first
 - **Appearance**: theme (light or dark), color (from a chart or an
-  eyedropper), background image, card color transparency (how strongly entry
-  colors show), tile transparency (only with a background image) and tiles per row (auto or 1 to 10;
+  eyedropper), background image, tile transparency (only with a background image;
+  entry colors, mixed with 65% white on cards, turn transparent too) and tiles per row (auto or 1 to 10;
   narrow screens keep their own number).
   **Use the same look in lists** applies it to every list
 - Press TW or YT on a tile, or the icon next to a channel on an entry's page, to open
@@ -109,7 +109,7 @@ More detail is on the **Help** page in the sidebar.
   you change them
 - Tags: add them with **⋮** on a tile, or under **Lists and tags in them** on an entry's page in
   All (the TW and YT channels of one entry share the same tags); rename, color, delete or add tags with **Edit** at the
-  right end of the band. While editing, click a tag to pick one of 11 colors (the band in All works the same way, and so does **Edit profile tags** on an entry's page. There, **Edit this list’s tags** at the end of a list's **+ Tag** menu opens the band of that list). Press the handle below the
+  right end of the band. While editing, click a tag to pick one of 11 colors (the band in All works the same way, and so does **Edit profile tags** on an entry's page. There, **Edit this list’s tags** at the end of a list's **+ Tag** menu opens the band of that list). Tags on a tile follow the order of the band. Drag one to the far left (press and hold first on a touch screen), and grouping by tag goes by it. Press the handle below the
   band, or drag it up or down, to fold and open the band. Click a tag to filter, Ctrl-click to add one, Shift-click to select a range, drag to reorder.
   Lists with both platforms also get TW and YT chips
 - Order: tiles show in groups, in the order of the tag band, and move to their group when
@@ -247,7 +247,8 @@ This sync is for you alone.
 - Separate on each device: columns, theme, background images of screens and lists
   (never overwritten by the sync), tiles not in any list
 - In Chrome and Edge on Windows, Mac, Android and ChromeOS, the file is read when the page opens and
-  written when something changes. If permission is needed, press **Read the file** at the bottom
+  written when something changes. While the page stays open, it is read again about every 2 minutes for the first
+  10 minutes, then every 5 minutes. If permission is needed, press **Read the file** at the bottom
 - iPhone, iPad, Safari and Firefox cannot remember where a file is. Choose it each time with
   **Read the file**, and after changes replace the file of the same name with **Write the file**.
   Chrome and Edge on iOS work this way, too
