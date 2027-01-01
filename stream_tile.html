@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 208 -->
+<!-- stream-tile-version: 209 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-VbyK4E9pz7T/9GFs+sg/kohYZrKRzVMGRdti90qhOQ0=';
+  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-P4bEhwEJo2bQcczO3lLC2cbEA1Cd6FozL/R48TaYbfQ=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -817,6 +817,9 @@
   #smdlg p { margin: 0 0 10px; color: var(--sub); font-size: 12px; } #smdlg p.bad { color: var(--fg); min-height: 1.6em; margin: 0; }
   #smdlg .end { display: flex; gap: 6px; justify-content: flex-end; } #smdlg .end .del { margin-right: auto; } #smdlg .wsure { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; } #smdlg .wsure input { display: inline-block; width: 18px; height: 18px; margin: 0; flex: none; }
   #mgdlg { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; width: min(520px, 94vw); max-height: 88vh; box-sizing: border-box; font-size: 13px; line-height: 1.6; }
+  #smdlg .vcrows { max-height: 44vh; overflow: auto; margin: 0 0 12px; border-bottom: 1px solid var(--line); outline: none; } #smdlg .vcsay:empty { display: none; }
+  #smdlg label.vcrow { display: flex; align-items: center; gap: 10px; margin: 0; padding: 7px 2px; border-top: 1px solid var(--line); cursor: pointer; } #smdlg label.vcrow input { display: block; flex: none; width: 18px; height: 18px; margin: 0; }
+  #smdlg .vct { min-width: 0; overflow-wrap: anywhere; } #smdlg .vct b, #smdlg .vct span { display: block; } #smdlg .vct span { color: var(--sub); font-size: 12px; } #smdlg .vcrow:has(input:disabled) { opacity: .6; cursor: default; }
   #mgdlg::backdrop { background: rgba(0,0,0,.5); }
   #mgdlg h2 { margin: 0 0 8px; font-size: 15px; outline: none; overflow-wrap: anywhere; }
   #mgdlg p { margin: 0 0 6px; }
@@ -1585,6 +1588,7 @@
       apiIv: "API更新間隔", ivManual: "手動のみ",
       min5: "5分", min10: "10分", min20: "20分", min30: "30分", min60: "60分",
       syn: "端末どうしの同期", synOn: "使用中", synSw: "この端末の同期", synOff: "切", synOffP: "この端末の同期は切になっている。ファイルは読まず、書きもしない。入れると、切の間に変わった所を両方から合わせる。", synOffTip: "この端末の同期は切になっている", synWhat: "登録、リスト、タグ、メモ、ゴミ箱、API キー、登録の背景画像を、自分のほかの端末と揃える。内容は全て暗号化して1つのファイルに入れる。パスフレーズが無いと読めない。", synHow: "ファイルは Google ドライブ、OneDrive、iCloud Drive など、端末どうしで共有しているフォルダーに置く。1台目で「新しく作る」、2台目からは「あるものを選ぶ」。後は、開いた時に読み、変えた時に書く。", synHowMan: "このブラウザはファイルの場所を覚えられない。読む時は毎回ファイルを選び、書く時はファイルを保存して置き換える。Windows、Mac、Android、ChromeOS の Chrome と Edge では自動になる。iPhone、iPad、Mac での動作は確かめていない。1台目で「新しく作る」、2台目からは「あるものを選ぶ」。", synNo: "このブラウザか、この開き方では使えない。https のサイトか、手元のファイルで開く。", synNew: "新しく作る", synJoin: "あるものを選ぶ", synClose: "閉じる", synBack: "戻る", synFile: "ファイル：{0}", synWhen: "（最後の同期 {0}）", synRead: "読みに行く", synPut: "ファイルに書く", synNow: "今すぐ同期", synSee: "開く", synDevT: "同期している端末", synMe: "この端末", synDev: "端末", synWrote: "最後に書いた {0}", synAlone: "ほかの端末はまだ無い。", synReset: "全ての端末を外す", synResetGo: "外して作り直す", synResetP: "同期をすべての端末でリセットし、新しいパスフレーズを発行する。各端末の登録とリストは残る。\nもう一度同期するには新しいパスフレーズを使う。", synAgain: "パスフレーズを入れる", synPassA: "新しく決めたパスフレーズを入れる。", synLate: "その間にファイルが変わった。もう1度やり直す", syn_rekey: "同期のパスフレーズが変わった。新しいものを入れると、同期に戻れる。", syn_stale: "クラウドのファイルが、まだ古い。少し置いてから同期する。", synNot: "未同期", synLastT: "最後の同期 {0}", synHide: "今は閉じる", synManTip: "先に「読みに行く」で新しいファイルを選び、その後「ファイルに書く」で、同じ場所の同じ名前のファイルを置き換える。", synStop: "同期をやめる", synStopAsk: "この端末の同期をやめる。登録とリスト、同期ファイルは残る。", synStopped: "この端末の同期をやめた。", synBad: "同期できていない。", synAskT: "両方の端末で直した所", synAskP: "同じ所が、この端末とファイルで別々に直されている。どちらを残すかを選ぶ。下に無い所は、両方の変更を合わせる。", synL: "この端末：{0}", synR: "ファイル：{0}", synMore: "ほか{0}件", synKeepL: "この端末の方を残す", synKeepF: "ファイルの方を残す", synHid: "（伏せて表示）", synImg: "（画像）", synF_name: "名前", synF_kana: "読み", synF_icon: "アイコン", synF_col: "色", synF_pic: "背景画像", synF_titlefilter: "タイトル条件", synF_dir: "アーカイブ", synF_api: "API キー", synF_smart: "スマートリスト", synPassT: "同期のパスフレーズを決める", synPassJ: "同期のパスフレーズを入れる", synPass: "パスフレーズ", synPassN: "ほかの端末で同じものを入れる。控えておく。忘れると、ファイルは誰にも読めない。自分で決めた8文字以上の文字列でもよい。", synPassE: "同期ファイルを作った時のパスフレーズを入れる。この端末では1度だけ聞く。", synRule: "この同期ファイルは、API キーの有無にかかわらず、個人で使うものになっている。キーの扱いは YouTube API の規約に従う。", synRuleL: "規約を読む", synShort: "8文字以上にする。", synMake: "作る", synDo: "同期する", synMix: "この端末の内容と合わせる", synAll: "この端末の登録、リスト、タグを消し、ファイルの内容に置き換える", synEmpty: "ファイルが空になっている。クラウドの方がまだ届いていないことがある。", syn_busy: "同期している…", syn_ok: "揃っている。", syn_took: "同期：ファイルの変更を取り込んだ。", syn_both: "同期：両方の変更を合わせた。", syn_todo: "この端末の変更が、まだファイルに入っていない。", syn_gave: "ファイルを渡した。同じ場所の古いファイルと置き換える。", syn_perm: "同期ファイルを読むには、許可が要る。", syn_conf: "同期：両方の端末で直した所が{0}か所ある。", syn_pass: "パスフレーズが違うか、ファイルが壊れている。", syn_gone: "同期ファイルが見つからない。消したか、移した場合は「同期をやめる」の後で選び直す。", syn_notours: "同期ファイルではない。", syn_newer: "新しい版の stream tile で作ったファイルなので、この版では読めない。", syn_nowrite: "読めたが、ファイルに書けなかった。{0}", syn_err: "同期できなかった。{0}",
+      vcMenu: "動画 URL をチャンネルに替える（{0}件）", vcT: "動画 URL をチャンネルに替える", vcWhat: "選んだ分を、その動画を出しているチャンネルの登録に替える。リストの中の位置とタグはそのまま残る。定点カメラのように同じ動画がずっと続くものは、選ばずに残す。", vcGo: "{0}件を替える", vcAll: "すべて選ぶ", vcNone: "選択を外す", vcLive: "配信中", vcEnd: "配信は終わっている", vcUnk: "配信中か未確認", vcNew: "チャンネルに替える", vcHas: "チャンネルは登録済みのため、動画 URL だけ外す", vcJoin: "登録「{0}」とまとめる", vcNoCh: "チャンネルが分からない", vcKey: "配信中かどうかは、API キーが無いと確かめられない。", vcStop: "。配信中かどうかは確かめていない。", vcBusy: "確認中…", vcDone: "動画 URL {0}件をチャンネルに替えた",
       exportBtn: "エクスポート", importBtn: "インポート", wipe: "全てのデータを消す", wipeGo: "全て消す", wipeWhat: "登録{0}件、リスト{1}件、ゴミ箱の{2}件と、タグ、メモ、設定、API キー、画像を、このブラウザから消す。初めて開いた時の状態に戻る。", wipeTip: "元に戻せない。残したい分は、先にエクスポートしておく。ほかの端末やブラウザの分は消えない。", wipeSure: "元に戻せないことを確かめた",
       withKey: "APIキーも入れる（パスフレーズで暗号化）",
       clearFail: "出ないチャンネルを再試行",
@@ -1639,7 +1643,7 @@
       presetLoaded: "リスト「{0}」を読み込んだ（{1}件）",
       live: "配信中", liveFrame: "_live画像", noStream: "配信なし", apiStopped: "API停止中", filteredOut: "条件外",
       placeholderImg: "既定画像", loadFail: "読み込み失敗", cover: "扉絵", noKey: "APIキー未入力",
-      stMain: "{0}件 / オフライン{1}", stWait: " / 確認中{0}", stFiltered: " / 条件外{0}", stUnits: " / APIユニット{0}",
+      stMain: "{0}件 / オフライン{1}", stUnk: " / 未確認{0}", stWait: " / 確認中{0}", stFiltered: " / 条件外{0}", stUnits: " / APIユニット{0}",
       stNoHash: " / 画像比較不可 {0}", stUpdated: " / 更新 {0}",
       costMain: "YouTube チャンネル{0}件＋動画{1}件 / 1巡 {2}ユニット",
       costDay: " / {0}分間隔なら1日 {1}×{2}＝{3}（上限10,000）", costManual: " / 手動のみ",
@@ -1713,6 +1717,7 @@
       apiIv: "API interval", ivManual: "manual",
       min5: "5 min", min10: "10 min", min20: "20 min", min30: "30 min", min60: "60 min",
       syn: "Sync my devices", synOn: "On", synSw: "Sync on this device", synOff: "Off", synOffP: "Sync is off on this device. The file is neither read nor written. When you turn it on, changes made on both sides in the meantime are merged.", synOffTip: "Sync is off on this device", synWhat: "Keeps your entries, lists, tags, memos, trash, API key and entry backgrounds the same on your own devices. Everything goes into one encrypted file that cannot be read without the passphrase.", synHow: "Put the file in a folder your devices share, such as Google Drive, OneDrive or iCloud Drive. Use “Create new” on the first device and “Choose existing” on the others. After that it is read when the page opens and written when something changes.", synHowMan: "This browser cannot remember where a file is. Choose the file each time you read, and save and replace it each time you write. In Chrome and Edge on Windows, Mac, Android and ChromeOS this is automatic. Not tested on iPhone, iPad or Mac. Use “Create new” on the first device and “Choose existing” on the others.", synNo: "Not available in this browser or the way this page was opened. Open it from an https site or as a local file.", synNew: "Create new", synJoin: "Choose existing", synClose: "Close", synBack: "Back", synFile: "File: {0}", synWhen: " (last synced {0})", synRead: "Read the file", synPut: "Write the file", synNow: "Sync now", synSee: "Open", synDevT: "Devices in this sync", synMe: "This device", synDev: "Device", synWrote: "Last wrote {0}", synAlone: "No other devices yet.", synReset: "Remove all devices", synResetGo: "Remove and start over", synResetP: "This resets the sync on every device and sets a new passphrase. Entries and lists stay on each device.\nTo sync again, use the new passphrase.", synAgain: "Enter passphrase", synPassA: "Enter the new passphrase.", synLate: "The file changed in the meantime. Try again", syn_rekey: "The sync passphrase was changed. Enter the new one to sync again.", syn_stale: "The file in the cloud is still the old one. Sync again in a moment.", synNot: "Not synced", synLastT: "Last synced {0}", synHide: "Dismiss for now", synManTip: "First press “Read the file” and choose the newest one. Then press “Write the file” and replace the file of the same name in the same place.", synStop: "Stop syncing", synStopAsk: "Stop syncing on this device? Your entries, lists and the sync file stay.", synStopped: "Syncing stopped on this device.", synBad: "Not synced.", synAskT: "Changed on both devices", synAskP: "The same places were changed differently here and in the file. Choose which to keep. Everything not listed below is merged from both.", synL: "This device: {0}", synR: "File: {0}", synMore: "{0} more", synKeepL: "Keep this device’s", synKeepF: "Keep the file’s", synHid: "(hidden)", synImg: "(image)", synF_name: "Name", synF_kana: "Reading", synF_icon: "Icon", synF_col: "Color", synF_pic: "Background image", synF_titlefilter: "Title filter", synF_dir: "Archive", synF_api: "API key", synF_smart: "Smart list", synPassT: "Set a sync passphrase", synPassJ: "Enter the sync passphrase", synPass: "Passphrase", synPassN: "You enter the same one on your other devices, so keep a copy. If it is lost, nobody can read the file. You can also type your own, 8 characters or more.", synPassE: "Enter the passphrase set when the sync file was created. This device asks only once.", synRule: "This sync file is for personal use, with or without an API key. The key is subject to the YouTube API rules.", synRuleL: "Read the rules", synShort: "Use 8 characters or more.", synMake: "Create", synDo: "Sync", synMix: "Merge with what is on this device", synAll: "Delete the entries, lists and tags on this device and use the file’s", synEmpty: "The file is empty. Your cloud storage may not have delivered it yet.", syn_busy: "Syncing…", syn_ok: "Up to date.", syn_took: "Sync: took in the changes from the file.", syn_both: "Sync: merged the changes from both.", syn_todo: "Changes on this device are not in the file yet.", syn_gave: "File handed over. Replace the old one in the same place.", syn_perm: "Permission is needed to read the sync file.", syn_conf: "Sync: {0} place(s) were changed on both devices.", syn_pass: "Wrong passphrase, or the file is damaged.", syn_gone: "The sync file was not found. If you deleted or moved it, press “Stop syncing” and choose it again.", syn_notours: "This is not a sync file.", syn_newer: "This file was made by a newer stream tile and cannot be read by this version.", syn_nowrite: "Read, but could not write the file. {0}", syn_err: "Could not sync. {0}",
+      vcMenu: "Replace video URLs with channels ({0})", vcT: "Replace video URLs with channels", vcWhat: "Replaces the selected video URLs with the channels they belong to. Their places in lists and their tags are kept. Leave out streams that always run under the same video, such as live cameras.", vcGo: "Replace {0}", vcAll: "Select all", vcNone: "Clear selection", vcLive: "live", vcEnd: "ended", vcUnk: "not checked", vcNew: "will become its channel", vcHas: "channel already registered, only the video URL is removed", vcJoin: "will be merged into \"{0}\"", vcNoCh: "channel unknown", vcKey: "Without an API key, whether these are live cannot be checked.", vcStop: " Whether these are live was not checked.", vcBusy: "Checking…", vcDone: "Replaced {0} video URLs with channels",
       exportBtn: "Export", importBtn: "Import", wipe: "Erase all data", wipeGo: "Erase all", wipeWhat: "Erases {0} entries, {1} lists, {2} items in the trash, and all tags, memos, settings, the API key and images from this browser. The page returns to how it was when first opened.", wipeTip: "This cannot be undone. Export what you want to keep first. Data on other devices and browsers is not affected.", wipeSure: "I understand this cannot be undone",
       withKey: "Include API key (encrypted with a passphrase)",
       clearFail: "Retry missing channels",
@@ -1768,7 +1773,7 @@
       live: "live", liveFrame: "_live image", noStream: "not live", apiStopped: "API paused", filteredOut: "filtered out",
       placeholderImg: "placeholder image", loadFail: "load failed", cover: "cover image",
       noKey: "no API key",
-      stMain: "{0} items / {1} offline", stWait: " / checking {0}", stFiltered: " / {0} filtered", stUnits: " / {0} API units",
+      stMain: "{0} items / {1} offline", stUnk: " / {0} unknown", stWait: " / checking {0}", stFiltered: " / {0} filtered", stUnits: " / {0} API units",
       stNoHash: " / no image compare: {0}", stUpdated: " / updated {0}",
       costMain: "YouTube: {0} channels + {1} videos / {2} units per pass",
       costDay: " / every {0} min: {1}×{2}={3} per day (limit 10,000)", costManual: " / manual only",
@@ -4301,6 +4306,7 @@
         var why = ok ? T("live") : (tile.dataset.apierr || (tile.dataset.novids ? T("noVids") : stopped() ? T("apiStopped") : T("noStream")));
         if (ok && !titleOK(tile.dataset.title)) { ok = false; why = T("filteredOut"); filtered++; }
         tile.dataset.off0 = ok ? "0" : "1";
+        tile.dataset.unk = !ok && !tile.dataset.vid && !tile.dataset.novids && el.apikey.value.trim() && !apiMemo["ytc:" + tile.dataset.id] ? "1" : "";
         tile.dataset.tip = tile.dataset.id + " / " + why +
           (ok && tile.dataset.kind ? " / " + T(tile.dataset.kind) : "") +
           (tile.dataset.title ? " / " + tile.dataset.title : "");
@@ -4393,6 +4399,9 @@
     });
   }
 
+  // 終わった配信（と普通の動画）は、もう始まらない。vidCache に end を付けて覚え、聞き直さず、API が止まっても出さない。↻ では確かめ直す
+  function vidEnd(sn) { return sn.liveBroadcastContent === "none" ? 1 : undefined; }
+  function ended(id) { return !!(vidCache[id] && vidCache[id].end); }
   function ytvPass(tiles) {
     if (!tiles.length || !el.apikey.value.trim()) return Promise.resolve();
     var ids = tiles.map(function (t) { return t.dataset.id; });
@@ -4405,7 +4414,7 @@
           (j.items || []).forEach(function (v) {
             var old = vidCache[v.id] || {};
             vidCache[v.id] = { cid: v.snippet.channelId, name: v.snippet.channelTitle,
-                               icon: old.icon || "", ts: now };
+                               icon: old.icon || "", ts: now, end: vidEnd(v.snippet) };
             seen[v.id] = 1;
             var tile = vidTile(v.id);
             if (!tile) return;
@@ -4478,6 +4487,8 @@
 
     var gap = parseInt(el.apiiv.value, 10) * 60000;
     var memo = force === "memo", old = t;
+    ytv.forEach(function (x) { if (ended(x.dataset.id) && x.dataset.ytlive === undefined) x.dataset.ytlive = "0"; });
+    if (force !== true) ytv = ytv.filter(function (x) { return !ended(x.dataset.id); });
     if (memo) memoRead();
     if (memo) {                                  // 手動のみのときは20分まで使い回す
       var a1 = memoGet(ytc, gap || 1200000), a2 = memoGet(ytv, gap || 1200000);
@@ -4631,12 +4642,12 @@
 
   function status() {
     if (document.body.classList.contains("finding")) applyFind();   // 名前や配信の状態が後から分かった分も、検索に反映する
-    var offn = el.wall.querySelectorAll(".tile.off").length;
+    var unk = el.wall.querySelectorAll('.tile.off[data-unk="1"]:not([data-second="1"])').length, offn = el.wall.querySelectorAll(".tile.off").length - unk;
     var ng = [];
     if (noCors.tw) ng.push("twitch");
     var wn = el.wall.querySelectorAll(".tile.wait").length;
     el.status.textContent = F("stMain", items.length, offn) +
-      (wn ? F("stWait", wn) : "") +
+      (unk ? F("stUnk", unk) : "") + (wn ? F("stWait", wn) : "") +
       (filtered ? F("stFiltered", filtered) : "") +
       (Object.keys(hidden).length ? F("stHidden", Object.keys(hidden).length) : "") +
       (units ? F("stUnits", units) : "") +
@@ -6759,8 +6770,11 @@
     if (!(text || "").trim() || text.trim() === it.k) { paintRoster(); return; }
     var to = readSrc(it, text);
     if (!to) { rNote = T("srcUnread"); paintRoster(); return; }
+    if (key(it) !== key(to)) moveSrc(pr, it, to);
+    paintRoster();
+  }
+  function moveSrc(pr, it, to) {
     var a = key(it), b = key(to);
-    if (a === b) { paintRoster(); return; }
     var own = pr.name === srcName(it) || pr.name === it.k, other = ownerOf(b);
     if (other && other !== pr) addSrc(pr, to.p === "tw" ? "tw:" + to.k : toText([to]));   // 別の登録に付いていたら、足す時と同じにまとめる
     var swap = function (list) {
@@ -6785,7 +6799,71 @@
     hidEdit(function (o) { Object.keys(o).forEach(function (n) { if (o[n][a]) { o[n][b] = o[n][a]; delete o[n][a]; } }); });
     delete failCache[it.k];
     if (own) pr.name = srcName(to);                // 名前が配信先のままだった登録は、名前も合わせる
-    save(); fillPresets(); paintRoster();
+    save(); fillPresets();
+  }
+  // 動画の URL で登録した分を、その動画のチャンネルへまとめて替える。name が空なら全てのリスト
+  function vcItems(name) {
+    var l = [], p = name && presetOf(name);
+    if (name) l = (name === curPreset ? items : p ? p.items || [] : []).slice();
+    else roster.forEach(function (pr) { l = l.concat(pr.srcs); });
+    return l.filter(function (it) { return it.p === "yt" && ownerOf(key(it)); });
+  }
+  function vcTo(it) {                          // 替える先。同じチャンネルが既に登録されていれば、その書き方に合わせる
+    var cid = (vidCache[it.k] || {}).cid, hit = null;
+    if (!cid || !CID.test(cid)) return null;
+    roster.forEach(function (pr) { pr.srcs.forEach(function (x) { if (!hit && x.p === "ytc" && (x.k === cid || (chCache[x.k] || {}).cid === cid)) hit = x; }); });
+    return hit || { p: "ytc", k: cid };
+  }
+  function vcMove(it) {
+    var pr = ownerOf(key(it)), to = vcTo(it), v = vidCache[it.k], o = to && ownerOf(key(to));
+    if (!pr || !to) return false;
+    if (!chCache[to.k]) chCache[to.k] = { cid: v.cid, icon: v.icon || "", name: v.name || "", ts: Date.now() };      // API で調べるまでの名前とアイコン。uploads が無いので、次の確認で取り直す
+    if (o && o !== pr && pr.srcs.length === 1) {       // チャンネルの側の登録を残し、動画だけの登録をそちらへまとめる
+      (pr.rtags || []).forEach(function (n) { o.rtags = o.rtags || []; if (o.rtags.indexOf(n) < 0) o.rtags.push(n); });
+      addSrc(o, toText([it])); pr = o;
+    }
+    var nm = pr.name; moveSrc(pr, it, to); pr.name = nm;
+    return true;
+  }
+  function vcAsk(name) {
+    var its = vcItems(name), on = bare(), live = bare(), B = synBox(T("vcT")), box = mk("div", "vcrows"), go, all, busy = false;
+    B.p(T("vcWhat")); var say = B.p("", "vcsay"); say.setAttribute("role", "status"); B.f.appendChild(box);
+    var can = function () { return its.filter(vcTo); };
+    var upd = function () {
+      var n = can().filter(function (it) { return on[it.k]; }).length;
+      go.textContent = F("vcGo", n); go.disabled = busy || !n; all.textContent = T(n && n === can().length ? "vcNone" : "vcAll"); all.disabled = !can().length;
+    };
+    var paint = function () {
+      box.textContent = "";
+      its.forEach(function (it) {
+        var pr = ownerOf(key(it)), to = vcTo(it), o = to && ownerOf(key(to)), r = mk("label", "vcrow"), c = mk("input"), t = mk("span", "vct"), st = live[it.k] ? "vcLive" : ended(it.k) ? "vcEnd" : "vcUnk";
+        c.type = "checkbox"; c.disabled = !to; c.checked = !!to && !!on[it.k]; c.onchange = function () { on[it.k] = c.checked; upd(); };
+        t.appendChild(mk("b", "", pr ? pr.name : it.k));
+        t.appendChild(mk("span", "", T(st) + " / " + (!to ? T("vcNoCh") : !o ? T("vcNew") : o === pr ? T("vcHas") : F("vcJoin", o.name))));
+        r.appendChild(c); r.appendChild(t); box.appendChild(r);
+      });
+      upd();
+    };
+    all = B.b(T("vcAll"), function () { var c = can(), f = !c.every(function (it) { return on[it.k]; }); c.forEach(function (it) { on[it.k] = f; }); paint(); }, "del");
+    go = B.b("", function () {
+      var n = 0; its.forEach(function (it) { if (on[it.k] && vcMove(it)) n++; });
+      B.d.close(); rNote = F("vcDone", n); save(); paintRoster();
+    });
+    B.b(T("smCancel"), function () { B.d.close(); });
+    var pre = function () { its.forEach(function (it) { var to = vcTo(it), o = to && ownerOf(key(to)); if (on[it.k] === undefined && to && ended(it.k) && (!o || o === ownerOf(key(it)))) on[it.k] = true; }); };
+    pre(); paint(); B.show(); box.tabIndex = -1; box.focus();
+    if (!el.apikey.value.trim()) { say.textContent = T("vcKey"); return; }
+    if (stopped()) { say.textContent = F.apply(null, stopArgs()) + T("vcStop"); return; }
+    busy = true; say.textContent = T("vcBusy"); upd();
+    askVideos(its.map(function (it) { return it.k; })).then(function (got) {
+      its.forEach(function (it) {
+        var sn = got[it.k] && got[it.k].snippet, old = vidCache[it.k] || {};
+        if (!sn) { if (old.cid) old.end = 1; return; }       // 削除・非公開
+        vidCache[it.k] = { cid: sn.channelId, name: sn.channelTitle, icon: old.icon || "", handle: old.handle, ts: Date.now(), end: vidEnd(sn) };
+        if (sn.liveBroadcastContent === "live") live[it.k] = 1;
+      });
+      return vidIcons(its.map(function (it) { return it.k; }));
+    }).then(function () { say.textContent = ""; }, function (e) { say.textContent = e.message; }).then(function () { busy = false; save(); if (B.f.isConnected) { pre(); paint(); } });
   }
   function delSrc(pr, it) {
     var k = key(it);
@@ -7366,7 +7444,7 @@
     var now = Date.now(), seen = {};
     return srcsOf(inAll()).filter(function (it) {
       var k = key(it), m = apiMemo[k];
-      if (it.p === "tw" || seen[k] || m && now - m.t < ASK_FRESH) return false;
+      if (it.p === "tw" || seen[k] || m && now - m.t < ASK_FRESH || it.p === "yt" && ended(it.k)) return false;
       return (seen[k] = true);
     });
   }
@@ -7386,7 +7464,7 @@
     if (vs.length) jobs.push(askVideos(vs).then(function (got) {
       vs.forEach(function (id) {
         var sn = got[id] && got[id].snippet;
-        if (sn) vidCache[id] = { cid: sn.channelId, name: sn.channelTitle, icon: (vidCache[id] || {}).icon || "", ts: Date.now() };
+        if (sn) vidCache[id] = { cid: sn.channelId, name: sn.channelTitle, icon: (vidCache[id] || {}).icon || "", ts: Date.now(), end: vidEnd(sn) };
       });
       return vidIcons(vs);
     }).catch(function () { vs.forEach(function (id) { delete icoTried["yt:" + id]; }); }));      // 通信の失敗なら、次に開いた時にまた取る
@@ -7443,7 +7521,7 @@
           var m = { t: Date.now(), href: linkOf(it), ytlive: isLive(got[it.k]) ? "1" : "0" };
           var sn = got[it.k] && got[it.k].snippet, old = vidCache[it.k] || {};
           if (!sn) m.gone = "1";
-          if (sn) { m.title = sn.title; m.vtags = (sn.tags || []).join("\n"); vidCache[it.k] = { cid: sn.channelId, name: sn.channelTitle, icon: old.icon || "", ts: Date.now() }; }
+          if (sn) { m.title = sn.title; m.vtags = (sn.tags || []).join("\n"); vidCache[it.k] = { cid: sn.channelId, name: sn.channelTitle, icon: old.icon || "", ts: Date.now(), end: vidEnd(sn) }; }
           apiMemo[key(it)] = m;
         });
         return vidIcons(vs.map(function (it) { return it.k; }));
@@ -8366,11 +8444,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [209, ["動画の URL で登録した YouTube の配信は、終わったことを一度確かめると覚えておき、API が止まっている間も隠したままにする。↻ を押すと確かめ直す", "動画の URL で登録した分を、そのチャンネルの登録へまとめて替えられるようにした。リストや「すべて」の ⋮ にある", "API が止まっていて確かめられない YouTube のチャンネルは、「オフライン」でなく「未確認」として数える"], ["YouTube streams registered by video URL are remembered once they have ended and stay hidden while the API is paused. Press ↻ to check them again", "Video URLs can be replaced with their channels all at once, from ⋮ of a list or of All", "YouTube channels that could not be checked because the API is paused are counted as unknown, not offline"]],
     [208, ["YouTube の割り当ての消費を減らした。ページを開き直した時、「すべて」から戻った時、同期の変更が届いた時は、更新間隔の内に調べた結果を使い回す。すぐに調べ直すには ↻ を押す"], ["Uses less YouTube quota. After reopening the page, coming back from All or receiving synced changes, results newer than the API interval are reused. Press ↻ to check again at once"]],
     [207, ["「すべて」の ⋮ で、「このバージョンについて」を一番上に移した。一番下は「全てのデータを消す」になる", "登録がまだ無い時の画面に、使い方の説明を足した", "ホーム画面などに出る大きいアイコンの絵を替え、丸く切り抜かれても上と左の縁が見えるようにした", "画面の上に開く小窓は、どれも枠の外を押すと閉じる。「閉じる」「キャンセル」を押した時と同じ"], ["In the ⋮ menu of All, About this version is now at the top and Erase all data at the bottom", "The screen shown before anything is registered says how the tool is meant to be used", "The large icon used on home screens was redrawn so that its top and left edges stay visible in a round frame", "Every window that opens on top of the page closes when you press outside it, the same as Close or Cancel"]],
     [206, ["ダークの「すべて」で、色を決めていないカードにカーソルを乗せると、灰色で塗りつぶす"], ["In the dark theme, cards in All without a color of their own turn solid gray under the pointer"]],
-    [205, ["左の列のスクロールバーを細くし、地に近い色にした。つまみは列の4分の1の長さで、上端から下端まで動く。あふれていない時は出ない"], ["The scroll bar of the sidebar is thin and closer to the background color. Its handle is a quarter of the column and runs from top to bottom. It is hidden when everything fits"]],
-    [204, ["背景画像が無い時、「タイルの透明度」を一番右にすると、カードの色が75%まで透ける（これまでは60%）。画像がある時は60%のまま"], ["Without a background image, Tile transparency at the far right now goes up to 75% (it was 60%). With an image it stays at 60%"]]
+    [205, ["左の列のスクロールバーを細くし、地に近い色にした。つまみは列の4分の1の長さで、上端から下端まで動く。あふれていない時は出ない"], ["The scroll bar of the sidebar is thin and closer to the background color. Its handle is a quarter of the column and runs from top to bottom. It is hidden when everything fits"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -8990,6 +9068,7 @@
           mi(m, T("mRename"), function () { renameList(rList); }, "", true);
           mi(m, T("mColor"), function () { colorList(rList); }).classList.add("lcol");
           mi(m, T("mText"), function () { openPane("text"); }).classList.add("mtext");
+          var vn = vcItems(rList).length; if (vn) mi(m, F("vcMenu", vn), function () { vcAsk(rList); }).classList.add("mvc");
           mi(m, T(inArc(cur) ? "arcOut" : "arcIn"), function () { setArc(rList, !inArc(presetOf(rList))); }).classList.add("larc");
           mi(m, T("mDelete"), function () {
             trashList(rList);
@@ -9000,6 +9079,7 @@
         mi(m, T("importBtn"), function () { el.file.click(); }).classList.add("mimport");
         mi(m, T("syn"), synDlg).classList.add("msyn"); if (syn) synMenu();
         mi(m, T("dpCh"), function () { openPane("ch"); }).classList.add("mch");
+        var va = vcItems("").length; if (va) mi(m, F("vcMenu", va), function () { vcAsk(""); }).classList.add("mvc");
         mi(m, T("wipe"), wipeAsk, "", true).classList.add("mwipe");
         ab.nextSibling.classList.add("sep");
       });

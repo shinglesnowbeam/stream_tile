@@ -108,6 +108,9 @@ More detail is on the **Help** page in the sidebar.
   archive it or move it to the trash
 - The order, the channels in the list and the title filter are saved as soon as
   you change them
+- **Replace video URLs with channels**, in the ⋮ menu of a list or of **All**: an entry registered by video URL does
+  not show that person's next stream. This turns the ones you select into channel entries. Leave out streams that
+  always run under the same video, such as live cameras
 - Tags: add them with **⋮** on a tile, or under **Lists and tags in them** on an entry's page in
   All (the TW and YT channels of one entry share the same tags); rename, color, delete or add tags with **Edit** at the
   right end of the band. While editing, click a tag to pick one of 11 colors (the band in All works the same way, and so does **Edit profile tags** on an entry's page. There, **Edit this list’s tags** at the end of a list's **+ Tag** menu opens the band of that list). Tags on a tile follow the order of the band. Drag one to the far left (press and hold first on a touch screen), and grouping by tag goes by it. Press the handle below the
@@ -145,7 +148,7 @@ More detail is on the **Help** page in the sidebar.
 | --- | --- |
 | Group by tag | Shows tiles in groups, in the order of the tag band (on by default). Untick it to return to your own order |
 | Sort by tag | Only while **Group by tag** is off. Rearranges the tiles once in tag order. Can be undone right afterwards |
-| Hide offline | Hides tiles that are not live |
+| Hide offline | Hides tiles that are not live. While the YouTube API is paused, channels that could not be checked are counted as unknown, and video URLs known to have ended stay hidden |
 | Refresh YT as stills | Shows a still of the current scene on live YouTube tiles on screen, every 5 minutes (at the Auto refresh interval if that is longer; no repeats if it is off) |
 | Play all | Plays the streams on screen in embedded players, muted: Twitch with up to 3 columns (each tile needs at least 400×300 pixels; pictures that are only too low are made 300 high), YouTube with up to 6; with more columns they stay stills. A pause mark stays on a YouTube thumbnail until the video appears; tiles scrolled out of view are stopped. **No column limit (no guarantee)**, shown below it, removes the column limits (Twitch still needs its minimum size). This is the heavy mode |
 | Columns | Tiles per row, shared with **Live**. Phones and other narrow screens keep their own number, 2 or 1 until you choose. When tiles get narrow, their tags are hidden to leave room for the name (press **⋮** to see them) |
