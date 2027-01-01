@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 211 -->
+<!-- stream-tile-version: 212 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-bgnNE4cGcnhKozGUxaYumloHXgMmjvHOMzIloMkilNE=';
+  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-ywNAF2O04bR1ffbDQTkTFdNmAlc69MGsuAszMLWUjt4=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -2369,9 +2369,31 @@
     if (f.snd) sndSet(tile, true);         // 映る前に押された分
   }
 
+  // 配信中のはずの1本が再生できない時、終わっていないかを聞き（1ユニット）、終わっていれば隠す。同じ動画は20分に1回まで（埋め込めない配信で、静止画の取り直しのたびに聞かない）
+  var endAt = bare();
+  function endAsk(tile) {
+    if (!onAir(tile) || isTw(tile) || tile.alt || !el.wall.contains(tile) || tile.classList.contains("pend") || !el.apikey.value.trim() || stopped()) return;
+    var yt = tile.dataset.p === "yt", v = yt ? tile.dataset.id : tile.dataset.vid, k = tkey(tile), now = Date.now();
+    if (now - endAt[v] < 1200000) return;
+    endAt[v] = now;
+    api("videos", { part: "snippet", id: v }).then(function (j) {
+      var x = (j.items || [])[0];
+      if (x && x.snippet.liveBroadcastContent === "live") return;
+      if (!tile.isConnected || tile.classList.contains("pend") || (yt ? tile.dataset.ytlive !== "1" : tile.dataset.vid !== v)) return;      // 待つ間に、ほかの確認が済んだ
+      var t = (apiMemo[k] || {}).t;
+      drop(tile);
+      if (yt) { tile.dataset.ytlive = "0"; if (x && vidCache[v]) vidCache[v].end = vidEnd(x.snippet); }
+      else { ["vid", "title", "vtags", "thumb", "kind"].forEach(function (n) { delete tile.dataset[n]; }); tile.querySelector("a").href = linkOf({ p: "ytc", k: tile.dataset.id }); }
+      memoPut([tile]); if (t && apiMemo[k]) apiMemo[k].t = t;      // 新しい枠を探す次の確認は、遅らせない
+      if (yt) evaluate(); else ytcMark([tile]);
+      status(); save();
+    }, function () {});
+  }
+
   // 読み込めなかった枠を捨てる。取り直しの時は、前の絵を残して次の回にまた試す
   function stillFail(tile, f) {
     if (!f.parentNode || f.style.opacity !== "0") return;
+    endAsk(tile);
     if (tile.querySelectorAll("iframe").length < 2) { drop(tile); return; }
     f.remove(); clearTimers(tile);
     tile.shotAt = Date.now(); stillAge(tile);
@@ -2462,6 +2484,7 @@
       if (f.old) return;                         // 止める命令が届くまでの「再生中」を、新しい絵の合図と取り違えない
       if (tile.dataset.mode === "live") {        // 未開始・準備済みなら再生を促す
         if (bad || st === 1 || st === 0) warmed(tile, f);
+        if (bad) endAsk(tile);
         if (st === -1 || st === 5) post(f, CMD_PLAY);
         return;
       }
@@ -8518,11 +8541,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [212, ["配信中のはずの YouTube が読み込めない時、その1本が終わっていないかを聞き直し、終わっていればすぐ隠すようにした。これまでは次の確認まで扉絵が残っていた"], ["When a YouTube stream that should be live does not load, that one video is checked again and hidden at once if it has ended. Until now its cover stayed until the next check"]],
     [211, ["タイルのタグをドラッグした時、置いた順がそのまま残るようにした。これまでは左端に置いた時だけ残り、ほかの位置では離すと元へ戻っていた"], ["Tags dragged on a tile now stay where you drop them. Until now only the far left place was kept, and tags dropped anywhere else went back"]],
     [210, ["@ハンドルとチャンネルIDの両方で入っている YouTube のチャンネルを、1つにまとめられるようにした。重複がある時だけ「すべて」の ⋮ に出る。調べ済みのチャンネルは、足す時にも見分けて二重に入れない", "「すべて」の ⋮ の「全てのデータを消す」を、くすんだ赤の文字にした"], ["YouTube channels registered both by @handle and by channel ID can be merged, from ⋮ of All (shown only when there are duplicates). Channels already looked up are also recognised when you add them", "Erase all data in ⋮ of All is now in a muted red"]],
     [209, ["動画の URL で登録した YouTube の配信は、終わったことを一度確かめると覚えておき、API が止まっている間も隠したままにする。↻ を押すと確かめ直す", "動画の URL で登録した分を、そのチャンネルの登録へまとめて替えられるようにした。リストや「すべて」の ⋮ にある", "API が止まっていて確かめられない YouTube のチャンネルは、「オフライン」でなく「未確認」として数える"], ["YouTube streams registered by video URL are remembered once they have ended and stay hidden while the API is paused. Press ↻ to check them again", "Video URLs can be replaced with their channels all at once, from ⋮ of a list or of All", "YouTube channels that could not be checked because the API is paused are counted as unknown, not offline"]],
-    [208, ["YouTube の割り当ての消費を減らした。ページを開き直した時、「すべて」から戻った時、同期の変更が届いた時は、更新間隔の内に調べた結果を使い回す。すぐに調べ直すには ↻ を押す"], ["Uses less YouTube quota. After reopening the page, coming back from All or receiving synced changes, results newer than the API interval are reused. Press ↻ to check again at once"]],
-    [207, ["「すべて」の ⋮ で、「このバージョンについて」を一番上に移した。一番下は「全てのデータを消す」になる", "登録がまだ無い時の画面に、使い方の説明を足した", "ホーム画面などに出る大きいアイコンの絵を替え、丸く切り抜かれても上と左の縁が見えるようにした", "画面の上に開く小窓は、どれも枠の外を押すと閉じる。「閉じる」「キャンセル」を押した時と同じ"], ["In the ⋮ menu of All, About this version is now at the top and Erase all data at the bottom", "The screen shown before anything is registered says how the tool is meant to be used", "The large icon used on home screens was redrawn so that its top and left edges stay visible in a round frame", "Every window that opens on top of the page closes when you press outside it, the same as Close or Cancel"]]
+    [208, ["YouTube の割り当ての消費を減らした。ページを開き直した時、「すべて」から戻った時、同期の変更が届いた時は、更新間隔の内に調べた結果を使い回す。すぐに調べ直すには ↻ を押す"], ["Uses less YouTube quota. After reopening the page, coming back from All or receiving synced changes, results newer than the API interval are reused. Press ↻ to check again at once"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
