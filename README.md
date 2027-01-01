@@ -115,7 +115,7 @@ More detail is on the **Help** page in the sidebar.
   always run under the same video, such as live cameras
 - Tags: add them with **⋮** on a tile, or under **Lists and tags in them** on an entry's page in
   All (the TW and YT channels of one entry share the same tags); rename, color, delete or add tags with **Edit** at the
-  right end of the band. While editing, click a tag to pick one of 11 colors (the band in All works the same way, and so does **Edit profile tags** on an entry's page. There, **Edit this list’s tags** at the end of a list's **+ Tag** menu opens the band of that list). Tags on a tile follow the order of the band. Drag one to the far left (press and hold first on a touch screen), and grouping by tag goes by it. Press the handle below the
+  right end of the band. While editing, click a tag to pick one of 11 colors (the band in All works the same way, and so does **Edit profile tags** on an entry's page. There, **Edit this list’s tags** at the end of a list's **+ Tag** menu opens the band of that list). Tags on a tile follow the order of the band until you drag them (press and hold first on a touch screen); then they stay where you put them. Grouping by tag goes by the one at the far left, then by the next ones. Press the handle below the
   band, or drag it up or down, to fold and open the band. Click a tag to filter, Ctrl-click to add one, Shift-click to select a range, drag to reorder.
   Lists with both platforms also get TW and YT chips
 - Order: tiles show in groups, in the order of the tag band, and move to their group when

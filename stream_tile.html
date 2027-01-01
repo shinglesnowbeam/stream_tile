@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 210 -->
+<!-- stream-tile-version: 211 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-kprBuj5uPvxi+1mBscInJ1pnTDhQoWg5g0cMI3ET3BI=';
+  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-bgnNE4cGcnhKozGUxaYumloHXgMmjvHOMzIloMkilNE=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -1607,7 +1607,7 @@
       tagUp: "上へ", tagDown: "下へ", playHere: "この枠で再生",
       sortTag: "タグ順に並べ替え", findNone: "「{0}」に当てはまるタイルはない", foldN: "タグ {0}", foldHide: "タグを隠す", foldShut: "押すか上に引くと畳む", foldOpen: "押すか下に引くと開く", wtagEdit: "編集", wtagDone: "完了", wtagEditTip: "このリストのタグの名前の変更、削除、追加、並べ替え", wtagRen: "タグ「{0}」を「{1}」に変えた", wtagDel: "タグ「{0}」を削除した", wtagTip: "押すと絞り込む\nつかんで動かすと順番が変わる\nCtrl を押しながらで1つずつ、Shift を押しながらで範囲を選ぶ", tcTip: "タグの色", tcNames: "茶 赤 橙 黄 緑 水色 青 紫 桃 灰 白 黒 色なし", wtagCol: "「{0}」の色を変えた", wtagEdTip: "押すと名前と色を変更\nつかんで動かすと順番が変わる", wtagHint: "押すと名前と色を変更、× で削除、つかんで動かすと並べ替え。並べ替えは「完了」の後もできる", sortTagTip: "タイルを、上の帯の並びの順に並べ替える。TW と YT も順に入り、帯で先にある方を優先する。タグ無しは末尾",
       sortUndo: "元の順に戻す", sortUndoTip: "「タグ順に並べ替え」を押す前の順序に戻す",
-      chipTip: "ドラッグで左端に置くと、このタグの組に入る", chipTop: "「{0}」を左端に置いた",
+      chipTip: "ドラッグで並べ替え。左端に置くと、このタグの組に入る", chipOrd: "タグを並べ替えた", chipTop: "「{0}」を左端に置いた",
      
       event: "リスト",
       srcPending: "まだリストに反映していない",
@@ -1737,7 +1737,7 @@
       tagUp: "Move up", tagDown: "Move down", playHere: "Play here",
       sortTag: "Sort by tag", findNone: "No tiles match “{0}”", foldN: "Tags {0}", foldHide: "Hide tags", foldShut: "Click or drag up to fold", foldOpen: "Click or drag down to open", wtagEdit: "Edit", wtagDone: "Done", wtagEditTip: "Rename, delete, add and reorder this list's tags", wtagRen: "Renamed tag “{0}” to “{1}”", wtagDel: "Deleted tag “{0}”", wtagTip: "Click to filter\nDrag to reorder\nCtrl-click to add one, Shift-click for a range", tcTip: "Tag color", tcNames: "Brown Red Orange Yellow Green Aqua Blue Purple Pink Gray White Black None", wtagCol: "Changed the color of “{0}”", wtagEdTip: "Click to rename or color\nDrag to reorder", wtagHint: "Click to rename or color, × to delete, drag to reorder. You can also drag outside of editing", sortTagTip: "Order tiles by the tag band. TW and YT count too, and whichever comes first in the band takes priority; untagged last",
       sortUndo: "Undo sort", sortUndoTip: "Restore the order from just before the sort",
-      chipTip: "Drag to the far left to group this tile by it", chipTop: "“{0}” is now at the far left",
+      chipTip: "Drag to reorder. At the far left, this tile is grouped by it", chipOrd: "Tags reordered", chipTop: "“{0}” is now at the far left",
      
       event: "List",
       srcPending: "Text box changes not applied yet",
@@ -2977,16 +2977,28 @@
   }
 
   function tkey(tile) { return tile.dataset.p + ":" + tile.dataset.id; }
-  function topOf(sc, k) { var v = sc.top && Object.prototype.hasOwnProperty.call(sc.top, k) ? sc.top[k] : ""; return v && (sc.map[k] || []).indexOf(v) >= 0 ? v : ""; }      // 左端に置いたタグ。もう付いていないタグなら無い扱い
+  // top[k] は、左端に置いたタグの名前（残りは帯の順）か、並べた順の全部（配列）。もう付いていないタグは無い扱い
+  function topRaw(sc, k) {
+    var v = sc.top && Object.prototype.hasOwnProperty.call(sc.top, k) ? sc.top[k] : "", has = sc.map[k] || [];
+    if (!Array.isArray(v)) return typeof v === "string" && has.indexOf(v) >= 0 ? v : "";
+    v = v.filter(function (n, i) { return has.indexOf(n) >= 0 && v.indexOf(n) === i; });
+    return v.length ? v : "";
+  }
+  function topOf(sc, k) { var v = topRaw(sc, k); return Array.isArray(v) ? v[0] : v; }
+  function topDrop(sc, k, n) {                 // タグを外した時、並べた順からも除く
+    var v = sc.top && sc.top[k];
+    if (Array.isArray(v)) { v = v.filter(function (x) { return x !== n; }); topPut(sc, k, v.length ? v : ""); }
+    else if (v === n) topPut(sc, k, "");
+  }
   function topPut(sc, k, v) { sc.top = sc.top || {}; if (v) sc.top[k] = v; else delete sc.top[k]; if (!Object.keys(sc.top).length) delete sc.top; }
   function goodTop(m, map) {                   // 読み込んだ、左端のタグの表を検査する。使える分が無ければ null
     var o = {}, any = false;
-    if (m && typeof m === "object") Object.keys(map).forEach(function (k) { var v = topOf({ top: m, map: map }, k); if (v) { o[k] = v; any = true; } });
+    if (m && typeof m === "object") Object.keys(map).forEach(function (k) { var v = topRaw({ top: m, map: map }, k); if (v) { o[k] = v; any = true; } });
     return any ? o : null;
   }
   function tagsOf(k) { return tagScope().map[k] || []; }
-  function tagsTop(k) {                        // タイルに出す順。左端に置いたタグ、残りは帯の順。「タグごとにまとめる」もこの順で見る
-    var sc = tagScope(), v = topOf(sc, k), at = function (n) { var i = sc.list.indexOf(n); return n === v ? -1 : i < 0 ? 1e6 : i; };
+  function tagsTop(k) {                        // タイルに出す順。手で並べたタグ、残りは帯の順。「タグごとにまとめる」もこの順で見る
+    var sc = tagScope(), v = [].concat(topRaw(sc, k) || []), at = function (n) { var i = v.indexOf(n); if (i >= 0) return i - v.length; i = sc.list.indexOf(n); return i < 0 ? 1e6 : i; };
     return tagsOf(k).slice().sort(function (a, b) { return at(a) - at(b); });
   }
   function hasTag(k, n) { return tagsOf(k).indexOf(n) >= 0; }
@@ -3012,7 +3024,7 @@
         var all = [];
         ks.forEach(function (k) { (t.map[k] || []).forEach(function (x) { if (all.indexOf(x) < 0) all.push(x); }); });
         ks.forEach(function (k) { if ((t.map[k] || []).length < all.length) { t.map[k] = all.slice(); if (n === (curPreset || "")) hit = true; } });
-        var v = ks.map(function (k) { return topOf(t, k); }).filter(Boolean)[0];
+        var v = ks.map(function (k) { return topRaw(t, k); }).filter(Boolean)[0];
         if (v) ks.forEach(function (k) { if (!topOf(t, k)) { topPut(t, k, v); if (n === (curPreset || "")) hit = true; } });
       });
     });
@@ -3026,7 +3038,7 @@
     var sc = tagScope(), on = !hasTag(k, n);
     mates(k).forEach(function (m) {
       var a = tagsOf(m).filter(function (x) { return x !== n; });
-      if (on) a.push(n); else if (topOf(sc, m) === n) topPut(sc, m, "");
+      if (on) a.push(n); else topDrop(sc, m, n);
       if (a.length) sc.map[m] = a; else delete sc.map[m];
     });
     save(); keepScroll(paintTags);
@@ -3048,7 +3060,7 @@
     var uniq = function (a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); };
     sc.list = uniq(sc.list.map(function (x) { return x === o ? n : x; }));
     moveCol(sc.col, o, n);
-    Object.keys(sc.top || {}).forEach(function (k) { if (sc.top[k] === o) sc.top[k] = n; });
+    Object.keys(sc.top || {}).forEach(function (k) { var v = sc.top[k]; if (v === o) sc.top[k] = n; else if (Array.isArray(v)) sc.top[k] = uniq(v.map(function (x) { return x === o ? n : x; })); });
     Object.keys(sc.map).forEach(function (k) {
       var a = uniq(sc.map[k].map(function (x) { return x === o ? n : x; }));
       if (a.length) sc.map[k] = a; else delete sc.map[k];
@@ -3064,8 +3076,7 @@
     ln.forEach(function (n, i) { rank[n] = i; });
     // 帯で一番先にあるタグで分け、同じなら2つ目以降のタグでも分ける。「♠」と組の名前を両方付けた人は、♠ の中で組ごとに並ぶ
     var ts = allTiles(), of = on ? ts.map(function (t) {
-      var v = topOf(tagScope(), tkey(t)), a = tagsOf(tkey(t)).filter(function (n) { return n !== v; }).map(function (n) { return rank[n]; }).filter(function (i) { return i >= 0; }).sort(function (x, y) { return x - y; });
-      if (v && rank[v] >= 0) a.unshift(rank[v]);      // 左端に置いたタグがあれば、帯の順より先に見る
+      var a = tagsTop(tkey(t)).map(function (n) { return rank[n]; }).filter(function (i) { return i >= 0; });      // 手で並べたタグがあれば、帯の順より先に見る
       return (a.length ? a : [ln.length]).map(function (i) { return String(i).padStart(6, "0"); }).join(" ");      // タグなしは末尾
     }) : [], all = of.slice().sort().filter(function (x, i, z) { return x !== z[i - 1]; });
     ts.forEach(function (t, i) { t.style.order = on ? all.indexOf(of[i]) : ""; });
@@ -3144,7 +3155,7 @@
     var sc = tagScope();
     sc.list = sc.list.filter(function (x) { return x !== name; });
     if (sc.col) delete sc.col[name];
-    Object.keys(sc.top || {}).forEach(function (k) { if (sc.top[k] === name) topPut(sc, k, ""); });
+    Object.keys(sc.top || {}).forEach(function (k) { topDrop(sc, k, name); });
     Object.keys(sc.map).forEach(function (k) {
       sc.map[k] = sc.map[k].filter(function (x) { return x !== name; });
       if (!sc.map[k].length) delete sc.map[k];
@@ -3674,10 +3685,14 @@
       clearTimeout(hold); hold = 0;
       if (chipOn !== sp) return;
       chipOn = null; sp.classList.remove("moving");
-      var k = tkey(t), sc = tagScope(), n = c.firstChild.textContent, was = tagsTop(k)[0];
-      if (!ok || n === was || !hasTag(k, n)) { paintTags(); return; }
-      tagUndo(F("chipTop", n), function () {
-        mates(k).forEach(function (m) { topPut(sc, m, ""); if (tagsTop(m)[0] !== n && hasTag(m, n)) topPut(sc, m, n); });      // 帯の順で先頭になるなら、覚えなくてよい
+      var k = tkey(t), sc = tagScope(), now = Array.prototype.map.call(c.children, function (x) { return x.textContent; }), n = now[0], was = tagsTop(k);
+      if (!ok || now.join("\n") === was.join("\n") || !hasTag(k, n)) { paintTags(); return; }
+      tagUndo(n === was[0] ? T("chipOrd") : F("chipTop", n), function () {
+        mates(k).forEach(function (m) {      // 帯の順と同じなら覚えない。左端だけが違うなら左端だけ、ほかは並べた順を全部覚える
+          var a = now.filter(function (x) { return hasTag(m, x); }), is = function () { return tagsTop(m).join("\n") === a.join("\n"); };
+          topPut(sc, m, ""); if (!a.length || is()) return;
+          topPut(sc, m, a[0]); if (!is()) topPut(sc, m, a);
+        });
         rTagDirty = true; save(); keepScroll(paintTags);
       });
     };
@@ -7979,7 +7994,7 @@
     if (on && sc.list.indexOf(t) < 0) sc.list.push(t);
     ks.forEach(function (k) {
       var a = (sc.map[k] || []).filter(function (x) { return x !== t; });
-      if (on) a = (sc.map[k] || []).indexOf(t) >= 0 ? sc.map[k] : a.concat([t]); else if (topOf(sc, k) === t) topPut(sc, k, "");
+      if (on) a = (sc.map[k] || []).indexOf(t) >= 0 ? sc.map[k] : a.concat([t]); else topDrop(sc, k, t);
       if (a.length) sc.map[k] = a; else delete sc.map[k];
     });
     if (p.name === curPreset) rTagDirty = true;
@@ -8503,11 +8518,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [211, ["タイルのタグをドラッグした時、置いた順がそのまま残るようにした。これまでは左端に置いた時だけ残り、ほかの位置では離すと元へ戻っていた"], ["Tags dragged on a tile now stay where you drop them. Until now only the far left place was kept, and tags dropped anywhere else went back"]],
     [210, ["@ハンドルとチャンネルIDの両方で入っている YouTube のチャンネルを、1つにまとめられるようにした。重複がある時だけ「すべて」の ⋮ に出る。調べ済みのチャンネルは、足す時にも見分けて二重に入れない", "「すべて」の ⋮ の「全てのデータを消す」を、くすんだ赤の文字にした"], ["YouTube channels registered both by @handle and by channel ID can be merged, from ⋮ of All (shown only when there are duplicates). Channels already looked up are also recognised when you add them", "Erase all data in ⋮ of All is now in a muted red"]],
     [209, ["動画の URL で登録した YouTube の配信は、終わったことを一度確かめると覚えておき、API が止まっている間も隠したままにする。↻ を押すと確かめ直す", "動画の URL で登録した分を、そのチャンネルの登録へまとめて替えられるようにした。リストや「すべて」の ⋮ にある", "API が止まっていて確かめられない YouTube のチャンネルは、「オフライン」でなく「未確認」として数える"], ["YouTube streams registered by video URL are remembered once they have ended and stay hidden while the API is paused. Press ↻ to check them again", "Video URLs can be replaced with their channels all at once, from ⋮ of a list or of All", "YouTube channels that could not be checked because the API is paused are counted as unknown, not offline"]],
     [208, ["YouTube の割り当ての消費を減らした。ページを開き直した時、「すべて」から戻った時、同期の変更が届いた時は、更新間隔の内に調べた結果を使い回す。すぐに調べ直すには ↻ を押す"], ["Uses less YouTube quota. After reopening the page, coming back from All or receiving synced changes, results newer than the API interval are reused. Press ↻ to check again at once"]],
-    [207, ["「すべて」の ⋮ で、「このバージョンについて」を一番上に移した。一番下は「全てのデータを消す」になる", "登録がまだ無い時の画面に、使い方の説明を足した", "ホーム画面などに出る大きいアイコンの絵を替え、丸く切り抜かれても上と左の縁が見えるようにした", "画面の上に開く小窓は、どれも枠の外を押すと閉じる。「閉じる」「キャンセル」を押した時と同じ"], ["In the ⋮ menu of All, About this version is now at the top and Erase all data at the bottom", "The screen shown before anything is registered says how the tool is meant to be used", "The large icon used on home screens was redrawn so that its top and left edges stay visible in a round frame", "Every window that opens on top of the page closes when you press outside it, the same as Close or Cancel"]],
-    [206, ["ダークの「すべて」で、色を決めていないカードにカーソルを乗せると、灰色で塗りつぶす"], ["In the dark theme, cards in All without a color of their own turn solid gray under the pointer"]]
+    [207, ["「すべて」の ⋮ で、「このバージョンについて」を一番上に移した。一番下は「全てのデータを消す」になる", "登録がまだ無い時の画面に、使い方の説明を足した", "ホーム画面などに出る大きいアイコンの絵を替え、丸く切り抜かれても上と左の縁が見えるようにした", "画面の上に開く小窓は、どれも枠の外を押すと閉じる。「閉じる」「キャンセル」を押した時と同じ"], ["In the ⋮ menu of All, About this version is now at the top and Erase all data at the bottom", "The screen shown before anything is registered says how the tool is meant to be used", "The large icon used on home screens was redrawn so that its top and left edges stay visible in a round frame", "Every window that opens on top of the page closes when you press outside it, the same as Close or Cancel"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
