@@ -77,6 +77,8 @@ More detail is on the **Help** page in the sidebar.
   triangle next to it), shows the streams of everyone on the bench
 - Trash: deleted entries and lists can be restored. Tags used only by entries in the trash
   stay out of the tag band of **All** until you restore them
+- **Merge duplicate channels** appears in the ⋮ menu of **All** when the same YouTube channel is registered both by
+  @handle and by channel ID. Tags, memos and lists move to the entry that stays
 - **Sync my devices**, in the ⋮ menu of **All**, keeps entries, lists, tags and more the same on your own
   devices (see "Sync my devices" below)
 - **Erase all data**, in the ⋮ menu of **All**, removes entries, lists, tags, trash, settings,
