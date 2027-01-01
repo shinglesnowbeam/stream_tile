@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- stream-tile-version: 207 -->
+<!-- stream-tile-version: 208 -->
 <!--
 ==============================================================================
   stream tile - TwitchとYouTubeの配信サムネイルを一覧表示するローカルツール
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-cpjH5xZ58UizsI728dV2rPpm0mGLU+62KW0BsTgDPms=';
+  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-VbyK4E9pz7T/9GFs+sg/kohYZrKRzVMGRdti90qhOQ0=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -3889,7 +3889,7 @@
 
   function paintEmpty() { document.getElementById("emptyhint").hidden = items.length > 0; }
 
-  function build(memo) {
+  function build() {
     if (mon) monClose(); setZap(false);
     hidden = {};                // 隠していた分は、タイルを作った後で隠し直す
     preSort = null; el.unsort.hidden = true;     // 別のリストに「元の順に戻す」を持ち越さない
@@ -4033,7 +4033,7 @@
     applyPersonIdents();
     paintTags();
     fillPresets();               // 「*」の有無を更新する
-    refresh(memo ? "memo" : true);
+    refresh("memo");            // 調べてから更新間隔が過ぎていない分は、聞き直さない
   }
 
   // ---- 画像読み込み（Twitch と 動画ID指定のYouTube）----
@@ -4425,7 +4425,25 @@
   }
 
   // リストを切り替えたとき、更新間隔の内に調べたチャンネルと動画は、その結果を使う
-  var apiMemo = {};
+  var apiMemo = bare(), MEMO_KEY = KEY + "-memo", memoT = 0;
+  // 結果を端末に残し、開き直した時やほかのタブでも使う。長くて1時間で捨てる（更新間隔の一番長いものと同じ）
+  function memoRead() {
+    try {
+      var o = JSON.parse(localStorage.getItem(MEMO_KEY) || "{}"), now = Date.now();
+      Object.keys(o).forEach(function (k) {
+        var m = o[k], a = apiMemo[k];
+        if (m && typeof m.t === "number" && m.t <= now && now - m.t < 3600000 && typeof m.href === "string" && /^https:\/\/www\.youtube\.com\//.test(m.href) && !(a && a.t >= m.t)) apiMemo[k] = m;
+      });
+    } catch (e) {}
+  }
+  function memoWrite() {
+    clearTimeout(memoT); memoT = 0; memoRead();
+    var o = {}, now = Date.now();
+    Object.keys(apiMemo).forEach(function (k) { if (now - apiMemo[k].t < 3600000) o[k] = apiMemo[k]; });
+    try { localStorage.setItem(MEMO_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function memoSoon() { if (!memoT) memoT = setTimeout(memoWrite, 500); }
+  function memoClear() { clearTimeout(memoT); memoT = 0; apiMemo = bare(); try { localStorage.removeItem(MEMO_KEY); } catch (e) {} }
   var MEMO_K = ["vid", "title", "vtags", "thumb", "novids", "ytlive"];
   function memoPut(tiles) {
     var t = Date.now();
@@ -4435,7 +4453,7 @@
       MEMO_K.forEach(function (k) { if (x.dataset[k] !== undefined) m[k] = x.dataset[k]; });
       apiMemo[x.dataset.p + ":" + x.dataset.id] = m;
     });
-    liveSoon();
+    liveSoon(); memoSoon();
   }
   function memoGet(tiles, ttl) {               // 使えた分のうち一番古い時刻を返す。使えなかったタイルは rest に入れる
     var now = Date.now(), old = now, rest = [];
@@ -4460,6 +4478,7 @@
 
     var gap = parseInt(el.apiiv.value, 10) * 60000;
     var memo = force === "memo", old = t;
+    if (memo) memoRead();
     if (memo) {                                  // 手動のみのときは20分まで使い回す
       var a1 = memoGet(ytc, gap || 1200000), a2 = memoGet(ytv, gap || 1200000);
       ytc = a1.rest; ytv = a2.rest; old = Math.min(a1.old, a2.old);
@@ -6461,7 +6480,7 @@
     if (rList === name) rList = "";
     if (cur) { items = []; el.src.value = ""; el.titlefilter.value = ""; el.find.value = ""; }
     fillPresets(cur ? "" : undefined); save();
-    if (cur) { estimate(); build(true); if (el.roster.hidden) openRoster(); }   // 見ていたリストが無くなるので「すべて」へ移る
+    if (cur) { estimate(); build(); if (el.roster.hidden) openRoster(); }   // 見ていたリストが無くなるので「すべて」へ移る
     if (el.roster.hidden) msg("ltrashed", name);
     else { rNote = F("ltrashed", name); paintRoster(); }
   }
@@ -6490,7 +6509,7 @@
     el.src.value = toText(items);
     fillPresets(name);
     if (asked) { el.err.textContent = ""; lastMsg = null; }
-    save(); estimate(); build(true);
+    save(); estimate(); build();
     if (!asked) msg("presetLoaded", name, items.length);   // 左の列から選んだときは、見れば分かるので書かない
   }
 
@@ -7429,7 +7448,7 @@
         });
         return vidIcons(vs.map(function (it) { return it.k; }));
       }, function () { bad = bad.concat(vs); }).then(function () { step(vs.length); });
-    }).then(function () { return bad; });
+    }).then(function () { memoSoon(); return bad; });
   }
   // 配信先そのものに問題がある時の説明。無ければ空文字。通信の失敗や割り当て超過は、URLの問題ではないので出さない
   function srcFault(it) {
@@ -8347,11 +8366,11 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
+    [208, ["YouTube の割り当ての消費を減らした。ページを開き直した時、「すべて」から戻った時、同期の変更が届いた時は、更新間隔の内に調べた結果を使い回す。すぐに調べ直すには ↻ を押す"], ["Uses less YouTube quota. After reopening the page, coming back from All or receiving synced changes, results newer than the API interval are reused. Press ↻ to check again at once"]],
     [207, ["「すべて」の ⋮ で、「このバージョンについて」を一番上に移した。一番下は「全てのデータを消す」になる", "登録がまだ無い時の画面に、使い方の説明を足した", "ホーム画面などに出る大きいアイコンの絵を替え、丸く切り抜かれても上と左の縁が見えるようにした", "画面の上に開く小窓は、どれも枠の外を押すと閉じる。「閉じる」「キャンセル」を押した時と同じ"], ["In the ⋮ menu of All, About this version is now at the top and Erase all data at the bottom", "The screen shown before anything is registered says how the tool is meant to be used", "The large icon used on home screens was redrawn so that its top and left edges stay visible in a round frame", "Every window that opens on top of the page closes when you press outside it, the same as Close or Cancel"]],
     [206, ["ダークの「すべて」で、色を決めていないカードにカーソルを乗せると、灰色で塗りつぶす"], ["In the dark theme, cards in All without a color of their own turn solid gray under the pointer"]],
     [205, ["左の列のスクロールバーを細くし、地に近い色にした。つまみは列の4分の1の長さで、上端から下端まで動く。あふれていない時は出ない"], ["The scroll bar of the sidebar is thin and closer to the background color. Its handle is a quarter of the column and runs from top to bottom. It is hidden when everything fits"]],
-    [204, ["背景画像が無い時、「タイルの透明度」を一番右にすると、カードの色が75%まで透ける（これまでは60%）。画像がある時は60%のまま"], ["Without a background image, Tile transparency at the far right now goes up to 75% (it was 60%). With an image it stays at 60%"]],
-    [203, ["「見た目」の「タイルの透明度」を、背景画像が無い時も使える。画像を外しても、つまみと値は残る。画像が無い時は、右へ動かすほど、カードの色が画面の地の色に近づく", "ダークでは、登録ごとの背景の色に、白でなく黒を60%混ぜてカードに出す"], ["Tile transparency in Appearance also works without a background image, and stays with its value when the image is removed. Without an image, cards fade into the color of the page", "In the dark theme, entry colors show on cards mixed with 60% black instead of white"]]
+    [204, ["背景画像が無い時、「タイルの透明度」を一番右にすると、カードの色が75%まで透ける（これまでは60%）。画像がある時は60%のまま"], ["Without a background image, Tile transparency at the far right now goes up to 75% (it was 60%). With an image it stays at 60%"]]
   ];
   var abState = "", OFFICIAL = location.hostname === "stream-tile.cokeraita.workers.dev";   // GitHub に上げると、そのまま替わるサイト
   function newsNew() { var o = verStore(); return !!VER && (+o.seen > 0 ? o.seen < VER : !!o.t); }
@@ -9770,12 +9789,12 @@
   document.getElementById("listapply").onclick = applyListText;
   Array.prototype.forEach.call(document.querySelectorAll(".paneclose"), function (b) { b.onclick = function () { rData = ""; paintRoster(); }; });
   document.getElementById("clearfail").onclick = function () {
-    failCache = {}; apiMemo = {}; save();
+    failCache = {}; memoClear(); save();
     dataMsg(T("clearedFail"));
     msgRaw(T("clearedFail") + (Date.now() < quotaUntil ? F("stillStopped", hhmm(quotaUntil)) : ""));
   };
   document.getElementById("clearcache").onclick = function () {
-    chCache = {}; vidCache = {}; failCache = {}; apiMemo = {}; save();
+    chCache = {}; vidCache = {}; failCache = {}; memoClear(); save();
     msg("clearedCache");
   };
   el.cols.onchange = function () { if (narrow.matches) colsN = el.cols.value; else colsW = el.cols.value; applyCols(); save(); };
@@ -9881,7 +9900,7 @@
     }
   } catch (e) {}
   document.documentElement.classList.remove("boot"); document.documentElement.style.background = "";
-  window.addEventListener("pagehide", function () { try { localStorage.setItem(KEY + "-paint", getComputedStyle(document.body).backgroundColor); } catch (e) {} });
+  window.addEventListener("pagehide", function () { if (memoT) memoWrite(); try { localStorage.setItem(KEY + "-paint", getComputedStyle(document.body).backgroundColor); } catch (e) {} });
   // 脚注はこのスクリプトより後ろにあるため、解析完了後にもう一度当てる
   document.addEventListener("DOMContentLoaded", function () { applyLang(); verInit(); synInit(); });
 })();

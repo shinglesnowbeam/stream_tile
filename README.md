@@ -203,6 +203,10 @@ pass costs `channels + ceil(channels × 3 ÷ 50) + ceil(videos ÷ 50)` units. Fo
 20-minute interval. **Display settings** shows the estimate for your setup. When
 the quota runs out, the page stops calling the API until the next reset. Twitch
 is not affected.
+Results are kept in the browser for the API interval (up to 20 minutes when it is
+set to manual) and reused when you reopen the page or switch lists. Press ↻ to
+check everything again. All devices using the same key share one quota, so choose
+a longer interval when you use several.
 If the key itself or its settings are refused, a separate message says what to fix.
 
 ## Export and import
