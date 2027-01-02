@@ -67,6 +67,8 @@ More detail is on the **Help** page in the sidebar.
 - Filter (by tag, list or text), sort, and switch between tile view and list view
   (on narrow screens such as phones, sorting and the view switch are in the ⋮ menu)
 - Sorted by name, scrolling fast shows the first letter in large type (from the reading)
+- A list opened in All (**⋮** on the list > **Organize this list**) shows the tags of that list in the band and on the
+  cards, where you can filter by them and edit them. Profile tags are shown when no list is open
 - Archive: put away lists you no longer use. Their entries and tags are kept, but they
   no longer appear in list pickers and filters
 - **Favorites**: click the star on an entry and it comes first in **All**, **Live now** and **Bench**. Your own
@@ -121,6 +123,8 @@ More detail is on the **Help** page in the sidebar.
 - Order: tiles show in groups, in the order of the tag band, and move to their group when
   you tag them. A tile with several tags goes with the one that comes first in the band.
   Drag to reorder tiles that have the same tags
+- Search by name, ID or tag. People found by name or ID are shown even while offline; people found only
+  by a tag follow **Hide offline**
 - Label shapes: profile tags are square, lists look like ruled paper, tags in a list
   look like torn tape
 - The counts, API usage and update time are at the top right. In a narrow window they
