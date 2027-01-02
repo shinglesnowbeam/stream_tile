@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-fwsRcLPARF0xPsTjG/6EuCwOi/Yhm8XyJ98lDp88BtU=';
+  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-2zmiu36RLltTRLKUDUSSoglbO3j9HiGOxxpViqcXZac=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -485,10 +485,10 @@
   .tagbar .altb.hint { background: #e03a3a; border-color: #ffd0d0; color: #fff; box-shadow: 0 0 8px 2px rgba(255,90,90,.75); }
   body.zap .tagbar .altb { display: none; }
   /* 同じ大きさでは Twitch の 400×300 に届かない時：Twitch を上に大きく、ほかを下に小さく */
-  body.mon :is(#wall, #monwall).mix { display: flex; flex-wrap: wrap; justify-content: center; align-content: safe center; }
-  body.mon :is(#wall, #monwall).mix::after { content: ""; order: 1; flex: 0 0 100%; height: 0; }
-  body.mon .mix > .tile.big { order: 2; flex: none; width: var(--mw); }
-  body.mon .mix > .tile.tw.big:not(.alt) { order: 0; width: var(--tw); }
+  body.mon :is(#wall, #monwall).mix { display: flex; flex-wrap: wrap; justify-content: space-evenly; align-items: center; padding: 0 6px; box-sizing: border-box; align-content: safe center; }
+  body.mon :is(#wall, #monwall).mix::after { content: ""; order: 100000; flex: 0 0 100%; height: 0; }
+  body.mon .mix > .tile.big { order: calc(100001 + var(--to, 0)) !important; flex: none; width: var(--mw); }
+  body.mon .mix > .tile.tw.big:not(.alt) { order: var(--to, 0) !important; width: var(--tw); }
   body.mon .mix > .tile.tw.big:not(.alt) .media { aspect-ratio: auto; height: 300px; }
   @media (any-pointer: coarse) { .tagbar .altb { position: relative; } .tagbar .altb::after { content: ""; position: absolute; inset: -6px -4px; } }
   .tile.tw:not(.alt) iframe { color-scheme: light; }      /* 暗い配色のままだと、読み込みが済むまで白い枠になる。明るい配色にすると透けて、下の静止画が見える */
@@ -2727,7 +2727,7 @@
     if (!y) return left < 0 ? null : { w: w, tw: w, c: c, c2: c, mix: true };
     var q = left > 0 ? monFit(y, W, left, bar, false) : null;
     if (!q || q.w < 200) return null;
-    var z = Math.min(q.w, w); return { w: z, tw: w, c: Math.min(y, Math.floor((W + G) / (z + G))), c2: c, mix: true };      // c は、折り返しで実際に横に並ぶ数
+    var z = Math.min(q.w, w); return { w: z, tw: w, c: Math.min(y, Math.floor((W - G) / (z + G))), c2: c, mix: true };      // c は、折り返しで実際に横に並ぶ数
   }
   function monPlan(t, y, W, H, bar) { return !t ? monFit(y, W, H, bar, false) : monFit(t + y, W, H, bar, true) || monMix(t, y, W, H, bar); }
   // 下の段には案を1つだけ出す。切り替えで済むなら、足りる最小の枚数を切り替えるボタン。hint = その対象
@@ -2875,7 +2875,7 @@
       pre.textContent = ""; pre.style.aspectRatio = W + " / " + H; pre.classList.toggle("bad", !p);
       if (p) {                                 // 並び方の小さな見取り図
         var G = 6, use = rows.filter(function (x) { return x.on; }), at = [], put = function (list, c, w, hh, top) {
-          list.forEach(function (x, i) { var k = Math.floor(i / c), m = p.mix ? Math.min(c, list.length - k * c) : c; at.push([x, (W - m * w - (m - 1) * G) / 2 + i % c * (w + G), top + k * (hh + bar + G), w, hh + bar]); });
+          list.forEach(function (x, i) { var k = Math.floor(i / c), m = p.mix ? Math.min(c, list.length - k * c) : c, g = p.mix ? (W - m * w) / (m + 1) : G; at.push([x, (W - m * w - (m - 1) * g) / 2 + i % c * (w + g), top + k * (hh + bar + G), w, hh + bar]); });
           return Math.ceil(list.length / c) * (hh + bar + G);
         }, tall = p.tall ? 300 : p.w * 9 / 16, y0 = 0;
         if (p.mix) { y0 = put(use.filter(function (x) { return x.use === "tw"; }), p.c2, p.tw, 300, 0); y0 += put(use.filter(function (x) { return x.use === "yt"; }), p.c, p.w, p.w * 9 / 16, y0); }
@@ -3276,7 +3276,7 @@
       var a = tagsTop(tkey(t)).map(function (n) { return rank[n]; }).filter(function (i) { return i >= 0; });      // 手で並べたタグがあれば、帯の順より先に見る
       return (a.length ? a : [ln.length]).map(function (i) { return String(i).padStart(6, "0"); }).join(" ");      // タグなしは末尾
     }) : [], all = of.slice().sort().filter(function (x, i, z) { return x !== z[i - 1]; });
-    ts.forEach(function (t, i) { t.style.order = on ? all.indexOf(of[i]) : ""; });
+    ts.forEach(function (t, i) { var n = on ? all.indexOf(of[i]) : ""; t.style.order = n; t.style.setProperty("--to", n); });      // --to は、鑑賞モードで Twitch と YouTube の段を分ける時に使う
   }
   function bandUi() { el.sorttag.hidden = byBand.checked; el.unsort.hidden = byBand.checked || !preSort; }      // まとめている間は、1回だけ並べ替えるボタンは要らない
   byBand.onchange = function () { bandUi(); orderTiles(); save(); };
