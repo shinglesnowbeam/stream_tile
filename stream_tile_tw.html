@@ -44,7 +44,7 @@
                 Twitchも配信中のYouTubeも、ここで配信映像が新しくなる
   オフラインを隠す   配信していないタイルを消す
   画像比較で判定     Twitchの「配信していません」画像を見分けてオフライン扱いにする
-  タイトル条件       YouTubeの配信タイトルで絞り込む
+  タイトル条件       配信タイトルで絞り込む。Twitchは、ログインしている時だけ効く
                      例: VCR STORY -切り抜き
                      空白区切りでいずれかを含めば通過。先頭に - を付けた語は除外
   API更新間隔   YouTubeの配信状況を問い合わせる間隔。消費はここで決まる
@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-WqJBu945E3otPZOz8Ondz0trc89Qg59s3e6zMyeR6vg=';
+  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-KoArjiSteX4O+FRCpTony4pU2KIK3ge37eBJGPgmfQM=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -501,6 +501,11 @@
   .media:has(> iframe.warm)::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; height: 40%; max-height: 64px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
           background: linear-gradient(#fff, #fff) 35% 50% / 13% 44% no-repeat, linear-gradient(#fff, #fff) 65% 50% / 13% 44% no-repeat, rgba(0, 0, 0, .62); }
   .tile.pin { outline: 2px solid #6b6be0; outline-offset: -2px; }
+  /* Twitch の題名。YouTube のプレイヤーが静止画の上に出すものに合わせる。あちらは幅800pxの画面を縮めていて（stillFit）、題名は20px。同じ割合で縮める。プレイヤーがある間と、狭いタイルでは出さない */
+  .media[data-tt] { container-type: inline-size; }
+  .media[data-tt]:not(:has(> iframe))::before { content: attr(data-tt); position: absolute; z-index: 1; left: 0; right: 0; top: 0; --u: min(1px, .125cqw); padding: calc(7 * var(--u)) calc(29 * var(--u)) calc(30 * var(--u)); pointer-events: none;
+          font-size: calc(20 * var(--u)); font-weight: 700; line-height: 1.5; color: #fff; text-shadow: 0 0 2px rgba(0, 0, 0, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: linear-gradient(rgba(0, 0, 0, .7), transparent); }
+  :is(.tile.off, #wall.nar > .tile) .media[data-tt]:not(:has(> iframe))::before { display: none; }
   .tile[data-p="tw"] .pinbtn { display: none; }   /* Twitchは埋め込まないので出さない */
   .tile .pinbtn { position: absolute; right: 2px; bottom: 2px; width: 20px; height: 20px;
           padding: 0; line-height: 18px; text-align: center; opacity: 0; z-index: 3;
@@ -4874,11 +4879,13 @@
     var cmp = el.detect.checked && !noCors.tw && !refHash;       // 見本の画像が無い間は、全部そろってから比べる
 
     tiles.forEach(function (tile) {
-      var off = false, why = "", ti = tile.dataset.p === "tw" ? twOf(tile.dataset.id) : null;
+      var off = false, why = "", ti = tile.dataset.p === "tw" ? twOf(tile.dataset.id) : null, md = tile.querySelector(".media");
+      if (ti && ti.live && ti.title) md.dataset.tt = ti.title; else if (md) delete md.dataset.tt;      // 静止画の上に出す題名
+      if (ti && ti.live && !titleOK(ti.title)) tile.dataset.tf = 1; else delete tile.dataset.tf;      // タイトル条件で外した分。件数は status で足す
       if (!ti && tile.dataset.off0 === undefined &&        // まだ判断の材料が無い
           (tile.dataset.err === undefined || (tile.dataset.ask && tile.dataset.ytlive === undefined) ||
            (tile.dataset.p === "tw" && cmp && !allIn))) return;
-      if (ti) { off = !ti.live; why = off ? T("noStream") : ti.title; }      // ログインしている間は、画像より Twitch の返事を使う
+      if (ti) { off = !ti.live || !titleOK(ti.title); why = !ti.live ? T("noStream") : (off ? T("filteredOut") + " / " : "") + ti.title; }      // ログインしている間は、画像より Twitch の返事を使う
       else if (tile.dataset.p === "yt" && tile.dataset.ytlive === "0") {
         off = true; why = T("noStream");        // 配信が終わった動画
       }
@@ -4962,10 +4969,10 @@
     var unk = el.wall.querySelectorAll('.tile.off[data-unk="1"]:not([data-second="1"])').length, offn = el.wall.querySelectorAll(".tile.off").length - unk;
     var ng = [];
     if (noCors.tw) ng.push("twitch");
-    var wn = el.wall.querySelectorAll(".tile.wait").length;
+    var wn = el.wall.querySelectorAll(".tile.wait").length, twf = el.wall.querySelectorAll(".tile[data-tf]").length;
     el.status.textContent = F("stMain", items.length, offn) +
       (unk ? F("stUnk", unk) : "") + (wn ? F("stWait", wn) : "") +
-      (filtered ? F("stFiltered", filtered) : "") +
+      (filtered + twf ? F("stFiltered", filtered + twf) : "") +
       (Object.keys(hidden).length ? F("stHidden", Object.keys(hidden).length) : "") +
       (units ? F("stUnits", units) : "") +
       (ng.length ? F("stNoHash", ng.join(",")) : "") +
@@ -8721,7 +8728,7 @@
       "<h3>YouTube APIキーで出来ること、出来ないこと</h3>",
       "<p>Twitch のサムネイルは APIキーがなくても出る。キーが関わるのは YouTube だけとなっている。</p>",
       "<div class=\"tw\"><table><thead><tr><th></th><th>キーなし</th><th>キーあり</th></tr></thead><tbody><tr><th>Twitch のサムネイルと、配信中かどうか</th><td><span class=\"y\">○</span>出る</td><td><span class=\"y\">○</span>出る</td></tr><tr><th>YouTube の動画 URL</th><td><span class=\"m\">△</span>サムネイルだけ出る</td><td><span class=\"y\">○</span>名前とアイコンも出る</td></tr><tr><th>YouTube のチャンネル（@ハンドル、UC…）</th><td><span class=\"n\">×</span>出ない</td><td><span class=\"y\">○</span>配信中の動画を探して出す</td></tr><tr><th>YouTube のタイトル条件</th><td><span class=\"n\">×</span>効かない</td><td><span class=\"y\">○</span>効く。例 <code>VCR STORY -切り抜き</code></td></tr></tbody></table></div>",
-      "<p>キーがあっても出来ないこと</p><ul><li>配信開始の即時の反映。調べるのは「API更新間隔」ごとになる</li><li>Twitch の配信タイトルでの絞り込み</li><li>非公開の動画の取得。APIキーで読めるのは公開された情報だけになる</li><li>上限を超えた利用。1日10,000ユニットまでで、超えると次の17時（日本時間）まで YouTube の取得が止まる。使う量の見積もりは「表示の設定」に出る</li></ul>",
+      "<p>キーがあっても出来ないこと</p><ul><li>配信開始の即時の反映。調べるのは「API更新間隔」ごとになる</li><li>Twitch の配信タイトルでの絞り込み（Twitch にログインすると効く）</li><li>非公開の動画の取得。APIキーで読めるのは公開された情報だけになる</li><li>上限を超えた利用。1日10,000ユニットまでで、超えると次の17時（日本時間）まで YouTube の取得が止まる。使う量の見積もりは「表示の設定」に出る</li></ul>",
       "<h3>APIキーの取り方</h3>",
       "<ol><li><a href=\"https://console.cloud.google.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Google Cloud コンソール</a>に Google アカウントでログインし、プロジェクトを作る</li>",
       "<li>「APIとサービス」の「ライブラリ」で <code>YouTube Data API v3</code> を探し、「有効にする」を押す</li>",
@@ -8771,7 +8778,7 @@
       "<h3>What the YouTube API key does and does not do</h3>",
       "<p>Twitch thumbnails work without a key. The key only matters for YouTube.</p>",
       "<div class=\"tw\"><table><thead><tr><th></th><th>Without a key</th><th>With a key</th></tr></thead><tbody><tr><th>Twitch thumbnails and live status</th><td><span class=\"y\">○</span>Shown</td><td><span class=\"y\">○</span>Shown</td></tr><tr><th>YouTube video URLs</th><td><span class=\"m\">△</span>Thumbnail only</td><td><span class=\"y\">○</span>Name and icon too</td></tr><tr><th>YouTube channels (@handle, UC…)</th><td><span class=\"n\">×</span>Not shown</td><td><span class=\"y\">○</span>Finds and shows the live video</td></tr><tr><th>YouTube title filter</th><td><span class=\"n\">×</span>No effect</td><td><span class=\"y\">○</span>Works, e.g. <code>VCR STORY -clip</code></td></tr></tbody></table></div>",
-      "<p>Even with a key, these are not possible:</p><ul><li>Instant updates when a stream starts. Checks run at the API interval you set</li><li>Filtering Twitch by stream title</li><li>Private videos. An API key can only read public information</li><li>Going over the limit of 10,000 units a day. YouTube lookups then stop until the next 08:00 UTC. An estimate of your use is shown in Display settings</li></ul>",
+      "<p>Even with a key, these are not possible:</p><ul><li>Instant updates when a stream starts. Checks run at the API interval you set</li><li>Filtering Twitch by stream title (it works after logging in with Twitch)</li><li>Private videos. An API key can only read public information</li><li>Going over the limit of 10,000 units a day. YouTube lookups then stop until the next 08:00 UTC. An estimate of your use is shown in Display settings</li></ul>",
       "<h3>Getting an API key</h3>",
       "<ol><li>Sign in to the <a href=\"https://console.cloud.google.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Google Cloud console</a> and create a project</li>",
       "<li>Under APIs &amp; Services, open Library, find <code>YouTube Data API v3</code> and enable it</li>",
@@ -8906,7 +8913,7 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
-    [216, ["Twitch にログインすると、Twitch の配信の題名もわかるようにした。題名は「配信中」のカードに出る。「表示の設定」の「Twitch client ID」に、自分で登録したアプリの ID を入れて使う。題名にキャラ名があれば、そのキャラを配信タイルに出す。ログインの情報はこのブラウザだけに置き、同期ファイルにもエクスポートにも入れない"], ["Logging in with Twitch makes the titles of Twitch streams known; they show on the cards of Live. Enter the ID of your own registered app under Twitch client ID in the display settings. A title that names a character puts that character on the tile. The login stays in this browser and is never put in the sync file or an export"]],
+    [216, ["Twitch にログインすると、Twitch の配信の題名もわかるようにした。題名は配信タイルの静止画の上と「配信中」のカードに出る。「表示の設定」の「Twitch client ID」に、自分で登録したアプリの ID を入れて使う。「タイトル条件」は Twitch にも効く。題名にキャラ名があれば、そのキャラを配信タイルに出す。ログインの情報はこのブラウザだけに置き、同期ファイルにもエクスポートにも入れない"], ["Logging in with Twitch makes the titles of Twitch streams known; they show over the stills of the stream tiles and on the cards of Live. Enter the ID of your own registered app under Twitch client ID in the display settings. The title filter then works on Twitch too. A title that names a character puts that character on the tile. The login stays in this browser and is never put in the sync file or an export"]],
     [215, ["リストの中だけで、1人を複数のキャラに分けられるようにした。登録のページの「＋ キャラ」で名前を入れ、タグをキャラごとに付ける。★が1番のキャラで、ドラッグでも順位を替えられる。1番のキャラ名とその先頭のタグがリストのカードに、1番のキャラが配信タイルに出る。⋮ でも切り替えられる。YouTube は題名にキャラ名があれば自動で選ぶ"], ["Within a list, one person can be split into several characters. Press + Character on the entry's page, then tag each character. ★ marks the first character, and dragging changes the order too. The list's cards show the first character with its first tag, and the stream tile shows the first character; ⋮ on the tile switches it. On YouTube, a character named in the title is picked by itself"]],
     [214, ["「すべて」でリストを開いた画面のカードに、リストのタグを帯と同じ形と色で出すようにした"], ["Cards of a list opened in All now show its tags in the same shape and color as the band"]],
     [213, ["「すべて」でリストを開いた画面に、そのリストのタグを出すようにした。絞り込み、編集、並べ替えもこの画面でできる。プロフィール用のタグは、リストを開いていない時に出る", "配信タイルの検索でタグに当たったタイルは、「オフラインを隠す」に従うようにした。名前や ID で探した人は、これまで通りオフラインでも出る"], ["A list opened in All now shows the tags of that list, and you can filter by them, edit and reorder them there. Profile tags are shown when no list is open", "Searching the stream tiles by a tag now follows Hide offline. People found by name or ID are still shown while offline"]],
@@ -10395,7 +10402,7 @@
     keyState(); save();
     if (el.apikey.value) { checkKey(); refresh(true); }
   };
-  el.titlefilter.oninput = function () { ytcMark(); keepList(); save(); };
+  el.titlefilter.oninput = function () { ytcMark(); evalSoon(); keepList(); save(); };
   el.lang.onchange = function () { setLang(); paintWallTags(); save(); };
   el.colltoggle.onclick = function (e) {
     e.stopPropagation();
