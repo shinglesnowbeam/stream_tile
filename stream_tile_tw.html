@@ -175,7 +175,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-q4AEQsw8qiUzq3dtNfd+dqNYlMjhyBk88EljEc5kt58=';
+  script-src 'sha256-UO3yz7pC7ujF6/vyRdtAdLIEMpjzMOLkX9tNx+g6Ia4=' 'sha256-WqJBu945E3otPZOz8Ondz0trc89Qg59s3e6zMyeR6vg=';
   style-src 'unsafe-inline';
   img-src data: https://static-cdn.jtvnw.net https://i.ytimg.com https://yt3.ggpht.com
           https://yt3.googleusercontent.com data: blob:;
@@ -389,7 +389,6 @@
   #wall { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 6px; padding: 6px; }
   .tile { position: relative; background: #000; border: 1px solid var(--line);
           border-radius: 4px; }
-  .vw { position: absolute; right: 4px; bottom: 4px; z-index: 1; padding: 0 5px; border-radius: 3px; background: rgba(0, 0, 0, .72); color: #fff; font-size: 11px; line-height: 17px; pointer-events: none; } .tile[data-mode] .vw, .tile.off .vw { display: none; }      /* 視聴者数。プレイヤーには重ねない */
   .media { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
           border-radius: 3px 3px 0 0; }
   .tagbar { position: relative; display: flex; align-items: center; gap: 4px;
@@ -1150,8 +1149,8 @@
   #roster .rrow .tapes { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 2px 4px; max-height: 38px; flex: none; }      /* 2段まで。全部は title で見せる */
   #roster .rper { font-size: 11px; line-height: 1.2; font-weight: 400; color: var(--rsub); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #roster .c-nm > .rper { margin-left: 8px; }
   /* 本人の名前の下に、キャラ名をタグと同じ形で並べる。頭の中抜きの人型が、キャラ名のしるし（2027-01-02 21:52） */
-  #roster .rchl { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: 100%; min-width: 0; margin-top: 2px; }
-  #roster .rchl > .rchn { box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; text-align: center; font-size: 11px; line-height: 16px; height: auto; white-space: normal; padding: 1px 4px; } #roster .rchn.dim { opacity: .4; }
+  #roster .rchl { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 4px; width: 100%; min-width: 0; margin-top: 2px; }
+  #roster .rchl > .rchn { box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; text-align: center; font-size: 11px; line-height: 16px; height: auto; white-space: normal; padding: 1px 4px; }
   #roster .rchn::before, #roster .rchar .evname::before, .tagmenu .cmdc .nm::before { content: ""; display: inline-block; width: 1.1em; height: 1.1em; margin-right: 2px; vertical-align: -.18em; background: currentColor; -webkit-mask: var(--hito) center / contain no-repeat; mask: var(--hito) center / contain no-repeat; }
   :root { --hito: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='7.5' r='4.4'/%3E%3Cpath d='M3.5 21c0-5 3.6-7.2 8.5-7.2s8.5 2.2 8.5 7.2z'/%3E%3C/svg%3E"); }
   .tagmenu .cmdc { justify-content: center; } .tagmenu .cmdc + .dditem:not(.cmdc) { border-top: 1px solid var(--rline, #444); }
@@ -1237,18 +1236,19 @@
   #roster .rchars { display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr); row-gap: 10px; margin: 8px 0 0 16px; --ln: 1px solid color-mix(in srgb, var(--rsub) 75%, transparent); }
   #roster .rchead { position: relative; grid-column: 1; display: flex; align-items: center; align-self: start; min-height: 32px; min-width: 0; height: 100%; align-items: flex-start; padding: 2px 0 0 24px; box-sizing: border-box; }
   #roster .rchead::before { content: ""; position: absolute; left: 0; top: -10px; width: 18px; height: 26px; border-left: var(--ln); border-bottom: var(--ln); border-bottom-left-radius: 6px; }
-  #roster .rchead:not(:last-child)::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: var(--ln); }
-  #roster .rchars > .rltag { position: relative; margin: 0; min-height: 32px; padding-left: 26px; }
-  #roster .rchars > .rltag::before { content: ""; position: absolute; left: 4px; top: 16px; width: 18px; border-top: var(--ln); }
+  #roster .rcg { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
+  #roster .rcg > .rchead::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: var(--ln); }
+  #roster .rcg > .rltag { position: relative; margin: 0; min-height: 32px; padding-left: 26px; }
+  #roster .rcg > .rltag::before { content: ""; position: absolute; left: 4px; top: 16px; width: 18px; border-top: var(--ln); }
   #roster .rchars .ln { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); }
   @media (max-width: 760px) {
     #roster .rchars { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
     #roster .rchead { height: auto; padding-top: 6px; min-height: 40px; } #roster .rchead::before { top: 0; height: 20px; }
-    #roster .rchars > .rltag { padding: 2px 0 6px 58px; min-height: 0; }
-    #roster .rchars > .rltag::before { left: 38px; top: -6px; width: 14px; height: 22px; border-top: 0; border-left: var(--ln); border-bottom: var(--ln); border-bottom-left-radius: 6px; }
-    #roster .rchars > .rltag::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: var(--ln); }
+    #roster .rcg > .rltag { padding: 2px 0 6px 58px; min-height: 0; }
+    #roster .rcg > .rltag::before { left: 38px; top: -6px; width: 14px; height: 22px; border-top: 0; border-left: var(--ln); border-bottom: var(--ln); border-bottom-left-radius: 6px; }
+    #roster .rcg > .rltag::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: var(--ln); }
   }
-  #roster .rchar { --z: 4px; font-weight: 600; max-width: 100%; min-width: 0; } #roster .rchar .evname { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #roster .rchar input { margin: 0 2px 0 0; } #roster .rchar .x { flex: none; }
+  #roster .rchar { --z: 4px; font-weight: 600; max-width: 100%; min-width: 0; } #roster .rchar .evname { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #roster .rcg > .rchead > .rchar, #roster .rchip.rtag[data-tag] { touch-action: pan-y; user-select: none; } #roster .rchar .rank.plain { opacity: .45; } #roster .rcg.moving, #roster .rchip.rtag.moving { opacity: .55; } #roster .rchar .x { flex: none; }
   #roster .rcharadd { border-style: dashed; }
   #roster .rtree > .rchips:last-child { grid-column: 1 / -1; }
   #roster .rnode > .rltag .ln { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); }      /* リストの名前はすぐ上にあるので、読み上げ用にだけ残す */
@@ -1617,8 +1617,8 @@
       pinOn: "再生する", pinOff: "再生を止める",
       apiKey: "YouTube APIキー",
       apiKeyAsk: "YouTube Data API v3 のキーを貼る。空にすると無効になる",
-      twId: "Twitch client ID", twIdTip: "クリックで ID を入力。Twitch の配信の題名と視聴者数を出すために使う。緑はログイン中", twIdAsk: "Twitch の開発者画面で登録したアプリの client ID を貼る。空にすると無効になる。\nアプリの種類は Public、戻り先（OAuth Redirect URL）は次の通り：\n{0}", twIdBad: "client ID の形ではない",
-      twIn: "Twitch でログイン", twOut: "Twitch からログアウト", twNo: "Twitch のログインを完了できなかった（{0}）", twEnd: "Twitch のログインが切れた。もう一度ログインすると続けられる", twV: "{0}人", twVt: "視聴者数 {0}人",
+      twId: "Twitch client ID", twIdTip: "クリックで ID を入力。Twitch の配信の題名を知るために使う。緑はログイン中", twIdAsk: "Twitch の開発者画面で登録したアプリの client ID を貼る。空にすると無効になる。\nアプリの種類は Public、戻り先（OAuth Redirect URL）は次の通り：\n{0}", twIdBad: "client ID の形ではない",
+      twIn: "Twitch でログイン", twOut: "Twitch からログアウト", twNo: "Twitch のログインを完了できなかった（{0}）", twEnd: "Twitch のログインが切れた。もう一度ログインすると続けられる",
       apiKeyTip: "クリックでキーを入力。緑は通信に成功した状態、レンガ色は未入力か失敗",
       titleFilter: "タイトル条件", titlePh: "例: VCR STORY -切り抜き",
       apiIv: "API更新間隔", ivManual: "手動のみ",
@@ -1653,7 +1653,7 @@
       nameLabel: "名前", srcLabel: "配信先", srcAddPh: "URL・@ハンドル・チャンネルID・Twitch IDを入力してEnter",
       srcNote: "追加した配信先は、この登録が入っている全リストにも入る。ダブルクリックで直した時は、リストとタグもそのまま引き継ぐ", srcDelTip: "この配信先を外す（全リストからも外す）", srcEditTip: "ダブルクリックで直接変える（Enterで確定、Escで戻す）", srcJunk: "名前に使えない文字「{0}」が入っている。余分な部分を消す", srcNoId: "このIDのチャンネルが見つからない。削除されたか、IDが違う", srcNoVid: "この動画は見られない。非公開か、削除されている",
       srcMoved: "{0} は別の登録に付いていたため、こちらへ移した",
-      evLabel: "入っているリストとタグ", partOnly: "{0}だけ", partSome: "一部だけ", ltagPickL: "リストのタグ…", ltagPickT: "タグを選ぶ…", ltagOnDone: "「{0}」を{1}件に付けた", ltagOffDone: "「{0}」を{1}件から外した", charAdd: "\uff0b キャラ", charAddTip: "このリストの中だけで、1人を複数のキャラに分ける", charAsk: "このリストでのキャラ名", charAsk1: "このリストでのキャラ名（今付いているタグは、このキャラのものになる）", charOnTip: "配信タイルに出すキャラ（YouTube の題名にキャラ名があれば、そのキャラが先に出る）", charRenTip: "押すとキャラ名を変える", charDelTip: "このキャラとそのタグを消す", charDelTip1: "キャラを消す（タグは残る）", charDelDone: "キャラ「{0}」を消した", charRenDone: "キャラ「{0}」を「{1}」に変えた", charAll: "全キャラ", charOf: "{0}（{1}）", ltagAdd: "\uff0b タグ", ltagOff: "このリストでのタグを外す", evAdd: "\uff0b リスト", evNew: "\uff0b 新しいリスト", evNone: "どのリストにも入っていない",
+      evLabel: "入っているリストとタグ", partOnly: "{0}だけ", partSome: "一部だけ", ltagPickL: "リストのタグ…", ltagPickT: "タグを選ぶ…", ltagOnDone: "「{0}」を{1}件に付けた", ltagOffDone: "「{0}」を{1}件から外した", charAdd: "\uff0b キャラ", charAddTip: "このリストの中だけで、1人を複数のキャラに分ける", charAsk: "このリストでのキャラ名", charAsk1: "このリストでのキャラ名（今付いているタグは、このキャラのものになる）", charUp: "押すと1番にする。ドラッグでも順位を替えられる", charOnTip: "1番のキャラ。配信タイルとカードに出る（配信の題名にほかのキャラ名があれば、タイルにはそのキャラが出る）", charRenTip: "押すとキャラ名を変える", charDelTip: "このキャラとそのタグを消す", charDelTip1: "キャラを消す（タグは残る）", charDelDone: "キャラ「{0}」を消した", charRenDone: "キャラ「{0}」を「{1}」に変えた", charAll: "全キャラ", charOf: "{0}（{1}）", ltagAdd: "\uff0b タグ", ltagOff: "このリストでのタグを外す", evAdd: "\uff0b リスト", evNew: "\uff0b 新しいリスト", evNone: "どのリストにも入っていない",
       evDelTip: "このリストから外す", evNewAsk: "新しいリストの名前を入力",
       iconSet: "画像を変更", iconTip: "クリックで選ぶ／画像をドロップ／Ctrl+V で貼り付け", iconClr: "画像を削除",
       askShow: "押すと、配信中だけを画面つきで並べる", askHide: "押すと、元の一覧に戻る", askFresh: "調べてから10分たっていない", askNone: "この条件で配信中の登録はない",
@@ -1749,8 +1749,8 @@
       pinOn: "Keep playing", pinOff: "Stop playing",
       apiKey: "YouTube API key",
       apiKeyAsk: "Paste your YouTube Data API v3 key. Empty disables it.",
-      twId: "Twitch client ID", twIdTip: "Click to enter the ID. Used to show titles and viewer counts of Twitch streams. Green means logged in", twIdAsk: "Paste the client ID of the app you registered in the Twitch developer console. Empty disables it.\nClient type: Public. OAuth Redirect URL:\n{0}", twIdBad: "This does not look like a client ID",
-      twIn: "Log in with Twitch", twOut: "Log out of Twitch", twNo: "Could not finish the Twitch login ({0})", twEnd: "The Twitch login has expired. Log in again to continue", twV: "{0}", twVt: "{0} viewers",
+      twId: "Twitch client ID", twIdTip: "Click to enter the ID. Used to read the titles of Twitch streams. Green means logged in", twIdAsk: "Paste the client ID of the app you registered in the Twitch developer console. Empty disables it.\nClient type: Public. OAuth Redirect URL:\n{0}", twIdBad: "This does not look like a client ID",
+      twIn: "Log in with Twitch", twOut: "Log out of Twitch", twNo: "Could not finish the Twitch login ({0})", twEnd: "The Twitch login has expired. Log in again to continue",
       apiKeyTip: "Click to enter the key. Green means a call succeeded; brick means empty or failed.",
       titleFilter: "Title filter", titlePh: "e.g. VCR STORY -clips",
       apiIv: "API interval", ivManual: "manual",
@@ -1785,7 +1785,7 @@
       nameLabel: "Name", srcLabel: "Channels", srcAddPh: "Paste a URL, @handle, channel ID or Twitch ID and press Enter",
       srcNote: "A channel added here is also added to every list this entry is in. Double-click a channel to edit it; its lists and tags are kept", srcDelTip: "Remove this channel (also from every list)", srcEditTip: "Double-click to edit (Enter to save, Esc to cancel)", srcJunk: "The name contains “{0}”, which is not allowed. Remove the extra part", srcNoId: "No channel with this ID. It was deleted or the ID is wrong", srcNoVid: "This video is private or deleted",
       srcMoved: "{0} belonged to someone else and was moved here",
-      evLabel: "Lists and tags in them", partOnly: "{0} only", partSome: "some only", ltagPickL: "Tag in list\u2026", ltagPickT: "Choose a tag\u2026", ltagOnDone: "Added “{0}” to {1}", ltagOffDone: "Removed “{0}” from {1}", charAdd: "+ Character", charAddTip: "Split one person into several characters, in this list only", charAsk: "Character name in this list", charAsk1: "Character name in this list (the tags put on so far go to this character)", charOnTip: "Character shown on the stream tile (one named in the YouTube title comes first)", charRenTip: "Click to rename the character", charDelTip: "Delete this character and its tags", charDelTip1: "Delete the character (tags are kept)", charDelDone: "Deleted character “{0}”", charRenDone: "Renamed character “{0}” to “{1}”", charAll: "All characters", charOf: "{0} ({1})", ltagAdd: "+ Tag", ltagOff: "Remove this tag in this list", evAdd: "+ List", evNew: "+ New list", evNone: "Not in any list",
+      evLabel: "Lists and tags in them", partOnly: "{0} only", partSome: "some only", ltagPickL: "Tag in list\u2026", ltagPickT: "Choose a tag\u2026", ltagOnDone: "Added “{0}” to {1}", ltagOffDone: "Removed “{0}” from {1}", charAdd: "+ Character", charAddTip: "Split one person into several characters, in this list only", charAsk: "Character name in this list", charAsk1: "Character name in this list (the tags put on so far go to this character)", charUp: "Click to put first. Dragging changes the order too", charOnTip: "First character: shown on the stream tile and the card (the tile shows another one when the stream title names it)", charRenTip: "Click to rename the character", charDelTip: "Delete this character and its tags", charDelTip1: "Delete the character (tags are kept)", charDelDone: "Deleted character “{0}”", charRenDone: "Renamed character “{0}” to “{1}”", charAll: "All characters", charOf: "{0} ({1})", ltagAdd: "+ Tag", ltagOff: "Remove this tag in this list", evAdd: "+ List", evNew: "+ New list", evNone: "Not in any list",
       evDelTip: "Remove from this list", evNewAsk: "Name for the new list",
       iconSet: "Change", iconTip: "Click to choose, drop an image, or paste with Ctrl+V", iconClr: "Remove image",
       askShow: "Show only the live ones with their screens", askHide: "Back to the full view", askFresh: "Checked less than 10 minutes ago", askNone: "Nothing matching is live",
@@ -3065,7 +3065,27 @@
   function own(o, k) { return !!o && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k); }
   function charsAt(sc, k) { var o = own(sc.chars, k) ? sc.chars[k] : null; return o && typeof o === "object" && Object.keys(o).length ? o : null; }
   function charT(o, n) { return own(o, n) && o[n] && Array.isArray(o[n].t) ? o[n].t : []; }
-  function charNow(sc, k) { var o = charsAt(sc, k); return !o ? "" : own(sc.main, k) && own(o, sc.main[k]) ? sc.main[k] : Object.keys(o)[0]; }
+  function charNow(sc, k) { return charList(sc, k)[0] || ""; }
+  function charList(sc, k) {                   // 順位の順。1番は main、2番目からは r（並べ替えた時だけ付く番号）、無ければ足した順
+    var o = charsAt(sc, k), ns = o ? Object.keys(o) : [], mn = own(sc.main, k) ? sc.main[k] : "", at = function (n) { return n === mn ? 0 : o[n] && o[n].r > 0 ? o[n].r : 99; };
+    return ns.map(function (n, i) { return [n, i]; }).sort(function (a, b) { return at(a[0]) - at(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; });
+  }
+  function charSet(o, n, t, r) { r = +r || own(o, n) && o[n] && +o[n].r || 0; o[n] = r > 0 ? { on: 1, r: Math.min(99, Math.floor(r)), t: t } : { on: 1, t: t }; }
+  function charOrd(sc, ks, ns) {               // ns の順に順位を付ける。ns に無いキャラは、その後ろに今の順で続く
+    ks.forEach(function (k) {
+      var o = charsAt(sc, k), l = charList(sc, k); if (!o) return;
+      l = ns.filter(function (n) { return own(o, n); }).concat(l.filter(function (n) { return ns.indexOf(n) < 0; }));
+      l.forEach(function (n, i) { charSet(o, n, charT(o, n), i + 1); });
+      sc.main = sc.main || {}; sc.main[k] = l[0];
+    });
+  }
+  function tagOrd(sc, ks, now) {               // 手で並べたタグの順。now に無い分（ほかのキャラのタグなど）は、今の順で後ろに続ける
+    ks.forEach(function (k) {
+      var has = sc.map[k] || [], a = now.filter(function (t) { return has.indexOf(t) >= 0; });
+      a = a.concat([].concat(topRaw(sc, k) || []).filter(function (t) { return a.indexOf(t) < 0; }));
+      if (a.length) topPut(sc, k, a);
+    });
+  }
   function charHas(o, t) { return Object.keys(o).some(function (n) { return charT(o, n).indexOf(t) >= 0; }); }
   function charTags(sc, k, n) {                // そのキャラのタグ（全キャラのものを含む）。n が空なら全部
     var a = sc.map[k] || [], o = charsAt(sc, k);
@@ -3078,7 +3098,7 @@
     if (!own(sc.chars, k)) sc.chars[k] = {};
     var t = charT(sc.chars[k], n).slice();
     ts.forEach(function (x) { if (typeof x === "string" && (sc.map[k] || []).indexOf(x) >= 0 && t.indexOf(x) < 0) t.push(x); });
-    sc.chars[k][n] = { on: 1, t: t };
+    charSet(sc.chars[k], n, t);
     return n;
   }
   var charHand = bare(), charWas = "";
@@ -3109,12 +3129,12 @@
       if (!Object.keys(sc[f]).length) delete sc[f];
     });
   }
-  function charOut(sc, k, t) { var o = charsAt(sc, k); if (o) Object.keys(o).forEach(function (n) { o[n] = { on: 1, t: charT(o, n).filter(function (x) { return x !== t; }) }; }); }      // タグを全キャラから外す
+  function charOut(sc, k, t) { var o = charsAt(sc, k); if (o) Object.keys(o).forEach(function (n) { charSet(o, n, charT(o, n).filter(function (x) { return x !== t; })); }); }      // タグを全キャラから外す
   function charTag(sc, ks, n, t, on) {         // キャラ n にタグを付ける・外す。ほかのキャラに付いている分は残す
     ks.forEach(function (k) {
       var o = charsAt(sc, k); if (!o || !own(o, n)) return;
       if (on) { if ((sc.map[k] || []).indexOf(t) < 0) sc.map[k] = (sc.map[k] || []).concat([t]); charPut(sc, k, n, [t]); return; }
-      o[n] = { on: 1, t: charT(o, n).filter(function (x) { return x !== t; }) };
+      charSet(o, n, charT(o, n).filter(function (x) { return x !== t; }));
       if (charHas(o, t)) return;
       topDrop(sc, k, t); var a = (sc.map[k] || []).filter(function (x) { return x !== t; }); if (a.length) sc.map[k] = a; else delete sc.map[k];
     });
@@ -3127,16 +3147,16 @@
     charTidy(sc);
   }
   function charRen(sc, ks, a, b) {
-    ks.forEach(function (k) { var o = charsAt(sc, k); if (!o || !own(o, a)) return; var c = {}, mn = charNow(sc, k); Object.keys(o).forEach(function (n) { var z = n === a ? b : n; c[z] = { on: 1, t: charT(o, n).concat(own(c, z) ? charT(c, z) : []).filter(function (x, i, l) { return l.indexOf(x) === i; }) }; }); sc.chars[k] = c; sc.main = sc.main || {}; sc.main[k] = mn === a ? b : mn; });
+    ks.forEach(function (k) { var o = charsAt(sc, k); if (!o || !own(o, a)) return; var c = {}, mn = charNow(sc, k); Object.keys(o).forEach(function (n) { var z = n === a ? b : n; charSet(c, z, charT(o, n).concat(own(c, z) ? charT(c, z) : []).filter(function (x, i, l) { return l.indexOf(x) === i; }), o[n] && o[n].r); }); sc.chars[k] = c; sc.main = sc.main || {}; sc.main[k] = mn === a ? b : mn; });
   }
-  function charMain(sc, ks, n) { ks.forEach(function (k) { var o = charsAt(sc, k); if (o && own(o, n)) { sc.main = sc.main || {}; sc.main[k] = n; } }); }
+  function charMain(sc, ks, n) { charOrd(sc, ks, [n]); }
   function takeChars(sc, v, ok, to) {          // v のキャラを検査して sc に足す。sc.map を作った後に呼ぶ。to は配信先の付け替え
     var m = v && v.chars;
     if (!m || typeof m !== "object") return;
     Object.keys(m).forEach(function (k) {
       if (!ok(k) || !m[k] || typeof m[k] !== "object" || Array.isArray(m[k])) return;
       var q = to ? to(k) : k, mn = own(v.main, k) ? v.main[k] : "", set = own(sc.main, q);
-      Object.keys(m[k]).slice(0, 30).forEach(function (n) { charPut(sc, q, n, charT(m[k], n)); });
+      Object.keys(m[k]).slice(0, 30).forEach(function (n) { if (charPut(sc, q, n, charT(m[k], n)) && own(sc.chars[q], n) && !sc.chars[q][n].r && m[k][n] && +m[k][n].r > 0) charSet(sc.chars[q], n, sc.chars[q][n].t, m[k][n].r); });
       if (!set && typeof mn === "string" && charsAt(sc, q) && own(sc.chars[q], mn)) { sc.main = sc.main || {}; sc.main[q] = mn; }
     });
     charTidy(sc);
@@ -3805,7 +3825,7 @@
       if (e.button) return;
       var x = e.clientX, y = e.clientY, on = false;
       c.moved = false;
-      var id = e.pointerId;
+      var id = e.pointerId, V = box.classList.contains("rchars"), sel = V ? "[data-ch]" : "[data-tag]";      // キャラの木は上下に並ぶ
       var move = function (m) {
         if (m.pointerId !== id) return;
         if (!on) {
@@ -3813,9 +3833,9 @@
           on = c.moved = true; c.classList.add("moving");
         }
         var to = document.elementFromPoint(m.clientX, m.clientY);
-        to = to && to.closest("[data-tag]");
-        if (!to || to === c || to.parentNode !== box || !to.dataset.tag) return;
-        var q = to.getBoundingClientRect(), after = m.clientX > q.left + q.width / 2;
+        to = to && to.closest(sel);
+        if (!to || to === c || to.parentNode !== box || !(V ? to.dataset.ch : to.dataset.tag)) return;
+        var q = to.getBoundingClientRect(), after = V ? m.clientY > q.top + q.height / 2 : m.clientX > q.left + q.width / 2;
         var ref = after ? to.nextSibling : to;
         if (ref !== c && ref !== c.nextSibling) box.insertBefore(c, ref);
       };
@@ -3824,7 +3844,7 @@
         window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end);
         c.classList.remove("moving");
         if (!on) return;
-        if (put) { put(m.type === "pointercancel" ? null : Array.prototype.map.call(box.querySelectorAll("[data-tag]"), function (z) { return z.dataset.tag; })); return; }
+        if (put) { put(m.type === "pointercancel" ? null : Array.prototype.map.call(box.querySelectorAll(sel), function (z) { return V ? z.dataset.ch : z.dataset.tag; })); return; }
         if (m.type === "pointercancel") { paintWallTags(); return; }
         var sc = tagScope(), all = Array.prototype.map.call(box.querySelectorAll("[data-tag]"), function (z) { return z.dataset.tag; });
         sc.list = all.filter(function (n) { return PF.indexOf(n) < 0; });
@@ -3856,6 +3876,7 @@
       tagUndo(n === was[0] ? T("chipOrd") : F("chipTop", n), function () {
         mates(k).forEach(function (m) {      // 帯の順と同じなら覚えない。左端だけが違うなら左端だけ、ほかは並べた順を全部覚える
           var a = now.filter(function (x) { return hasTag(m, x); }), is = function () { return tagsTop(m).join("\n") === a.join("\n"); };
+          if (charsAt(sc, m)) { tagOrd(sc, [m], a); return; }      // 出ていないキャラのタグの順も残す
           topPut(sc, m, ""); if (!a.length || is()) return;
           topPut(sc, m, a[0]); if (!is()) topPut(sc, m, a);
         });
@@ -3955,7 +3976,7 @@
       if (curPreset === BN) { if (o) cmd(T("benchBack"), "cmd2", function () { benchOff(o); }).title = T("benchBackTip"); }
       else cmd(T("pickOut"), "cmd2", function () { tileOut(tile, it, o ? o.name : srcName(it)); });
     }
-    var cs = Object.keys(charsAt(tagScope(), k) || {});
+    var cs = charList(tagScope(), k);
     if (cs.length > 1) cs.forEach(function (n) {      // 今どのキャラで出ているか。下のタグも、選んだキャラのものになる
       var d = document.createElement("div"), nm = document.createElement("span");
       d.className = "dditem cmdc"; d.title = T("charOnTip"); nm.className = "nm" + (n === charShow(k) ? " on" : ""); nm.textContent = n;
@@ -4334,20 +4355,13 @@
       }).then(function (j) {
         var on = bare(), t = Date.now();
         (j.data || []).forEach(function (x) { if (x && x.user_login) on[String(x.user_login).toLowerCase()] = x; });
-        g.forEach(function (k) { var x = on[k]; twInfo[k] = x ? { t: t, live: true, title: String(x.title || ""), n: +x.viewer_count || 0 } : { t: t, live: false, title: "", n: 0 }; });
+        g.forEach(function (k) { var x = on[k]; twInfo[k] = x ? { t: t, live: true, title: String(x.title || "") } : { t: t, live: false, title: "" }; });
         twShow();
       });
     })(ks.slice(i, i + 100));
     p.catch(function () {}).then(function () { twRun = false; });      // つながらない時は、次の回でまた聞く。その間は画像での判定に戻る
   }
-  function twView(box, it) {                   // 視聴者数を画面の右下に出す
-    var i = it.p === "tw" ? twOf(it.k) : null, e = box.querySelector(".vw");
-    if (!i || !i.live) { if (e) e.remove(); return; }
-    if (!e) { e = mk("span", "vw"); box.appendChild(e); }
-    var n = i.n.toLocaleString("en-US"); e.textContent = F("twV", n); e.title = F("twVt", n);
-  }
   function twShow() {
-    Array.prototype.forEach.call(el.wall.querySelectorAll(".tile.tw"), function (t) { twView(t.querySelector(".media"), { p: "tw", k: t.dataset.id }); });
     evalSoon(); liveSoon();
   }
   document.getElementById("twidbtn").onclick = function () {
@@ -7966,7 +7980,7 @@
     a.onclick = function (e) { e.stopPropagation(); };
     i.loading = "lazy"; i.alt = ""; i.draggable = false; i.referrerPolicy = "no-referrer";
     i.onerror = function () { if (it.p !== "tw" && m.thumb && i.src !== m.thumb) i.src = m.thumb; };
-    i.src = shotSrc(it); a.appendChild(i); twView(a, it);
+    i.src = shotSrc(it); a.appendChild(i);
     return a;
   }
   function paintShots(by) {                    // 顔ぶれが変わったら並べ直し、同じなら画面だけ新しくする
@@ -7975,7 +7989,6 @@
     Array.prototype.forEach.call(el.roster.querySelectorAll(".rlive[data-prid]"), function (row) {
       var it = liveSrc(by[row.dataset.prid]), i = row.querySelector(".rshot img"), u = shotSrc(it);
       if (i.dataset.u !== u) { if (i.dataset.u) i.src = u; i.dataset.u = u; }
-      twView(i.parentNode, it);
     });
   }
   function canAsk() {                          // 調べられるもの。Twitch は画像の比較、YouTube はAPIキーが要る
@@ -8346,7 +8359,7 @@
   }
   // キャラがいれば、キャラごとに1段。いなければ、これまで通りリストのタグの1段
   function listTagCell(pr, p) {
-    var sc = tagScope(p.name), ks = keysIn(p, pr), k0 = ks.filter(function (k) { return charsAt(sc, k); })[0], cs = k0 ? Object.keys(sc.chars[k0]) : [], now = k0 ? charNow(sc, k0) : "";
+    var sc = tagScope(p.name), ks = keysIn(p, pr), k0 = ks.filter(function (k) { return charsAt(sc, k); })[0], cs = k0 ? charList(sc, k0) : [];
     var add = mk("button", "rcharadd", T("charAdd")); add.type = "button"; add.title = T("charAddTip");
     add.onclick = function (e) {
       e.stopPropagation();
@@ -8356,14 +8369,15 @@
     };
     if (!cs.length) { var one = listTagRow(pr, p); one.appendChild(add); return one; }
     var box = mk("div", "rchars"), redo = [];
-    var head = function (x) { var h = mk("div", "rchead"); h.appendChild(x); box.appendChild(h); };
-    var sub = function (n, x) { head(x); box.appendChild(listTagRow(pr, p, n, redo)); };      // 左にキャラ、右にそのタグ
-    cs.forEach(function (n) {
+    var head = function (x, to) { var h = mk("div", "rchead"); h.appendChild(x); to.appendChild(h); };
+    var sub = function (n, x) { var g = mk("div", "rcg"); head(x, g); g.appendChild(listTagRow(pr, p, n, redo)); box.appendChild(g); return g; };      // 左にキャラ、右にそのタグ
+    cs.forEach(function (n, i) {
       var c = mk("span", "rchip rchar"), nm = mk("span", "evname", n), x = mk("span", "x", "\u00d7");
-      if (cs.length > 1) {                     // 配信タイルに出すキャラ
-        var rd = mk("input"); rd.type = "radio"; rd.name = "rchar-" + p.name; rd.checked = n === now; rd.title = T("charOnTip"); rd.setAttribute("aria-label", n + " " + T("charOnTip"));
-        rd.onchange = function () { charMain(sc, ks, n); tagDone(p.name); };
-        c.appendChild(rd);
+      if (cs.length > 1) {                     // 配信先と同じ★と☆。1番のキャラが、配信タイルとカードに出る（2027-01-02 23:00）
+        var rk = mk("button", "rank" + (i === 0 ? " main" : i === 1 ? "" : " plain"), i === 0 ? "\u2605" : "\u2606");
+        rk.type = "button"; rk.title = T(i ? "charUp" : "charOnTip"); rk.setAttribute("aria-label", n + " " + rk.title);
+        rk.onclick = function (e) { e.stopPropagation(); if (i) { charMain(sc, ks, n); tagDone(p.name); paintRoster(); } };
+        c.appendChild(rk);
       }
       nm.title = T("charRenTip"); nm.tabIndex = 0; nm.setAttribute("role", "button");
       nm.onclick = function (e) {
@@ -8376,10 +8390,15 @@
       x.title = T(cs.length > 1 ? "charDelTip" : "charDelTip1");
       x.onclick = function (e) { e.stopPropagation(); ltagUndo(p.name, F("charDelDone", n), function () { charDel(sc, ks, n); tagDone(p.name); }); };
       c.appendChild(nm); c.appendChild(x);
-      sub(n, c);
+      var g = sub(n, c);
+      if (cs.length > 1) {                     // ドラッグでも順位を入れ替える
+        g.dataset.ch = n;
+        dragTag(box, g, function (l) { if (l) { charOrd(sc, ks, l); tagDone(p.name); } paintRoster(); });
+        c.onpointerdown = g.onpointerdown; g.onpointerdown = null;      // つかめるのはキャラ名の札だけ
+      }
     });
     if ((sc.map[k0] || []).some(function (t) { return !charHas(sc.chars[k0], t); })) sub(null, mk("span", "rnote", T("charAll")));
-    head(add);
+    head(add, box);
     return box;
   }
   // ch：キャラ名ならその分だけ、null ならどのキャラにも入っていない分、無ければリストのタグ全部。redo：同じ登録のほかの段を描き直す
@@ -8424,7 +8443,7 @@
     };
     var chips = function () {
       Array.prototype.slice.call(row.querySelectorAll(".rchip.rtag")).forEach(function (c) { c.remove(); });
-      sc.list.forEach(function (t) {
+      ltagsOf(p.name, ks).forEach(function (t) {
         var n = count(t);
         if (!n) return;
         var c = mk("span", "rchip rtag"), x = mk("span", "x", "\u00d7"); tint(c, colOf(sc.col, t));
@@ -8432,6 +8451,7 @@
         x.title = T("ltagOff");
         x.onclick = function (e) { e.stopPropagation(); put(t, false); if (!menu.hidden) fill(); chips(); };
         c.appendChild(x);
+        c.dataset.tag = t; dragTag(row, c, function (l) { if (!l) { chips(); return; } ltagUndo(p.name, T("chipOrd"), function () { tagOrd(sc, ks, l); tagDone(p.name); }); });      // 先頭が、カードと配信タイルに先に出るタグ
         row.insertBefore(c, dd);
       });
     };
@@ -8886,8 +8906,8 @@
   }
   // このバージョンについて。書き出すたびに先頭へ足し、古いものは5つほどで外す（全部は GitHub のリリースにある）
   var NEWS = [
-    [216, ["Twitch にログインすると、配信の題名と視聴者数が出るようにした。「表示の設定」の「Twitch client ID」に、自分で登録したアプリの ID を入れて使う。題名にキャラ名があれば、そのキャラを配信タイルに出す。ログインの情報はこのブラウザだけに置き、同期ファイルにもエクスポートにも入れない"], ["Logging in with Twitch shows the titles and viewer counts of Twitch streams. Enter the ID of your own registered app under Twitch client ID in the display settings. A title that names a character puts that character on the tile. The login stays in this browser and is never put in the sync file or an export"]],
-    [215, ["リストの中だけで、1人を複数のキャラに分けられるようにした。登録のページの「＋ キャラ」で名前を入れ、タグをキャラごとに付ける。リストの登録一覧ではカードにキャラ名が並び、配信タイルに出すキャラは ⋮ で切り替える。YouTube は題名にキャラ名があれば自動で選ぶ"], ["Within a list, one person can be split into several characters. Press + Character on the entry's page, then tag each character. The list's cards show the characters' names, and ⋮ on a stream tile picks the one shown. On YouTube, a character named in the title is picked by itself"]],
+    [216, ["Twitch にログインすると、Twitch の配信の題名もわかるようにした。題名は「配信中」のカードに出る。「表示の設定」の「Twitch client ID」に、自分で登録したアプリの ID を入れて使う。題名にキャラ名があれば、そのキャラを配信タイルに出す。ログインの情報はこのブラウザだけに置き、同期ファイルにもエクスポートにも入れない"], ["Logging in with Twitch makes the titles of Twitch streams known; they show on the cards of Live. Enter the ID of your own registered app under Twitch client ID in the display settings. A title that names a character puts that character on the tile. The login stays in this browser and is never put in the sync file or an export"]],
+    [215, ["リストの中だけで、1人を複数のキャラに分けられるようにした。登録のページの「＋ キャラ」で名前を入れ、タグをキャラごとに付ける。★が1番のキャラで、ドラッグでも順位を替えられる。1番のキャラ名とその先頭のタグがリストのカードに、1番のキャラが配信タイルに出る。⋮ でも切り替えられる。YouTube は題名にキャラ名があれば自動で選ぶ"], ["Within a list, one person can be split into several characters. Press + Character on the entry's page, then tag each character. ★ marks the first character, and dragging changes the order too. The list's cards show the first character with its first tag, and the stream tile shows the first character; ⋮ on the tile switches it. On YouTube, a character named in the title is picked by itself"]],
     [214, ["「すべて」でリストを開いた画面のカードに、リストのタグを帯と同じ形と色で出すようにした"], ["Cards of a list opened in All now show its tags in the same shape and color as the band"]],
     [213, ["「すべて」でリストを開いた画面に、そのリストのタグを出すようにした。絞り込み、編集、並べ替えもこの画面でできる。プロフィール用のタグは、リストを開いていない時に出る", "配信タイルの検索でタグに当たったタイルは、「オフラインを隠す」に従うようにした。名前や ID で探した人は、これまで通りオフラインでも出る"], ["A list opened in All now shows the tags of that list, and you can filter by them, edit and reorder them there. Profile tags are shown when no list is open", "Searching the stream tiles by a tag now follows Hide offline. People found by name or ID are still shown while offline"]],
     [212, ["配信中のはずの YouTube が読み込めない時、その1本が終わっていないかを聞き直し、終わっていればすぐ隠すようにした。これまでは次の確認まで扉絵が残っていた"], ["When a YouTube stream that should be live does not load, that one video is checked again and hidden at once if it has ended. Until now its cover stayed until the next check"]]
@@ -9311,11 +9331,11 @@
     var charsFor = function (pr) {             // このリストでのキャラ：[名前, タグの配列]
       var sc = cur && tagScope(rList), k = sc && sc.chars && srcKeys(pr).filter(function (x) { return inCur[x] !== undefined && charsAt(sc, x); })[0];
       if (!k) return [];
-      var now = charNow(sc, k), l = Object.keys(sc.chars[k]).map(function (n) { return [n, charTags(sc, k, n)]; });
-      return l.filter(function (c) { return c[0] === now; }).concat(l.filter(function (c) { return c[0] !== now; }));      // 配信タイルに出すキャラが1番目
+      var od = tagsFor(pr), l = charList(sc, k).map(function (n) { var h = charTags(sc, k, n); return [n, od.filter(function (t) { return h.indexOf(t) >= 0; })]; });      // タグの順は、ほかのカードと同じ
+      return l;
     };
     var two = function (l, hit) {             // カードに出すのは2つまで。絞り込みに当たるものが3番目以降なら繰り上げる（2027-01-02 21:58）
-      return l.length < 3 || !rTagF ? l.slice(0, 2) : l.filter(hit).concat(l.filter(function (x) { return !hit(x); })).slice(0, 2);
+      return !rTagF ? l.slice(0, 2) : l.filter(hit).concat(l.filter(function (x) { return !hit(x); })).slice(0, 2);
     };
     var useF = rListF && !cur && !rView;
     var bench = rView === "bench", base = roster.filter(function (pr) { return (cur || !!pr.bench === bench) && inView(pr) && (!useF || lf(pr, rListF)); });           // いま見ている場所（全員か、リストの中身）の人
@@ -9683,13 +9703,14 @@
             row.appendChild(iconEl(pr));
             row.appendChild(mk("span", "rnm", pr.name));
             row.appendChild(box);
-            if (chs.length) {                      // キャラのいる人は、本人の名前の下にキャラ名を並べる。タグは開いてから（2027-01-02 21:44）
+            if (chs.length) {                      // キャラのいる人は、本人の名前の下にキャラ名を出す
               row.classList.add("haschar");
               var cl = mk("span", "rchl");
-              two(chs, function (c) { return rTagF === "\u0000none" ? !c[1].length : c[1].indexOf(rTagF) >= 0; }).forEach(function (c) {
-                var e = mk("span", "ltp rchn" + (rTagF && (rTagF === "\u0000none" ? c[1].length : c[1].indexOf(rTagF) < 0) ? " dim" : ""), c[0]);      // タグで絞り込んだ時は、当てはまらないキャラを薄くする
-                e.title = c[0] + (c[1].length ? ": " + c[1].join("・") : ""); cl.appendChild(e);
-              });
+              // 1番のキャラ名と、その先頭のタグだけ。ほかは開いてから（2027-01-02 23:00）。タグで絞り込んでいる間は、当てはまるキャラとそのタグを出す
+              var c = two(chs, function (c) { return rTagF === "\u0000none" ? !c[1].length : c[1].indexOf(rTagF) >= 0; })[0];
+              cl.title = chs.map(function (c) { return c[0] + (c[1].length ? ": " + c[1].join("・") : ""); }).join("\n");
+              cl.appendChild(mk("span", "ltp rchn", c[0]));
+              tapes(cl, two(c[1], function (t) { return t === rTagF; }).slice(0, 1)); cl.classList.remove("tapes");
               row.appendChild(cl);
             } else if (tg.length) {
               var tgs = mk("span", "rtl");
